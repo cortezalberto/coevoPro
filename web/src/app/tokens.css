@@ -1,0 +1,2033 @@
+/**
+ * Tokens de color y tipografía (D10, tarea 3.5): "El recibo prolijo".
+ *
+ * Papel tibio, tinta y grafito suave en OKLCH (nunca #fff/#000, D10); un
+ * único acento terracota de ladrillo apagado, nunca naranja saturado;
+ * advertencia como segundo color de estado, siempre acompañado de texto
+ * (The Never Color Alone Rule). Verificados en `tokens.test.ts` por
+ * cálculo real (conversión OKLCH → sRGB, `../lib/color/oklch.ts`), nunca a
+ * ojo: cada par que la interfaz usa como texto sobre fondo llega a 4,5:1.
+ *
+ * Tipografía: Source Sans 3 (D10) — sans humanista, cálida, con figuras
+ * tabulares (`tnum`) para que los importes alineen en columna (The Tabular
+ * Money Rule), buena cobertura de castellano (tildes y "ñ" en su subset
+ * "latin", Latin-1 Supplement). Se sirve desde la propia web vía
+ * `@fontsource/source-sans-3` (paquete en `node_modules`, Next la empaqueta
+ * como asset propio): nada se pide a un tercero en cada visita. Elegida
+ * sobre Fira Sans y Noto Sans por tener figuras tabulares en sus pesos
+ * normales sin necesitar la variable (menos peso para la superficie del
+ * vecino, con mala señal) y por su legibilidad en cuerpos chicos, probada en
+ * paneles de datos (Adobe la diseñó para interfaces, no para títulos). Nunca
+ * Inter ni la del sistema por reflejo (D10).
+ */
+
+:root {
+  --color-papel: oklch(97% 0.006 75);
+  --color-tinta: oklch(22% 0.012 55);
+  --color-grafito: oklch(46% 0.012 55);
+  --color-terracota: oklch(40% 0.095 35);
+  --color-advertencia: oklch(48% 0.09 75);
+
+  /* Superficies y líneas (pulido 3b, 19/10/2026): un segundo neutro para
+     el menú y los estados, una línea fina para separar renglones (más
+     clara que Grafito, que queda para bordes de controles) y dos fondos
+     tenues para los estados que piden atención. Verificados en
+     `tokens.test.ts` como todos los demás. */
+  --color-papel-claro: oklch(99% 0.004 75);
+  --color-papel-hundido: oklch(94.5% 0.008 75);
+  --color-linea: oklch(89% 0.008 75);
+  --color-terracota-oscura: oklch(34% 0.085 35);
+  --color-terracota-tenue: oklch(94% 0.022 50);
+  --color-advertencia-tenue: oklch(95% 0.03 80);
+
+  --tipo-fuente-base: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+
+  --tipo-label: 0.8rem;
+  --tipo-cuerpo: 1rem;
+  --tipo-titulo: 1.25rem;
+  --tipo-titular: 1.563rem;
+
+  /* Única curva de salida del sistema (D8/DESIGN.md "Do"): sólo confirma un
+     cambio de estado (abrir el panel o la ayuda), nunca sobre layout. */
+  --duracion-transicion: 160ms;
+
+  /* Estructura (enmienda del shape del 3b, 20/10/2026): todo el ancho,
+     paneles planos con esquinas redondeadas y la ayuda acoplada. */
+  --alto-barra: 3.5rem;
+  --ancho-menu: 16rem;
+  --ancho-ayuda: 22rem;
+  --radio-panel: 0.75rem;
+  --radio-control: 0.375rem;
+}
+
+/* `prefers-reduced-motion` sin transición (tarea 3.6): no es "más lenta",
+   es CERO — `.panel-lateral` y `.ayuda__panel` la usan en `opacity`. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duracion-transicion: 0ms;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-papel);
+  color: var(--color-tinta);
+  font-family: var(--tipo-fuente-base);
+  font-size: var(--tipo-cuerpo);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--color-terracota);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+/* Foco del sistema: siempre visible, en terracota, separado del control
+   para que no se confunda con su borde (WCAG 2.4.7 / 2.4.13). */
+:focus-visible {
+  outline: 2px solid var(--color-terracota);
+  outline-offset: 2px;
+}
+
+.texto-secundario {
+  color: var(--color-grafito);
+}
+
+/* Lectura pública del 2b: misma escala y papel, con una medida cómoda. */
+.pagina-lectura {
+  max-width: 70ch;
+  margin-inline: auto;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.pagina-lectura section {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* Escala tipográfica (D10, tarea 3.5): declarada desde el principio pero
+ * nunca conectada a ningún título hasta la tarea 5.2 — `h1`/`h2` quedaban
+ * en el tamaño por defecto del navegador, no en `--tipo-titular`/
+ * `--tipo-titulo`. El salto de 1,25 entre niveles (D8) es el mismo que ya
+ * separa `--tipo-label` de `--tipo-cuerpo` y éste de `--tipo-titulo`. */
+h1 {
+  font-size: var(--tipo-titular);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+h2 {
+  font-size: var(--tipo-titulo);
+  line-height: 1.3;
+  margin: 0;
+}
+
+/* The Tabular Money Rule: todo importe, coeficiente o porcentaje alineado
+   en columna usa esta clase (D6, D10). */
+.numero-tabular {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Visible sólo para lectores de pantalla (patrón estándar): `Ayuda.tsx`
+   (3.6) ya usaba esta clase, pero nunca se había definido — el texto
+   quedaba mostrado a la vista en vez de oculto. Nunca `display: none`
+   (eso lo sacaría también del árbol de accesibilidad). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Botones (pulido 3b). La base va con `:where()` (especificidad cero):
+   así cualquier clase de abajo la pisa sin pelear por `:hover`.        */
+/* ------------------------------------------------------------------ */
+
+:where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+}
+
+:where(button) {
+  min-height: 2.25rem;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--color-grafito);
+  border-radius: 0.25rem;
+  background-color: var(--color-papel-claro);
+  color: var(--color-tinta);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color var(--duracion-transicion) ease-out;
+}
+
+:where(button:hover) {
+  background-color: var(--color-papel-hundido);
+}
+
+:where(button:active) {
+  background-color: var(--color-linea);
+}
+
+/* Botón principal (D8, "El recibo prolijo"): el único acento terracota de
+   cada pantalla, nunca más de uno por vista (The One Voice Rule). */
+.boton-principal {
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 0.25rem;
+  background-color: var(--color-terracota);
+  color: var(--color-papel);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.boton-principal:hover {
+  background-color: var(--color-terracota-oscura);
+}
+
+.boton-principal:disabled {
+  background-color: var(--color-linea);
+  color: var(--color-grafito);
+  cursor: not-allowed;
+}
+
+/* Un botón que se lee como texto de la fila (abrir una unidad, un grupo,
+   una categoría): sin caja, subrayado al pasar. Sigue siendo `<button>`
+   porque abre el panel lateral, no navega. */
+.boton-enlace {
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-tinta);
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+}
+
+.boton-enlace:hover {
+  background: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.boton-icono {
+  width: 2rem;
+  min-height: 2rem;
+  padding: 0;
+  font-size: var(--tipo-label);
+}
+
+/* ------------------------------------------------------------------ */
+/* Armazón (enmienda del 20/10/2026): barra superior, menú lateral con  */
+/* íconos y contenido a TODO el ancho, sin columna angosta centrada. A   */
+/* 320 px nada de esto puede generar scroll horizontal de la página (la  */
+/* tabla scrollea ADENTRO de su caja).                                    */
+/* ------------------------------------------------------------------ */
+
+.armazon {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.barra-superior {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: var(--alto-barra);
+  padding: 0 1rem;
+  background-color: var(--color-papel-claro);
+  border-bottom: 1px solid var(--color-linea);
+}
+
+.barra-superior__marca {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-tinta);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.barra-superior__logo {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  background-color: var(--color-terracota);
+  color: var(--color-papel);
+}
+
+.barra-superior__migas {
+  min-width: 0;
+}
+
+.barra-superior__migas ol {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.barra-superior__migas li {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.barra-superior__migas a {
+  color: var(--color-grafito);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.barra-superior__migas a:hover {
+  color: var(--color-tinta);
+  text-decoration: underline;
+}
+
+.barra-superior__separador {
+  flex: none;
+  color: var(--color-grafito);
+}
+
+/* Un nombre de 200 caracteres se corta en un renglón; el completo queda en
+   el `title` del renglón y en el texto que lee el lector de pantalla. */
+.barra-superior__edificio {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 700;
+}
+
+.barra-superior__usuario {
+  display: none;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  color: var(--color-grafito);
+  font-weight: 600;
+}
+
+.barra-superior__avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background-color: var(--color-papel-hundido);
+  color: var(--color-tinta);
+}
+
+/* A 320 px la marca queda en el logo (el texto sigue ahí para el lector de
+   pantalla) y "Mis edificios" en la miga deja lugar al edificio. */
+@media (max-width: 639px) {
+  .barra-superior__marca {
+    font-size: 0;
+  }
+
+  .barra-superior__migas li:first-child {
+    display: none;
+  }
+
+  .barra-superior__migas li:last-child .barra-superior__separador {
+    display: none;
+  }
+}
+
+@media (min-width: 640px) {
+  .barra-superior__usuario {
+    display: flex;
+  }
+}
+
+.armazon__cuerpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.armazon__contenido {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+  padding: 1.25rem 1rem 3rem;
+  /* Los paneles de cada pantalla deciden sus columnas por el ancho REAL del
+     contenido (con o sin la ayuda acoplada), no por el de la ventana. */
+  container-type: inline-size;
+}
+
+/* ------------------------------------------------------------------ */
+/* Menú del edificio: grupos con título, íconos de línea con su texto    */
+/* al lado. Por debajo de 768 px se pliega a "Secciones".                */
+/* ------------------------------------------------------------------ */
+
+.menu-del-edificio {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background-color: var(--color-papel-claro);
+  border-bottom: 1px solid var(--color-linea);
+}
+
+.menu-del-edificio__boton {
+  align-self: flex-start;
+}
+
+.menu-del-edificio__lista {
+  display: none;
+}
+
+.menu-del-edificio__lista[data-abierto="true"] {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-top: 0.25rem;
+}
+
+.menu-del-edificio__titulo-grupo {
+  margin-bottom: 0.25rem;
+  padding: 0 0.75rem;
+  color: var(--color-grafito);
+  font-size: var(--tipo-label);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.menu-del-edificio__grupo ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-del-edificio__grupo a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radio-control);
+  color: var(--color-tinta);
+  text-decoration: none;
+}
+
+.menu-del-edificio__grupo a svg {
+  flex: none;
+  color: var(--color-grafito);
+}
+
+.menu-del-edificio__grupo a:hover {
+  background-color: var(--color-papel-hundido);
+}
+
+/* Sección actual: `aria-current` + la marca de forma "›" + el fondo
+   tenue. Nunca sólo el color. */
+.menu-del-edificio__grupo a[aria-current="page"] {
+  background-color: var(--color-terracota-tenue);
+  color: var(--color-terracota);
+  font-weight: 600;
+}
+
+.menu-del-edificio__grupo a[aria-current="page"] svg {
+  color: var(--color-terracota);
+}
+
+.menu-del-edificio__marca {
+  margin-left: auto;
+  font-weight: 700;
+}
+
+@media (min-width: 768px) {
+  .armazon__cuerpo {
+    flex-direction: row;
+  }
+
+  /* La marca ocupa el ancho del menú: la miga del edificio arranca alineada
+     con el contenido, como en cualquier panel de home banking. */
+  .armazon[data-con-menu="true"] .barra-superior__marca {
+    width: calc(var(--ancho-menu) - 1rem);
+  }
+
+  .barra-superior {
+    padding: 0 1.5rem 0 1rem;
+  }
+
+  .menu-del-edificio {
+    position: sticky;
+    top: var(--alto-barra);
+    flex: 0 0 var(--ancho-menu);
+    align-self: flex-start;
+    height: calc(100vh - var(--alto-barra));
+    overflow-y: auto;
+    padding: 1.5rem 0.75rem;
+    border-bottom: none;
+    border-right: 1px solid var(--color-linea);
+  }
+
+  .menu-del-edificio__boton {
+    display: none;
+  }
+
+  .menu-del-edificio__lista,
+  .menu-del-edificio__lista[data-abierto="true"] {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding-top: 0;
+  }
+
+  .armazon__contenido {
+    padding: 2rem 2.5rem 4rem;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Encabezado de pantalla y ayuda "?"                                   */
+/* ------------------------------------------------------------------ */
+
+/* El título, el botón de ayuda y la acción principal son ítems del mismo
+   renglón (`display: contents` en sus envoltorios), así la ayuda abierta
+   en pantalla chica cae a todo el ancho DEBAJO del renglón, en vez de
+   quedar metida al lado del título. */
+.encabezado-de-pantalla {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.encabezado-de-pantalla__titulo,
+.encabezado-de-pantalla .ayuda {
+  display: contents;
+}
+
+.encabezado-de-pantalla h1 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.encabezado-de-pantalla__accion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+/* Un link que navega con aspecto de botón secundario (el padrón ofrece "Importar desde Excel"). */
+a.boton-secundario {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--color-grafito);
+  border-radius: 0.25rem;
+  background-color: var(--color-papel-claro);
+  color: var(--color-tinta);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+a.boton-secundario:hover {
+  background-color: var(--color-papel-hundido);
+}
+
+.encabezado-de-pantalla__accion .boton-principal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Un link principal en el encabezado (la lista de liquidaciones, H-017): el texto es largo
+   ("Preparar la liquidación de diciembre de 2026"), así que a 320 px baja de renglón en vez de
+   ensanchar la página. */
+.encabezado-de-pantalla__accion a.boton-principal {
+  max-width: 100%;
+  min-width: 0;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: normal;
+}
+
+.ayuda__boton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.5rem;
+  border-color: var(--color-linea);
+  border-radius: 1rem;
+  background-color: var(--color-papel-claro);
+  color: var(--color-grafito);
+}
+
+.ayuda__boton:hover {
+  border-color: var(--color-grafito);
+  background-color: var(--color-papel-hundido);
+  color: var(--color-tinta);
+}
+
+.ayuda__boton[aria-expanded="true"] {
+  border-color: var(--color-terracota);
+  background-color: var(--color-terracota-tenue);
+  color: var(--color-terracota);
+}
+
+/* Ayuda abierta en pantalla chica: un bloque a todo el ancho, en el flujo,
+   debajo del renglón del título. Empuja el contenido hacia abajo. */
+.ayuda__panel {
+  order: 10;
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  background-color: var(--color-papel-claro);
+  border: 1px solid var(--color-linea);
+  border-radius: var(--radio-panel);
+  opacity: 1;
+  transition: opacity var(--duracion-transicion) ease-out;
+}
+
+.ayuda__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--color-linea);
+}
+
+.ayuda__titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+
+.ayuda__panel h2 {
+  margin-top: 0.5rem;
+  font-size: var(--tipo-cuerpo);
+}
+
+.ayuda__pasos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+
+.ayuda__pasos li {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: 0.625rem;
+  counter-increment: paso;
+}
+
+.ayuda__pasos li::before {
+  content: counter(paso);
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background-color: var(--color-papel-hundido);
+  font-size: var(--tipo-label);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ayuda__ejemplo {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radio-control);
+  background-color: var(--color-papel-hundido);
+}
+
+/* Desde 1024 px la ayuda se ACOPLA a la derecha, debajo de la barra: el
+   cuerpo le deja su lugar (padding-right), así empuja el contenido en vez
+   de taparlo, y un panel lateral que se abra después se corre a su
+   izquierda. */
+@media (min-width: 1024px) {
+  .ayuda__panel {
+    position: fixed;
+    top: var(--alto-barra);
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    width: var(--ancho-ayuda);
+    padding: 1.25rem 1.5rem 2rem;
+    overflow-y: auto;
+    border-width: 0 0 0 1px;
+    border-radius: 0;
+  }
+
+  .armazon:has(.ayuda__panel) .armazon__cuerpo {
+    padding-right: var(--ancho-ayuda);
+  }
+
+  .armazon:has(.ayuda__panel) .panel-lateral:not(.panel-lateral--ancho) {
+    right: var(--ancho-ayuda);
+  }
+}
+
+/* Panel lateral (D8, tarea 3.6): hoja pegada al borde derecho que flota
+   sobre la pantalla sin bloquearla (nunca modal). La única sombra del
+   sistema, y sólo existe abierto. Confirma el cambio de estado con
+   `opacity` (`@starting-style`), nunca con una propiedad de layout. */
+.panel-lateral {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: min(28rem, 100vw);
+  padding: 1.5rem;
+  overflow-y: auto;
+  background-color: var(--color-papel-claro);
+  border-left: 1px solid var(--color-grafito);
+  box-shadow: 0 2px 8px oklch(22% 0.012 55 / 15%);
+  opacity: 1;
+  transition: opacity var(--duracion-transicion) ease-out;
+}
+
+@starting-style {
+  .panel-lateral,
+  .ayuda__panel {
+    opacity: 0;
+  }
+}
+
+.panel-lateral__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.panel-lateral__cabecera > div {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.panel-lateral__cerrar,
+.ayuda__cerrar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+/* Variante "ancho": el mismo panel en el flujo de la pantalla, a todo el
+   ancho del contenido, plano como cualquier panel (no flota, no lleva
+   sombra). */
+.panel-lateral--ancho {
+  position: static;
+  z-index: auto;
+  width: auto;
+  padding: 1.25rem;
+  overflow: visible;
+  border: 1px solid var(--color-grafito);
+  border-radius: var(--radio-panel);
+  box-shadow: none;
+}
+
+@container (min-width: 40rem) {
+  .panel-lateral--ancho {
+    padding: 1.5rem 1.75rem;
+  }
+
+  /* Los campos en columnas: cada uno con su ancho cómodo, y el resumen de
+     errores, los avisos y "Guardar" a todo el renglón. */
+  .panel-lateral--ancho .formulario {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    align-items: start;
+    gap: 1.25rem 1.5rem;
+  }
+
+  .panel-lateral--ancho .formulario > :is(.formulario__resumen, p, button[type="submit"]) {
+    grid-column: 1 / -1;
+  }
+
+  .panel-lateral--ancho .formulario > button[type="submit"] {
+    justify-self: start;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Paneles, disposición y filas con ícono (enmienda del 20/10/2026)     */
+/* ------------------------------------------------------------------ */
+
+/* Un panel principal y, al costado, la columna de apoyo. Por el ancho del
+   contenido (container query), no de la ventana: con la ayuda acoplada,
+   la columna de apoyo baja debajo del panel principal. */
+.disposicion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem;
+}
+
+/* Apilada debajo del principal (pantalla chica o ayuda abierta), la
+   columna de apoyo reparte sus paneles en el ancho en vez de estirarse
+   hacia abajo; al costado, vuelve a ser una columna. */
+.disposicion__lateral {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  align-items: start;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+@container (min-width: 60rem) {
+  .disposicion {
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
+  }
+
+  .disposicion__lateral {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (min-width: 52rem) {
+  .disposicion--mitades {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+  /* Cada panel es su propio contenedor: sus filas se acomodan a SU ancho
+     (la columna de apoyo es angosta aunque la pantalla sea ancha). */
+  container-type: inline-size;
+  padding: 1.25rem;
+  background-color: var(--color-papel-claro);
+  border: 1px solid var(--color-linea);
+  border-radius: var(--radio-panel);
+}
+
+@container (min-width: 40rem) {
+  .panel--principal {
+    padding: 1.5rem 1.75rem;
+  }
+}
+
+.panel__encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.panel__textos {
+  min-width: 0;
+}
+
+.panel--apoyo h2 {
+  font-size: var(--tipo-cuerpo);
+}
+
+.panel__descripcion {
+  margin-top: 0.25rem;
+  color: var(--color-grafito);
+}
+
+/* Renglones de una lista dentro de un panel: separados por una Línea fina,
+   nunca tarjetas (The Flat-By-Default Rule). */
+.lista-de-filas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-de-filas > li {
+  padding: 0.875rem 0;
+  border-top: 1px solid var(--color-linea);
+}
+
+.lista-de-filas > li:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.lista-de-filas > li:last-child {
+  padding-bottom: 0;
+}
+
+.lista-de-filas--compacta > li {
+  padding: 0.625rem 0;
+}
+
+.fila-con-icono {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
+
+.fila-con-icono__icono {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--color-linea);
+  border-radius: 50%;
+  background-color: var(--color-papel);
+  color: var(--color-grafito);
+}
+
+.fila-con-icono[data-tono="atencion"] .fila-con-icono__icono {
+  border-color: var(--color-terracota-tenue);
+  background-color: var(--color-terracota-tenue);
+  color: var(--color-terracota);
+}
+
+.fila-con-icono[data-tono="listo"] .fila-con-icono__icono {
+  border-color: var(--color-papel-hundido);
+  background-color: var(--color-papel-hundido);
+  color: var(--color-tinta);
+}
+
+.fila-con-icono__textos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.fila-con-icono__titulo {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.fila-con-icono__detalle {
+  color: var(--color-grafito);
+}
+
+.fila-con-icono__fin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* En un panel angosto (pantalla chica) lo de la derecha baja debajo del
+   texto, alineado con él. Mide el PANEL, no la ventana. */
+@container (max-width: 20rem) {
+  .fila-con-icono {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+  }
+
+  .fila-con-icono__fin {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+
+  /* Las listas compactas de apoyo llevan a la derecha un número corto:
+     ese sí entra al lado del texto. */
+  .lista-de-filas--compacta .fila-con-icono {
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  }
+
+  .lista-de-filas--compacta .fila-con-icono__fin {
+    grid-column: auto;
+  }
+}
+
+.barra-de-progreso {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.barra-de-progreso__texto {
+  font-weight: 700;
+  text-align: left;
+}
+
+.barra-de-progreso__pista {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 0.25rem;
+  background-color: var(--color-papel-hundido);
+}
+
+.barra-de-progreso__relleno {
+  height: 100%;
+  background-color: var(--color-terracota);
+  transform: scaleX(var(--progreso, 0));
+  transform-origin: left;
+  transition: transform var(--duracion-transicion) ease-out;
+}
+
+/* La casilla de cada unidad en el panel de grupos (va antes de las reglas
+   de `.campo` por especificidad: biome noDescendingSpecificity). */
+.grupos-de-reparto__unidad label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Formularios (el gap de DESIGN.md §5 Inputs: ya tienen clase propia)  */
+/* ------------------------------------------------------------------ */
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.formulario > button[type="submit"] {
+  align-self: flex-start;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  font-weight: 600;
+}
+
+.campo input:not([type="checkbox"]),
+.campo select,
+.grupos-de-reparto__unidad input[type="text"] {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-grafito);
+  border-radius: 0.25rem;
+  background-color: var(--color-papel-claro);
+  font-weight: 400;
+}
+
+.campo input[aria-invalid="true"],
+.campo select[aria-invalid="true"] {
+  border-color: var(--color-terracota);
+  box-shadow: 0 0 0 1px var(--color-terracota);
+}
+
+.campo__error {
+  color: var(--color-terracota);
+  font-weight: 400;
+}
+
+.campo__error::before {
+  content: "! " / "";
+  font-weight: 700;
+}
+
+/* La casilla va ANTES de su texto (patrón de cualquier formulario), y el
+   renglón entero es la zona para tocar. */
+.campo:has(> input[type="checkbox"]) {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border-radius: 0.25rem;
+  background-color: var(--color-papel-hundido);
+}
+
+.campo:has(> input[type="checkbox"]) > label {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.campo > input[type="checkbox"] {
+  order: -1;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.125rem 0 0;
+  accent-color: var(--color-terracota);
+}
+
+.campo > input[type="checkbox"] ~ .campo__error {
+  flex-basis: 100%;
+}
+
+.formulario fieldset {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-linea);
+  border-radius: 0.25rem;
+}
+
+.formulario legend {
+  padding: 0 0.25rem;
+  font-weight: 600;
+}
+
+.formulario__resumen {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-terracota);
+  border-radius: 0.25rem;
+  background-color: var(--color-terracota-tenue);
+}
+
+.formulario__resumen p {
+  font-weight: 600;
+}
+
+.formulario__resumen ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.aviso {
+  padding: 0.75rem 1rem;
+  border-radius: 0.25rem;
+  background-color: var(--color-advertencia-tenue);
+}
+
+.aviso::before {
+  content: "! " / "";
+  font-weight: 700;
+  color: var(--color-advertencia);
+}
+
+/* ------------------------------------------------------------------ */
+/* Estados (D8, tarea 3.7)                                              */
+/* ------------------------------------------------------------------ */
+
+.estados--error,
+.estados--sin-permiso,
+.estados--no-existe,
+.estados--sin-sesion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 4rem 1rem;
+}
+
+.estados--error h1,
+.estados--sin-permiso h1,
+.estados--no-existe h1,
+.estados--sin-sesion h1 {
+  font-size: var(--tipo-titulo);
+  line-height: 1.3;
+}
+
+/* Vacío (enmienda del 20/10/2026): un dibujo simple, qué pasa y el
+   próximo paso, con la acción al lado. Plano, sin caja punteada: ya vive
+   dentro de un panel. */
+.estados--vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem 0;
+}
+
+.estados__textos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-width: 40rem;
+}
+
+.estados__mensaje {
+  font-size: var(--tipo-titulo);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.estados__detalle {
+  color: var(--color-grafito);
+}
+
+.estados__dibujo {
+  flex: none;
+  width: 7.5rem;
+  height: auto;
+}
+
+.estados__dibujo-linea,
+.estados__dibujo-suelo,
+.estados__dibujo-mas {
+  fill: none;
+  stroke: var(--color-grafito);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.estados__dibujo-ventana {
+  fill: var(--color-papel-hundido);
+  stroke: var(--color-grafito);
+  stroke-width: 1.5;
+}
+
+.estados__dibujo-pendiente {
+  fill: none;
+  stroke: var(--color-terracota);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+
+.estados__dibujo-suelo {
+  stroke: var(--color-linea);
+}
+
+.estados__dibujo-acento {
+  fill: var(--color-terracota-tenue);
+}
+
+.estados__dibujo-mas {
+  stroke: var(--color-terracota);
+}
+
+@container (min-width: 36rem) {
+  .estados--vacio {
+    flex-direction: row;
+    align-items: center;
+    gap: 1.75rem;
+    padding: 1.5rem 0.5rem;
+  }
+
+  .estados--vacio > :is(button, a) {
+    margin-left: auto;
+  }
+}
+
+/* The One Voice Rule: el encabezado ya tiene la acción principal en
+   terracota; el estado vacío repite el siguiente paso en segundo plano. */
+.estados--vacio .boton-principal {
+  border: 1px solid var(--color-grafito);
+  background-color: var(--color-papel-claro);
+  color: var(--color-tinta);
+}
+
+.estados--vacio .boton-principal:hover {
+  background-color: var(--color-papel-hundido);
+}
+
+.estados--cargando {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 40rem;
+  padding: 2rem 1rem;
+}
+
+.estados__esqueleto-linea {
+  height: 1rem;
+  border-radius: 0.25rem;
+  background-color: var(--color-papel-hundido);
+}
+
+.estados__esqueleto-linea:first-child {
+  width: 45%;
+  height: 1.5rem;
+}
+
+.estados__esqueleto-linea:nth-child(2) {
+  width: 90%;
+}
+
+.estados__esqueleto-linea:nth-child(3) {
+  width: 70%;
+}
+
+/* Estado de R01 (The Never Color Alone Rule): texto + la marca de forma
+   (✓ ! ✕), y recién después el color. Ok y advertencia no piden acción
+   urgente; "fuera de tolerancia" sí, por eso va en terracota (lo que
+   necesita la atención del administrador). */
+.estado-de-coeficientes {
+  align-self: flex-start;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.25rem;
+  background-color: var(--color-papel-hundido);
+  font-weight: 600;
+}
+
+.estado-de-coeficientes::before {
+  content: "✓ " / "";
+}
+
+.estado-de-coeficientes--advertencia {
+  background-color: var(--color-advertencia-tenue);
+  color: var(--color-advertencia);
+}
+
+.estado-de-coeficientes--advertencia::before {
+  content: "! " / "";
+}
+
+.estado-de-coeficientes--fuera-de-tolerancia {
+  background-color: var(--color-terracota-tenue);
+  color: var(--color-terracota);
+}
+
+.estado-de-coeficientes--fuera-de-tolerancia::before {
+  content: "✕ " / "";
+}
+
+.estado-confirmado {
+  align-self: flex-start;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.25rem;
+  background-color: var(--color-papel-hundido);
+  font-weight: 600;
+}
+
+.estado-confirmado::before {
+  content: "✓ " / "";
+}
+
+/* ------------------------------------------------------------------ */
+/* Filas que se tocan enteras (Mis edificios, checklist, grupos): el    */
+/* enlace o botón del título se estira con ::after sobre todo el        */
+/* renglón, y el nombre accesible sigue siendo sólo el del título.      */
+/* ------------------------------------------------------------------ */
+
+.lista-de-filas--tocable > li {
+  position: relative;
+  margin-inline: -0.75rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--radio-control);
+  transition: background-color var(--duracion-transicion) ease-out;
+}
+
+.lista-de-filas--tocable > li:hover {
+  background-color: var(--color-papel-hundido);
+}
+
+.lista-de-filas--tocable > li:first-child {
+  padding-top: 0.875rem;
+}
+
+.lista-de-filas--tocable > li:last-child {
+  padding-bottom: 0.875rem;
+}
+
+.lista-de-filas--tocable
+  :is(.fila-con-icono__titulo a, .fila-con-icono__titulo .boton-enlace)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radio-control);
+}
+
+/* El overlay de arriba estira el link/botón del título a toda la fila
+   (`inset: 0` contra el `li` con `position: relative`), así que por default
+   tapa cualquier control propio que viva en `fin` (Desactivar/Reactivar de
+   grupos y categorías, R16): un posicionado siempre pinta arriba de uno
+   estático, sin importar el orden del DOM. `fin` necesita su propio
+   contexto de apilamiento por encima de ese overlay para que sus botones
+   sigan siendo clickeables. */
+.lista-de-filas--tocable .fila-con-icono__fin {
+  position: relative;
+  z-index: 1;
+}
+
+/* ------------------------------------------------------------------ */
+/* Mis edificios: lista a todo el ancho, cada dato con su rótulo.       */
+/* ------------------------------------------------------------------ */
+
+.lista-de-edificios {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-de-edificios__fila {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    "icono identidad flecha"
+    ". unidades flecha"
+    ". coeficientes flecha"
+    ". migracion flecha"
+    ". puesta flecha";
+  align-items: center;
+  gap: 0.375rem 1rem;
+  margin-inline: -0.75rem;
+  padding: 1rem 0.75rem;
+  border-top: 1px solid var(--color-linea);
+  border-radius: var(--radio-control);
+  transition: background-color var(--duracion-transicion) ease-out;
+}
+
+.lista-de-edificios__fila:first-child {
+  border-top: none;
+}
+
+.lista-de-edificios__fila:hover {
+  background-color: var(--color-papel-hundido);
+}
+
+.lista-de-edificios__icono {
+  grid-area: icono;
+}
+
+.lista-de-edificios__identidad {
+  grid-area: identidad;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lista-de-edificios__nombre {
+  color: var(--color-tinta);
+  font-weight: 700;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.lista-de-edificios__nombre::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radio-control);
+}
+
+.lista-de-edificios__fila:hover .lista-de-edificios__nombre {
+  text-decoration: underline;
+}
+
+.lista-de-edificios__localidad {
+  color: var(--color-grafito);
+}
+
+.lista-de-edificios__dato {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 0.5rem;
+  min-width: 0;
+}
+
+.lista-de-edificios__unidades {
+  grid-area: unidades;
+}
+
+.lista-de-edificios__coeficientes {
+  grid-area: coeficientes;
+}
+
+.lista-de-edificios__migracion {
+  grid-area: migracion;
+}
+
+.lista-de-edificios__puesta {
+  grid-area: puesta;
+}
+
+.lista-de-edificios__puesta .barra-de-progreso {
+  gap: 0.25rem;
+  width: 100%;
+  max-width: 12rem;
+}
+
+.lista-de-edificios__puesta .barra-de-progreso__texto {
+  font-weight: 400;
+}
+
+.lista-de-edificios__rotulo {
+  color: var(--color-grafito);
+  font-size: var(--tipo-label);
+  font-weight: 600;
+}
+
+.lista-de-edificios .estado-de-coeficientes {
+  padding: 0;
+  background: none;
+}
+
+.lista-de-edificios__flecha {
+  grid-area: flecha;
+  color: var(--color-grafito);
+}
+
+@container (min-width: 56rem) {
+  .lista-de-edificios__fila {
+    grid-template-columns:
+      2.5rem minmax(0, 1.2fr) 5rem minmax(0, 1.6fr) minmax(0, 1.3fr) minmax(0, 0.9fr)
+      auto;
+    grid-template-areas: "icono identidad unidades coeficientes migracion puesta flecha";
+    gap: 0.25rem 1.5rem;
+  }
+
+  .lista-de-edificios__dato {
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .lista-de-edificios__unidades {
+    align-items: flex-end;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Resumen: checklist con progreso, próximo paso y datos                */
+/* ------------------------------------------------------------------ */
+
+.resumen__paso a {
+  color: var(--color-tinta);
+  text-decoration: none;
+}
+
+.resumen__paso a:hover {
+  text-decoration: underline;
+}
+
+.resumen__paso[data-estado="hecho"] a {
+  color: var(--color-grafito);
+}
+
+.resumen__estado {
+  flex: none;
+  padding: 0.125rem 0.625rem;
+  border-radius: 1rem;
+  font-size: var(--tipo-label);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.resumen__paso[data-estado="hecho"] .resumen__estado {
+  background-color: var(--color-papel-hundido);
+  color: var(--color-grafito);
+}
+
+.resumen__paso[data-estado="hecho"] .resumen__estado::before {
+  content: "✓ " / "";
+}
+
+.resumen__paso[data-estado="falta"] .resumen__estado {
+  background-color: var(--color-terracota-tenue);
+  color: var(--color-terracota);
+}
+
+.resumen__paso[data-estado="falta"] .resumen__estado::before {
+  content: "○ " / "";
+}
+
+.resumen__proximo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.resumen__proximo-titulo {
+  font-weight: 700;
+}
+
+.resumen__proximo .boton-principal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+}
+
+.resumen__listo {
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.25rem;
+  background-color: var(--color-papel-hundido);
+  font-weight: 700;
+}
+
+.resumen__listo::before {
+  content: "✓ " / "";
+}
+
+/* ------------------------------------------------------------------ */
+/* Padrón de unidades                                                   */
+/* ------------------------------------------------------------------ */
+
+/* La tabla (D6, tarea 4.3): este contenedor scrollea para sí mismo con
+   `overflow-x: auto`, así una tabla ancha nunca empuja el ancho de la
+   página entera a 320 px. */
+.padron-de-unidades__scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.padron-de-unidades {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.padron-de-unidades th,
+.padron-de-unidades td {
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--color-linea);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.padron-de-unidades th {
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
+  border-bottom-color: var(--color-grafito);
+  color: var(--color-grafito);
+  font-size: var(--tipo-label);
+  font-weight: 600;
+}
+
+/* Gana a `.padron-de-unidades td` (The Tabular Money Rule: los números
+   siempre a la derecha). */
+.padron-de-unidades .numero-tabular {
+  text-align: right;
+}
+
+.padron-de-unidades tbody tr:hover {
+  background-color: var(--color-papel-hundido);
+}
+
+.padron__suma {
+  font-size: var(--tipo-titular);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+}
+
+/* ------------------------------------------------------------------ */
+/* Grupos y categorías                                                  */
+/* ------------------------------------------------------------------ */
+
+.grupos-de-reparto__datos {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+  min-width: 0;
+  text-align: left;
+}
+
+.grupos-de-reparto__nombre {
+  font-weight: 700;
+}
+
+.grupos-de-reparto__meta {
+  color: var(--color-grafito);
+  font-weight: 400;
+}
+
+.grupos-de-reparto__nota {
+  color: var(--color-grafito);
+}
+
+.grupos-de-reparto__unidad {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.25rem 0;
+}
+
+.grupos-de-reparto__unidad input[type="checkbox"] {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--color-terracota);
+}
+
+.grupos-de-reparto__unidad input[type="text"] {
+  width: 9rem;
+}
+
+.categorias-de-gasto__orden {
+  display: grid;
+  grid-template-columns: 5.25rem 5.25rem;
+  gap: 0.25rem;
+}
+
+/* "Subir" siempre en la primera casilla y "bajar" en la segunda: si falta
+   uno (primera o última categoría), el otro no se corre de lugar. */
+.categorias-de-gasto__subir {
+  grid-column: 1;
+}
+
+.categorias-de-gasto__bajar {
+  grid-column: 2;
+}
+
+.categorias-de-gasto :is(.boton-secundario, .boton-icono) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0.25rem 0.625rem;
+  border-color: var(--color-linea);
+  background-color: transparent;
+  color: var(--color-grafito);
+  font-size: var(--tipo-cuerpo);
+  font-weight: 400;
+}
+
+.categorias-de-gasto :is(.boton-secundario, .boton-icono):hover {
+  border-color: var(--color-grafito);
+  background-color: var(--color-papel-hundido);
+  color: var(--color-tinta);
+}
+
+.categorias-de-gasto__accion {
+  min-width: 7rem;
+}
+
+.categorias-de-gasto__fila[data-activa="false"] .categorias-de-gasto__nombre {
+  color: var(--color-grafito);
+  font-weight: 400;
+}
+
+/* ------------------------------------------------------------------ */
+/* Renglones etiqueta/valor (vigente, datos del edificio): un recibo.   */
+/* ------------------------------------------------------------------ */
+
+.renglones {
+  margin: 0;
+}
+
+.renglones__fila {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--color-linea);
+}
+
+.renglones__fila:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.renglones__fila:last-child {
+  padding-bottom: 0;
+}
+
+.renglones dt {
+  color: var(--color-grafito);
+}
+
+.renglones dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.renglones__fila--apilada {
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.renglones__fila--apilada dd {
+  font-weight: 400;
+  text-align: left;
+}
+
+.renglones--explicacion dt {
+  color: var(--color-tinta);
+  font-weight: 600;
+}
+
+.renglones--explicacion dd {
+  color: var(--color-grafito);
+}
+
+/* ------------------------------------------------------------------ */
+/* Intereses y vencimiento: historial como línea de tiempo              */
+/* ------------------------------------------------------------------ */
+
+.historial-de-configuracion__fecha {
+  font-weight: 400;
+}
+
+/* ------------------------------------------------------------------ */
+/* Confirmar "sin saldos previos"                                       */
+/* ------------------------------------------------------------------ */
+
+.saldos-previos > p {
+  max-width: 40rem;
+}
+
+.saldos-previos .formulario {
+  max-width: 40rem;
+}
+
+/* Acceso y cuenta: los mismos tokens y componentes del administrador. */
+.pagina-acceso {
+  max-width: 30rem;
+  margin: 2rem auto;
+  display: grid;
+  gap: 1.5rem;
+}
+.pagina-acceso .panel {
+  display: grid;
+  gap: 1rem;
+}
+.clerk-proptech {
+  width: 100%;
+  max-width: 100%;
+}
+.clerk-campo {
+  border: 1px solid var(--color-grafito);
+}
+.cuenta-en-barra {
+  margin-left: auto;
+  min-width: 0;
+  position: relative;
+}
+.cuenta-en-barra summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+.cuenta-en-barra summary span {
+  min-width: 0;
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cuenta-en-barra small {
+  display: block;
+  color: var(--color-grafito);
+  font-size: var(--tipo-label);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cuenta-en-barra__opciones {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  background: var(--color-papel-claro);
+  border: 1px solid var(--color-linea);
+  border-radius: var(--radio-control);
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.75rem;
+  min-width: 12rem;
+}
+@media (max-width: 639px) {
+  .cuenta-en-barra summary span {
+    max-width: 8rem;
+  }
+}
+
+/* Comparación de saldos (change 5, H-008): la unidad con diferencia se lee por el peso del
+ * número (y por el signo), nunca sólo por color (The Never Color Alone Rule). La cantidad de
+ * unidades con diferencia va aparte de los totales: pueden coincidir y haber diferencias. */
+.comparacion__fila--con-diferencia td {
+  font-weight: 600;
+}
+
+.comparacion__cantidad {
+  margin: 1rem 0 0;
+  font-size: var(--tipo-cuerpo);
+  font-weight: 600;
+}
+
+/* Recibe el foco al aceptar (para anunciar la región nueva): sin contorno propio, el foco lo
+ * lleva el panel que contiene. */
+.comparacion__aceptadas:focus {
+  outline: none;
+}
+
+/* Personal (7.3): a diferencia del padrón de unidades, cada celda lleva
+ * texto de largo variable (nombre + email, perfiles con su edificio); sin
+ * esto, `white-space: nowrap` (heredado) obligaba a todo en una línea y la
+ * tabla se salía del panel a 1440px. */
+.padron-de-unidades--envuelto td {
+  white-space: normal;
+}
+
+/* Vecinos del padrón (7.4): sección adicional dentro del mismo panel
+ * lateral de editar unidad, separada del formulario de la unidad por un
+ * borde (nunca un segundo panel: D8, los formularios viven en el lateral). */
+.panel-lateral__seccion {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-linea);
+}
+.panel-lateral__seccion h3 {
+  font-size: var(--tipo-cuerpo);
+}
+
+/* Confirmación de "Quitar" en Personal (D10, tarea 6.4): Cancelar y Quitar
+ * en la misma fila, dentro del PanelLateral de confirmación. */
+.panel-lateral__acciones {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+/* Personal (7.3): una línea de texto por asignación, nunca un ícono por
+ * fila dentro de la celda — con ícono la tabla no entraba en 1440px. */
+.fila-de-asignacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.fila-de-asignacion__accion {
+  flex: none;
+}
+
+/* Pagos informados (change 8, H-025): los botones de un renglón de la bandeja, uno al lado del otro y
+   envueltos en pantallas angostas; el monto y el estado a la derecha del renglón. */
+.acciones-de-la-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+/* Cada dato de la lista (unidades, dónde está hoy, motivo) en su propio renglón (H-026). */
+.fila-de-pago__renglon {
+  display: block;
+}
+
+.fila-de-pago__estado {
+  font-weight: 600;
+}
+
+/* Morosidad (change 10a, H-029): el resumen y cada unidad con deuda. Cada dato en su propio bloque (rótulo
+   arriba, valor abajo) que se acomoda solo: a 320 px baja a una columna, sin scroll horizontal. */
+.morosidad__resumen {
+  margin-bottom: 1.5rem;
+}
+
+.morosidad__cifras,
+.morosidad__datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+}
+
+.morosidad__resumen .texto-secundario {
+  margin-top: 0.75rem;
+}
+
+.morosidad__dato {
+  min-width: 0;
+}
+
+.morosidad__dato dt {
+  font-size: var(--tipo-label);
+  color: var(--color-grafito);
+}
+
+.morosidad__dato dd {
+  margin: 0.125rem 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.morosidad__dato .numero-tabular {
+  display: block;
+  text-align: left;
+}
+
+.morosidad__resumen .morosidad__dato dd {
+  font-size: var(--tipo-titular);
+}
+
+.morosidad__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.morosidad__unidad {
+  font-size: var(--tipo-titulo);
+}
+
+.morosidad__situacion {
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radio-control);
+  background-color: var(--color-papel-hundido);
+  color: var(--color-tinta);
+  font-size: var(--tipo-label);
+  font-weight: 600;
+}
+
+.morosidad__situacion[data-situacion="moroso_critico"] {
+  background-color: var(--color-terracota-tenue);
+  color: var(--color-terracota-oscura);
+}
+
+.morosidad__situacion[data-situacion="con_deuda_vencida"],
+.morosidad__situacion[data-situacion="deuda_de_intereses"] {
+  background-color: var(--color-advertencia-tenue);
+  color: var(--color-tinta);
+}
+
+.morosidad__propietarios {
+  margin: 0.25rem 0 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.morosidad__fila > p:last-child {
+  margin-top: 0.75rem;
+}
