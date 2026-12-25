@@ -45,7 +45,7 @@ datos raros) va como criterios que tienen que fallar en la aceptación, escritos
 | `CHANGES.md` y `12_fichas_de_changes.md` | El roadmap y el detalle de cada change, como siempre |
 
 Identificadores: las historias son `H-001`, `H-002`… y sus criterios `H-001.C01`, para no chocar con
-las `HU-*` de `06_funcionalidades.md` ni con los `C-23` a `C-30` de la deuda adelantada.
+las `HU-*` de `06_funcionalidades.md` ni con los códigos `C-NN` de `CHANGES.md`.
 
 ## El ciclo de una historia
 

@@ -1,6 +1,6 @@
 # Visión y Objetivos
 
-> Alcance acordado entre el 08/10/2026 y hoy (decisiones D-003 a D-167). **El MVP arranca por
+> Alcance acordado entre el 08/10/2026 y hoy (decisiones D-003 a D-171). **El MVP arranca por
 > edificios** (D-027); los barrios privados vienen después. Las reglas que citan las historias
 > (R01 a R41) están en `05_reglas_de_negocio.md`; los términos, en `11_glosario.md`. Las reglas propias
 > de cada edificio (bonificaciones, cargos recurrentes, controles propios) entran por el motor de

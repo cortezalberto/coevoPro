@@ -38,6 +38,14 @@
       "knowledge-base/14_forma_de_trabajo.md",
       "knowledge-base/15_lecciones.md",
       "knowledge-base/16_proyecto_final.md",
+      "knowledge-base/17_referencia_de_la_api.md",
+      "knowledge-base/18_pantallas_de_la_web.md",
+      "knowledge-base/19_operacion.md",
+      "knowledge-base/20_mapa_del_codigo.md",
+      "knowledge-base/21_manual_funcional.md",
+      "knowledge-base/22_manual_de_reglas_de_negocio.md",
+      "knowledge-base/23_procesos_bpmn.md",
+      "knowledge-base/24_modulos_del_sistema.md",
       "knowledge-base/README.md"
     ]
   },
@@ -58,7 +66,7 @@
       "nunca kb-creator, roadmap-generator, agent-instruction",
       "nunca openspec init ni openspec update",
       "openspec fijado en 1.13.0",
-      "gobernanza CRITICAL/HIGH aprobada por cualquiera de los dos socios (D-094)"
+      "gobernanza CRITICAL/HIGH aprobada por Juani, Alberto o Emiliano (D-094, D-111)"
     ]
   },
   "registry": {

@@ -174,9 +174,10 @@ mercado de arranque es **Mendoza**.
   el flujo de cinco roles; auditor APROBADO con el CI verde del PR #7 (sin mergear al archivar). Deuda
   DE-1 a DE-12 en la ficha 3f de `knowledge-base/12_fichas_de_changes.md`.
 - **6c `pantallas-de-gastos`** (C-30, MEDIUM, D-144, 31/10/2026): las pantallas de HU-A3 y HU-A3b sobre
-  la API del 6, **construidas por Claude el 25/12/2026** a pedido de Alberto (D-170), sin revisión
-  independiente ni archivar; cierra D12 del 6. Juan Cruz hace C-28 después del 6c, y el
-  bloque del libro de C-28 vuelve a C-28 (D-152).
+  la API del 6, **construidas por Claude el 25/12/2026** a pedido de Alberto (D-170) y **en `main` desde
+  ese día** (PR #16 de `cortezalberto/coevoPro`, CI verde). Entraron sin la revisión de otra persona, por
+  decisión de Alberto (D-171); falta archivar el change. Cierra D12 del 6. Con el 6c en `main`, Juan Cruz ya
+  puede tomar C-28, y el bloque del libro de C-28 vuelve a C-28 (D-152).
 - **Cambio 4c `intereses-saldo-inicial-y-moroso` archivado** (11/11/2026, CRITICAL, D-152 a D-154): el
   primero construido entero con Rein, en tres historias de `HISTORIAS.md` y sin rompedor (D-152). H-004:
   el interés por mora de R03 dentro de `registrar_emision` (corte, proporcional y mes entero, tramos en
@@ -218,6 +219,13 @@ mercado de arranque es **Mendoza**.
   Excel con montos numéricos, con `exportar_morosidad` (super admin, administrador y contador). H-029: la pantalla
   desde el menú y el botón de exportar. Migraciones `0048` y `0049`. PR #28 con el CI verde. Deuda en la ficha 10a de
   `knowledge-base/12_fichas_de_changes.md`.
+- **Correcciones de la auditoría del 24/12/2026** (D-168, D-169, en `main` con el PR #16): lo que llega con el
+  mes ya emitido entra en el primero sin emitir, la API sale a Internet por su propia red `salida_api`, ninguna
+  ruta de la API es `async def`, la importación de cargos tiene topes y "Mis edificios" pide todos los resúmenes
+  juntos.
+- **Documentación para quien no programa** (25/12/2026, PR #17): los manuales 21 a 24 de `knowledge-base/`, con
+  capturas y 16 procesos en BPMN. El 22 es para verificar las reglas con inmobiliarias (P42); la fuente sigue
+  siendo el 05.
 - **Próximo**: el **10b** `condonacion-judicial-y-libre-deuda` en el camino crítico; el 9 `extracto-bancario` y el 4d
   `cambio-de-titular` ya pueden ir; los de deuda adelantada en paralelo.
   Antes de cada cambio, orquestador y constructor leen `knowledge-base/15_lecciones.md`.
@@ -360,8 +368,8 @@ en [knowledge-base/12_fichas_de_changes.md](knowledge-base/12_fichas_de_changes.
   demás changes (precedente D-097).
 - **Deuda adelantada, pendientes de proponer** (D-138, 30/10/2026): C-23 a C-29 salvo C-23, C-24 y
   C-27 (archivados), uno por desarrollador; tabla en `CHANGES.md`.
-- **Sigue**: el 10b `condonacion-judicial-y-libre-deuda` en el camino crítico. También pueden ir el 4d, 6b, 6c,
-  9, 11 y 14.
+- **Sigue**: el 10b `condonacion-judicial-y-libre-deuda` en el camino crítico. También pueden ir el 4d, 6b, 9,
+  11 y 14. Al 6c, ya en `main`, le falta archivarse.
 
 **Antes de cualquier `/opsx:propose`**: leé `CHANGES.md`, identificá las dependencias del cambio y los
 archivos de "Leer antes" de su ficha en `knowledge-base/12_fichas_de_changes.md`.

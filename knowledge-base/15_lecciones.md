@@ -1529,3 +1529,15 @@ Formato: **L-NNN · regla** · origen (cambio y vuelta) · qué pasó · a quié
   fallaron una vez cada uno `test_tenant_que_no_es_uuid_levanta_antes_de_ejecutar_sql` (contraseña de `proptech_app`
   rechazada: los roles son del cluster y otro worker los recrea) y `test_el_mismo_archivo_de_saldos_dos_veces_es_conflicto`;
   quedan como deuda del C-25/C-28 en la ficha 10a.
+
+## L-105 · Con `pipefail`, `comando | grep -q` puede decir que no encontró lo que sí estaba
+
+- **Origen**: CI del PR #17 de `cortezalberto/coevoPro` (manuales), 25/12/2026.
+- **Qué pasó**: el paso 7 del humo dijo que el `request_id` no estaba en el log de la API, y el volcado del mismo job lo
+  mostraba. `grep -q` termina apenas encuentra; si `compose logs` todavía tiene algo para escribir, recibe SIGPIPE,
+  sale con error y `pipefail` hace fallar toda la tubería. Reproducido en Bash: con una línea que llega después de la
+  buscada falla 20 de 20 veces, y guardando antes la salida en una variable, ninguna. Al repetir el job pasó, porque
+  depende de si llega otra línea en ese instante.
+- **Regla**: en un script con `pipefail`, primero se guarda la salida y después se busca (`salida=$(comando)` y
+  `grep -q patron <<<"$salida"`). Es peor en un chequeo de "esto no tiene que aparecer": ahí el error de la tubería se
+  lee como "no apareció" y la prueba pasa cuando tenía que fallar. Aplica al constructor y al rompedor de scripts.

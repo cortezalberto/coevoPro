@@ -3526,3 +3526,15 @@ registrado como tal en su momento.)*
 - **Descartado**: que la pantalla sume los cargos o reste las notas (la plata la calcula sólo la API).
 - **Quién**: el punto 1, Alberto; los puntos 2 y 3 los eligió Claude y falta que los revise. No hay permisos nuevos ni
   escritura en el libro, así que sigue siendo MEDIUM.
+
+## D-171 · El 6c y los manuales entran a `main` sin la revisión de otra persona
+
+- **Contexto**: el 6c (D-170) y las correcciones de la auditoría (D-168, D-169) estaban en el PR #16 de
+  `cortezalberto/coevoPro`, y los manuales 21 a 24, en el PR #17. La ficha del 6c pide un auditor que dé APROBADO, y
+  nadie más los había revisado.
+- **Decisión**: Alberto pidió mergearlos (25/12/2026) con las pruebas del CI en verde, avisado de que entraban sin
+  esa revisión. Primero el #16 y después el #17.
+- **Qué queda igual**: la regla de revisión independiente (D-125) sigue vigente para los demás cambios; esto vale sólo
+  para estos dos. El 6c sigue sin archivar. Lo que D-168 a D-170 marcan como "falta que lo revise" sigue pendiente.
+- **Descartado**: esperar a que otra persona del equipo los revisara.
+- **Quién**: Alberto.

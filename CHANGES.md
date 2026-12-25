@@ -50,7 +50,7 @@ gates están en el árbol de abajo.
 
 5. CARGAR Y LIQUIDAR
    ✅ 5 importar desde Excel (archivado 12/11/2026, D-155/D-156, PR #21)       ✅ 6 gastos y cargos (Emiliano, PR #4, 30/10/2026)
-   🔨 6c pantallas de gastos (construido el 25/12/2026, falta revisar y archivar, D-170)
+   🔨 6c pantallas de gastos (en main desde el 25/12/2026, PR #16 de coevoPro, D-170/D-171; falta archivar)
    ✅ 7 liquidación y emisión (archivado 16/11/2026, D-157 a D-162, PR #22; M1 espera los datos del piloto)
 
 6. COBRAR Y SEGUIR
@@ -76,7 +76,7 @@ DEUDA ADELANTADA (D-138, 30/10/2026) · en paralelo, ninguno toca el camino crí
 - **Orden obligado (camino crítico):** 10b → 13 → 15 (4a, 4b, 4c, 5, 7, 8 y 10a ya archivados).
   **2d se adelanta lo antes posible** dentro de ese orden: es la única deuda CRITICAL viva (D-130).
 - **En paralelo, no frenan a nadie:** los siete de
-  deuda adelantada (D-138); 4d, 6b, 6c, 9, 11, 12 y 14.
+  deuda adelantada (D-138); 4d, 6b, 9, 11, 12 y 14. El 6c ya está en `main` y sólo le falta archivarse.
 - **4c**: lo construye un firmante de D-111 (Juani, Alberto o Emiliano), nunca alguien recién llegado
   (D-138).
 - **Numeración:** el número corto (4a, 7, 10b) es el de las fichas de abajo; el código C-xx es el
@@ -106,7 +106,7 @@ C-01 infraestructura-base (1a)
                                 └── C-07a cimientos-del-libro (4a)        ← archivado 26/10/2026; el 4 partido en 4a a 4d (D-117)
                                       │
                                       ├── C-09 gastos-y-cargos (6)        ← tras el 4a si no escribe en el libro (S-04); si escribe, tras el 4b
-                                      │     └── C-30 pantallas-de-gastos (6c) ← D-144; construido el 25/12/2026 (D-170)
+                                      │     └── C-30 pantallas-de-gastos (6c) ← D-144; en main desde el 25/12/2026 (D-170, D-171)
                                       │
                                       └── C-07b libro-de-movimientos (4b)  ← archivado 27/10/2026
                                             │
@@ -854,7 +854,7 @@ Paso │ Agente A (Backend Core)        │ Agente B (Backend Aux)          │ 
 | C-25 `worker-y-logs` | 1f | MEDIUM | Neyen |
 | C-26 `pulido-web-3` | 3e | MEDIUM | Matías |
 | C-27 `ejemplo-robusto` | 3f | LOW | Giuliano |
-| C-28 `revisiones-independientes` | R1 | MEDIUM | Juan Cruz, después del 6c (D-144) |
+| C-28 `revisiones-independientes` | R1 | MEDIUM | Juan Cruz; ya puede ir: esperaba al 6c (D-144), que está en `main` |
 | C-29 `base-y-rls` | 2f | CRITICAL | sin asignar: un firmante de D-111 |
 
 ### [C-23] `humo-y-ci` · 2e
@@ -934,7 +934,8 @@ Paso │ Agente A (Backend Core)        │ Agente B (Backend Aux)          │ 
 - **Leer antes**: `knowledge-base/12_fichas_de_changes.md` §2f y "Deuda del cierre del 2a".
 
 ### [C-30] `pantallas-de-gastos` · 6c
-- **Estado**: `[ ]` construido el 25/12/2026 a pedido de Alberto (D-170), sin revisión independiente ni archivar.
+- **Estado**: `[ ]` construido el 25/12/2026 a pedido de Alberto (D-170) y en `main` desde ese día (PR #16 de
+  `cortezalberto/coevoPro`, CI verde), sin la revisión de otra persona por decisión de Alberto (D-171). Falta archivarlo.
   MEDIUM. Lo tenía asignado Juan Cruz (D-144).
 - **Scope**: las pantallas de HU-A3 y HU-A3b sobre la API del 6 (proveedores, gastos con sus cuatro
   estados, notas de crédito, cargos particulares); los PATCH de `obligatorio_mensual` y `cuit` si una
