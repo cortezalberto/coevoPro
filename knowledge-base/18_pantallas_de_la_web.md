@@ -3,7 +3,8 @@
 Qué pantallas existen hoy, a quién se le muestran y desde dónde se llega. Está tomado de `web/src/app/`; si
 una pantalla cambia, este archivo **se reescribe** en el mismo cambio. El aspecto y los componentes están en
 [`DESIGN.md`](../DESIGN.md); lo que tiene que poder hacer cada persona, en
-[06_funcionalidades.md](06_funcionalidades.md).
+[06_funcionalidades.md](06_funcionalidades.md). Las mismas pantallas, con capturas y paso a paso, están en el
+[manual funcional](21_manual_funcional.md).
 
 ## Cómo funciona la web
 
@@ -96,10 +97,8 @@ La misma dirección muestra dos cosas distintas:
   distribuir, anular, volver a generar documentos y registrar un cargo cobrado de menos, cada una según su
   permiso.
 
-**Límite conocido** (leído en el código, sin ejecutarlo): la página pide siempre primero la preliquidación, que
-exige `cargar_gastos_y_preparar_liquidacion`. Un contador o un integrante del consejo ve la lista, pero al abrir
-un período recibe "sin permiso", aunque la API sí le deja leer la liquidación emitida con
-`ver_liquidaciones`.
+El contador y el consejo no preparan liquidaciones: abren directo la emitida, con `ver_liquidaciones`. El consejo ve
+sólo las distribuidas.
 
 ## Rutas que no son pantallas
 

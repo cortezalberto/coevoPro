@@ -5,6 +5,36 @@ formato propio del proyecto (**HU-\***, no se renumera a `US-NNN`, D-093). Forma
 **dado** (situación) · **cuando** (acción) · **entonces** (resultado observable). El detalle de cada
 regla citada vive en `05_reglas_de_negocio.md`.
 
+## Índice: cada historia con su módulo, su pantalla y su proceso
+
+Los números de proceso son los de [23_procesos_bpmn.md](23_procesos_bpmn.md); los módulos están en
+[24_modulos_del_sistema.md](24_modulos_del_sistema.md) y las pantallas, con capturas, en el
+[manual funcional](21_manual_funcional.md). La columna "Hoy" resume lo que dice cada historia más abajo.
+
+| Historia | Quién | Módulo | Pantalla | Proceso | Hoy |
+|---|---|---|---|---|---|
+| HU-T1 · Entender cada pantalla | Todos | Web | Botón "Ayuda" de cada pantalla | No tiene | Funciona |
+| HU-A1 · Configurar el edificio | Administrador | Complejos | Resumen, Unidades, Grupos, Categorías, Intereses y vencimiento | 2 | Funciona, sin doble vencimiento |
+| HU-A2 · Cargar desde un Excel | Administrador | Importación | Importar desde Excel, Comparación de saldos | 3 | Funciona |
+| HU-A3 · Cargar gastos | Administrador | Gastos | Gastos, Proveedores | 4 y 15 | Funciona a mano; falta leer facturas (14) |
+| HU-A3b · Cargos particulares | Administrador | Gastos | Cargos particulares | 5 | Funciona |
+| HU-A4 · Revisar la preliquidación | Administrador | Liquidación | Preliquidación | 6 | Funciona |
+| HU-A5 · Emitir la liquidación | Administrador | Liquidación | Preliquidación, Liquidación emitida | 6 y 7 | Funciona |
+| HU-A6 · Confirmar pagos | Administrador | Pagos | Pagos | 8 y 9 | Funciona |
+| HU-A7 · Validar con el banco | Administrador | Pagos | No existe | 12 | Falta (9) |
+| HU-A8 · Ver la morosidad | Administrador | Cuenta corriente | Morosidad | 10 | Funciona |
+| HU-A9 · Corregir un error | Administrador principal | Cuenta corriente | Liquidación emitida, Ajustar saldo inicial, Pagos | 9 y 11 | En parte: corregir un cobro de más es sólo por la API |
+| HU-A10 · Libre deuda | Administrador | Cuenta corriente | No existe | 13 | Falta (10b) |
+| HU-A11 · Condonar y gestión judicial | Administrador principal | Cuenta corriente | No existe | 13 | Propuesta (10b) |
+| HU-SA1 · Invitar usuarios | Super admin | Acceso | Personal, Unidades | 1 | Funciona |
+| HU-V1 · Entrar al portal | Vecino | Acceso | Ingresar, Invitación | 1 | Entrar funciona; falta el portal (11) |
+| HU-V2 · Ver cuánto debo | Vecino | Cuenta corriente | No existe | No tiene | Falta (11) |
+| HU-V3 · Entender mi expensa | Vecino | Liquidación | No existe | No tiene | Falta (11) |
+| HU-V4 · Informar un pago | Vecino | Pagos | Mis pagos, Informar un pago | 8 | Funciona; la lectura automática no se probó con el servicio real |
+| HU-V5 · Descargar comprobantes | Vecino | Liquidación | No existe para el vecino | 7 | Falta (11); el PDF ya se genera |
+| HU-V6 · Recibir avisos | Vecino | Avisos | No existe | 14 | Falta (13) |
+| HU-C1 · Controlar las cuentas | Consejo | Web | Liquidaciones, Morosidad, Gastos | 10 | En parte; la vista propia es el 12 |
+
 ---
 
 ## Transversal: ayuda en cada pantalla
@@ -390,8 +420,7 @@ administración y la invitación. El estado de una cuenta de Clerk sin persona v
 administración lo construye el **2d `sesion-sin-persona`** (archivado 28/10/2026, D-131). Ver "lo de
 mis unidades" (el portal propiamente dicho) **lo construye el cambio 11**. Desde el
 8 (H-025, H-026) el vecino ve en "Mis edificios" los suyos y, dentro de cada uno, sólo "Mis pagos"
-(`/edificios/{id}/mis-pagos`). El nombre del edificio enlaza al resumen, que pide
-`ver_configuracion_del_edificio`: al vecino le responde "No podés ver este edificio".
+(`/edificios/{id}/mis-pagos`). El nombre del edificio lo lleva directo a "Mis pagos".
 
 **Criterios de aceptación**:
 - Dado un vecino de alta desde el padrón, con vínculo e invitación por mail para una o varias

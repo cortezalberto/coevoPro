@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Def_03_migracion_de_saldos" targetNamespace="http://proptech.local/bpmn" exporter="PropTech">
+  <bpmn:collaboration id="Colaboracion">
+    <bpmn:participant id="Pool" name="3. Migración de saldos desde Excel" processRef="Proceso_03_migracion_de_saldos" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proceso_03_migracion_de_saldos" name="3. Migración de saldos desde Excel" isExecutable="false">
+    <bpmn:documentation>Estado: Construido. Fuente: knowledge-base/07_flujos_principales.md y 05_reglas_de_negocio.md.</bpmn:documentation>
+    <bpmn:laneSet id="carriles">
+      <bpmn:lane id="carril_0" name="Administrador">
+        <bpmn:flowNodeRef>n_i</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>n_a</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>n_b</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>n_er</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="carril_1" name="Sistema">
+        <bpmn:flowNodeRef>n_c</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>n_x</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>n_d</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>n_x2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>n_l</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>n_f</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="carril_2" name="Super admin o administrador principal">
+        <bpmn:flowNodeRef>n_g</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>n_x3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>n_h</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>n_k</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="n_i" name="Edificio con historia">
+      <bpmn:outgoing>f_0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="n_a" name="Bajar la plantilla y completarla">
+      <bpmn:incoming>f_0</bpmn:incoming>
+      <bpmn:outgoing>f_1</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="n_b" name="Subir el archivo con la fecha de migración">
+      <bpmn:incoming>f_1</bpmn:incoming>
+      <bpmn:incoming>f_5</bpmn:incoming>
+      <bpmn:outgoing>f_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="n_c" name="Validar fila por fila">
+      <bpmn:incoming>f_2</bpmn:incoming>
+      <bpmn:outgoing>f_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="n_x" name="¿Hay errores?">
+      <bpmn:incoming>f_3</bpmn:incoming>
+      <bpmn:outgoing>f_4</bpmn:outgoing>
+      <bpmn:outgoing>f_6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="n_er" name="Leer el informe y corregir la planilla">
+      <bpmn:incoming>f_4</bpmn:incoming>
+      <bpmn:incoming>f_12</bpmn:incoming>
+      <bpmn:outgoing>f_5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="n_d" name="Guardar en borrador y comparar por unidad">
+      <bpmn:incoming>f_6</bpmn:incoming>
+      <bpmn:outgoing>f_7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="n_x2" name="¿Hay diferencias?">
+      <bpmn:incoming>f_7</bpmn:incoming>
+      <bpmn:outgoing>f_8</bpmn:outgoing>
+      <bpmn:outgoing>f_9</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="n_g" name="Revisar las diferencias">
+      <bpmn:incoming>f_8</bpmn:incoming>
+      <bpmn:outgoing>f_10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="n_x3" name="¿Se aceptan?">
+      <bpmn:incoming>f_10</bpmn:incoming>
+      <bpmn:outgoing>f_11</bpmn:outgoing>
+      <bpmn:outgoing>f_12</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="n_h" name="Aceptar: queda quién y cuándo">
+      <bpmn:incoming>f_11</bpmn:incoming>
+      <bpmn:outgoing>f_13</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="n_k" name="Confirmar los saldos (no se deshace)">
+      <bpmn:incoming>f_9</bpmn:incoming>
+      <bpmn:incoming>f_13</bpmn:incoming>
+      <bpmn:outgoing>f_14</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="n_l" name="Pasar los saldos a la cuenta corriente y cerrar la importación">
+      <bpmn:incoming>f_14</bpmn:incoming>
+      <bpmn:outgoing>f_15</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="n_f" name="Saldos iniciales confirmados">
+      <bpmn:incoming>f_15</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f_0" sourceRef="n_i" targetRef="n_a" />
+    <bpmn:sequenceFlow id="f_1" sourceRef="n_a" targetRef="n_b" />
+    <bpmn:sequenceFlow id="f_2" sourceRef="n_b" targetRef="n_c" />
+    <bpmn:sequenceFlow id="f_3" sourceRef="n_c" targetRef="n_x" />
+    <bpmn:sequenceFlow id="f_4" name="Sí" sourceRef="n_x" targetRef="n_er" />
+    <bpmn:sequenceFlow id="f_5" sourceRef="n_er" targetRef="n_b" />
+    <bpmn:sequenceFlow id="f_6" name="No" sourceRef="n_x" targetRef="n_d" />
+    <bpmn:sequenceFlow id="f_7" sourceRef="n_d" targetRef="n_x2" />
+    <bpmn:sequenceFlow id="f_8" name="Sí" sourceRef="n_x2" targetRef="n_g" />
+    <bpmn:sequenceFlow id="f_9" name="No" sourceRef="n_x2" targetRef="n_k" />
+    <bpmn:sequenceFlow id="f_10" sourceRef="n_g" targetRef="n_x3" />
+    <bpmn:sequenceFlow id="f_11" name="Sí" sourceRef="n_x3" targetRef="n_h" />
+    <bpmn:sequenceFlow id="f_12" name="No: corregir" sourceRef="n_x3" targetRef="n_er" />
+    <bpmn:sequenceFlow id="f_13" sourceRef="n_h" targetRef="n_k" />
+    <bpmn:sequenceFlow id="f_14" sourceRef="n_k" targetRef="n_l" />
+    <bpmn:sequenceFlow id="f_15" sourceRef="n_l" targetRef="n_f" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagrama">
+    <bpmndi:BPMNPlane id="Plano" bpmnElement="Colaboracion">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true">
+        <dc:Bounds x="60" y="40" width="2125" height="480" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="carril_0_di" bpmnElement="carril_0" isHorizontal="true">
+        <dc:Bounds x="90" y="40" width="2095" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="carril_1_di" bpmnElement="carril_1" isHorizontal="true">
+        <dc:Bounds x="90" y="200" width="2095" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="carril_2_di" bpmnElement="carril_2" isHorizontal="true">
+        <dc:Bounds x="90" y="360" width="2095" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="n_i_di" bpmnElement="n_i">
+        <dc:Bounds x="195" y="96" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="153" y="136" width="120" height="26" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="n_a_di" bpmnElement="n_a">
+        <dc:Bounds x="328" y="64" width="140" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="n_b_di" bpmnElement="n_b">
+        <dc:Bounds x="513" y="64" width="140" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="n_c_di" color:background-color="#f7e3d8" color:border-color="#6b2a1a" bpmnElement="n_c">
+        <dc:Bounds x="513" y="224" width="140" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="n_x_di" bpmnElement="n_x" isMarkerVisible="true">
+        <dc:Bounds x="743" y="249" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="716" y="303" width="104" height="13" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="n_er_di" bpmnElement="n_er">
+        <dc:Bounds x="698" y="64" width="140" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="n_d_di" color:background-color="#f7e3d8" color:border-color="#6b2a1a" bpmnElement="n_d">
+        <dc:Bounds x="883" y="224" width="140" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="n_x2_di" bpmnElement="n_x2" isMarkerVisible="true">
+        <dc:Bounds x="1113" y="249" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1086" y="232" width="104" height="13" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="n_g_di" bpmnElement="n_g">
+        <dc:Bounds x="1068" y="384" width="140" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="n_x3_di" bpmnElement="n_x3" isMarkerVisible="true">
+        <dc:Bounds x="1298" y="409" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1271" y="463" width="104" height="13" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="n_h_di" bpmnElement="n_h">
+        <dc:Bounds x="1438" y="384" width="140" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="n_k_di" bpmnElement="n_k">
+        <dc:Bounds x="1623" y="384" width="140" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="n_l_di" color:background-color="#f7e3d8" color:border-color="#6b2a1a" bpmnElement="n_l">
+        <dc:Bounds x="1808" y="224" width="140" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="n_f_di" bpmnElement="n_f">
+        <dc:Bounds x="2045" y="256" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2003" y="296" width="120" height="26" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f_0_di" bpmnElement="f_0">
+        <di:waypoint x="231" y="114" />
+        <di:waypoint x="328" y="114" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_1_di" bpmnElement="f_1">
+        <di:waypoint x="468" y="114" />
+        <di:waypoint x="513" y="114" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_2_di" bpmnElement="f_2">
+        <di:waypoint x="583" y="164" />
+        <di:waypoint x="583" y="224" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_3_di" bpmnElement="f_3">
+        <di:waypoint x="653" y="274" />
+        <di:waypoint x="743" y="274" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_4_di" bpmnElement="f_4">
+        <di:waypoint x="768" y="249" />
+        <di:waypoint x="768" y="164" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="773" y="229" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_5_di" bpmnElement="f_5">
+        <di:waypoint x="698" y="114" />
+        <di:waypoint x="653" y="114" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_6_di" bpmnElement="f_6">
+        <di:waypoint x="793" y="274" />
+        <di:waypoint x="883" y="274" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="797" y="256" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_7_di" bpmnElement="f_7">
+        <di:waypoint x="1023" y="274" />
+        <di:waypoint x="1113" y="274" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_8_di" bpmnElement="f_8">
+        <di:waypoint x="1138" y="299" />
+        <di:waypoint x="1138" y="384" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1143" y="304" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_9_di" bpmnElement="f_9">
+        <di:waypoint x="1163" y="274" />
+        <di:waypoint x="1648" y="274" />
+        <di:waypoint x="1648" y="384" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1167" y="256" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_10_di" bpmnElement="f_10">
+        <di:waypoint x="1208" y="434" />
+        <di:waypoint x="1298" y="434" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_11_di" bpmnElement="f_11">
+        <di:waypoint x="1348" y="434" />
+        <di:waypoint x="1438" y="434" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1352" y="416" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_12_di" bpmnElement="f_12">
+        <di:waypoint x="1323" y="409" />
+        <di:waypoint x="1323" y="44" />
+        <di:waypoint x="768" y="44" />
+        <di:waypoint x="768" y="64" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1328" y="389" width="82" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_13_di" bpmnElement="f_13">
+        <di:waypoint x="1578" y="434" />
+        <di:waypoint x="1623" y="434" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_14_di" bpmnElement="f_14">
+        <di:waypoint x="1763" y="434" />
+        <di:waypoint x="1798" y="434" />
+        <di:waypoint x="1798" y="274" />
+        <di:waypoint x="1808" y="274" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f_15_di" bpmnElement="f_15">
+        <di:waypoint x="1948" y="274" />
+        <di:waypoint x="2045" y="274" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

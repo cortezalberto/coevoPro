@@ -60,10 +60,21 @@ el detalle de cada uno está en `12_fichas_de_changes.md` y las preguntas abiert
 | [18_pantallas_de_la_web.md](18_pantallas_de_la_web.md) | Las pantallas de hoy, quién las ve y desde dónde se llega | Se reescribe |
 | [19_operacion.md](19_operacion.md) | Servicios, redes, tareas del worker, comandos, respaldos, logs y CI | Se reescribe |
 | [20_mapa_del_codigo.md](20_mapa_del_codigo.md) | En qué archivo está cada cosa: backend, web, tests, configuración y migraciones | Se reescribe |
+| [21_manual_funcional.md](21_manual_funcional.md) | Qué hace el sistema hoy y cómo se usa, pantalla por pantalla, con capturas | Se reescribe |
+| [22_manual_de_reglas_de_negocio.md](22_manual_de_reglas_de_negocio.md) | Las reglas en castellano simple, con ejemplos y casillas, para verificar con inmobiliarias y administradores. La fuente sigue siendo el 05 | Se reescribe |
+| [23_procesos_bpmn.md](23_procesos_bpmn.md) | Los 16 procesos en BPMN 2.0, con quién hace cada paso, su regla y su pantalla; las fuentes editables están en `bpmn/` | Se reescribe |
+| [24_modulos_del_sistema.md](24_modulos_del_sistema.md) | Qué hace cada módulo, para quién, con qué historias, reglas y pantallas, y qué le falta | Se reescribe |
 
 **Por qué dos formas de actualizar**: lo que describe cómo es el sistema hoy se reescribe para que
 nunca convivan dos versiones; lo que cuenta cómo llegamos acá sólo se agrega, para no perder el
 porqué de cada decisión. Si una decisión cambia, se escribe una nueva que la reemplaza.
+
+## Por dónde empezar si no programás
+
+1. Usar el sistema → [21, manual funcional](21_manual_funcional.md)
+2. Revisar las reglas con una inmobiliaria o un administrador → [22, manual de reglas](22_manual_de_reglas_de_negocio.md)
+3. Ver los procesos dibujados → [23, procesos en BPMN](23_procesos_bpmn.md)
+4. Ver qué hace cada parte → [24, módulos](24_modulos_del_sistema.md) y [06, historias de usuario](06_funcionalidades.md)
 
 ## Quick Start para Desarrolladores
 
@@ -83,7 +94,8 @@ TDD: cada regla de `05_reglas_de_negocio.md` tiene sus tests escritos antes que 
 construye con **Rein** (D-146): historias con su aceptación congelada en `HISTORIAS.md` y `aceptacion/`,
 sin rompedor (D-152); el detalle está en `14_forma_de_trabajo.md`. Alberto y el equipo trabajan con el
 ciclo OPSX de Active Stack v1. Los dos terminan en `openspec archive` y una actualización de esta base,
-incluidas las referencias 17 a 20 si cambió una ruta, una pantalla, la operación o la ubicación del código.
+incluidas las referencias 17 a 20 si cambió una ruta, una pantalla, la operación o la ubicación del código, y los
+manuales 21 a 24 si cambió lo que la persona ve o hace.
 
 ## Material de origen (no incluido en este repositorio)
 

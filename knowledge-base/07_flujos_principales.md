@@ -5,7 +5,8 @@ reglas de `05_reglas_de_negocio.md` y las fichas de `12_fichas_de_changes.md`. C
 su R o su D. Los flujos son contratos de cada cambio. **Construidos**: 0 a 5 y 7 (con lo que cada uno
 marca como pendiente). **Sin construir**: 6 (cambio 9), 8 (10b) y 9 (13). Los permisos vigentes son los de D-106. Donde una regla
 todavía no está validada (propuesta) o una pregunta abierta condiciona un paso, el flujo lo marca en
-vez de inventar el comportamiento.
+vez de inventar el comportamiento. Los mismos flujos, dibujados en BPMN, están en
+[23_procesos_bpmn.md](23_procesos_bpmn.md).
 
 ## Flujo 0 · Ingreso, invitación y aceptación (login)
 

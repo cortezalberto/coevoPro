@@ -2166,17 +2166,19 @@ change que toque la pieza (L-012).
 ### Deuda encontrada al documentar (24/12/2026)
 
 Salió de comparar la documentación con el código. Está **leída, no ejecutada**: antes de corregir hay que
-reproducirla. Falta asignarle dueño.
+reproducirla. Falta asignarle dueño. El 25/12/2026 salieron de la tabla cuatro filas ya corregidas en el código: la
+salida a internet de la API para leer comprobantes (D-168), el acceso del contador y del consejo a una liquidación
+emitida, el botón "Preparar" sin permiso y el enlace del vecino a "Mis pagos". Ese día se sumaron las que se vieron
+al capturar las pantallas para el manual funcional, marcadas **vista**.
 
 | Deuda | Dónde | A quién afecta |
 |---|---|---|
-| La lectura del comprobante con IA no saldría a internet: la hace la API, que en Compose sólo está en redes internas. Terminaría en `fallida` y los datos se cargan a mano | `infra/compose.yaml` | Quien informa un pago |
-| Contador y consejo ven la lista de liquidaciones, pero al abrir una reciben "sin permiso": la página pide primero la preliquidación, que exige `cargar_gastos_y_preparar_liquidacion` | `web/src/app/edificios/[id]/liquidaciones/[periodo]/page.tsx` | Contador y consejo |
-| El botón "Preparar la liquidación de…" aparece sin mirar el permiso | `web/src/app/edificios/[id]/liquidaciones/Lista.tsx` | Contador y consejo |
-| "Mis edificios" enlaza al resumen, que al vecino le responde "No podés ver este edificio" sin un enlace para seguir: a "Mis pagos" sólo llega escribiendo la dirección | `web/src/app/edificios/Pantalla.tsx` | Vecinos |
 | La excepción de versión de Next dice 16.4.3 y el proyecto usa 16.4.5 | `web/pnpm-workspace.yaml` | Desarrollo |
 | La ayuda y el texto de la lista vacía de "Mis edificios" hablan de "nombre y localidad", y la ubicación hoy se elige de listas | `web/src/app/edificios/` | Administradores |
 | El comentario de la red `salida_worker` la da para cambios posteriores, y ya se usa para Clerk | `infra/compose.yaml` | Desarrollo |
+| **Vista**: a 1440 px, la columna "Total" de "Lo que paga cada unidad" queda cortada en la preliquidación y hay que desplazar la tabla | `web/src/app/edificios/[id]/liquidaciones/[periodo]/Pantalla.tsx` | Administradores |
+| **Vista**, sin medir: a 390 px, la liquidación emitida parece más ancha que la pantalla | `web/src/app/edificios/[id]/liquidaciones/[periodo]/Pantalla.tsx` | Quien la abre desde el celular |
+| **Vista**: al emitir dice "Esta emisión no se deshace", pero hasta distribuir se puede anular con motivo | `web/src/app/edificios/[id]/liquidaciones/[periodo]/Pantalla.tsx` | Administradores |
 
 ## Pendientes de arranque
 
