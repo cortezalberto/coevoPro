@@ -12,6 +12,27 @@ afterEach(cleanup);
 
 type EstadoDePrueba = { erroresPorCampo: Record<string, string>; erroresDesconocidos: string[] };
 
+function ConCasillas() {
+  const [estado, enviar] = useActionState(
+    async (_previo: EstadoDePrueba | null, _datos: FormData): Promise<EstadoDePrueba> => ({
+      erroresPorCampo: {},
+      erroresDesconocidos: ["No se pudo"],
+    }),
+    null,
+  );
+  return (
+    <Formulario
+      erroresPorCampo={{}}
+      erroresDesconocidos={estado?.erroresDesconocidos ?? []}
+      action={enviar}
+    >
+      <Campo nombre="a" name="a" etiqueta="Se tilda" type="checkbox" />
+      <Campo nombre="b" name="b" etiqueta="Se destilda" type="checkbox" defaultChecked />
+      <button type="submit">Guardar</button>
+    </Formulario>
+  );
+}
+
 /** Envoltorio minimal con `useActionState`, igual que cada pantalla real
  * (D8): el reset automático de React 19 (R3C-3) es del `<form action>`
  * ligado a una acción, no algo que `Formulario` sola pueda disparar. */
@@ -159,26 +180,6 @@ describe("Formulario", () => {
   });
 
   it("6c · una casilla vuelve como se mandó, tildada o no, después de un error", async () => {
-    function ConCasillas() {
-      const [estado, enviar] = useActionState(
-        async (_previo: EstadoDePrueba | null, _datos: FormData): Promise<EstadoDePrueba> => ({
-          erroresPorCampo: {},
-          erroresDesconocidos: ["No se pudo"],
-        }),
-        null,
-      );
-      return (
-        <Formulario
-          erroresPorCampo={{}}
-          erroresDesconocidos={estado?.erroresDesconocidos ?? []}
-          action={enviar}
-        >
-          <Campo nombre="a" name="a" etiqueta="Se tilda" type="checkbox" />
-          <Campo nombre="b" name="b" etiqueta="Se destilda" type="checkbox" defaultChecked />
-          <button type="submit">Guardar</button>
-        </Formulario>
-      );
-    }
     const usuario = userEvent.setup();
     render(<ConCasillas />);
     await usuario.click(screen.getByLabelText("Se tilda"));

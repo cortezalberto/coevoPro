@@ -86,14 +86,15 @@ describe("PantallaPreliquidacion · emitir (H-013)", () => {
     ).toBe(true);
   });
 
-  it("la confirmación dice que no se deshace, con el total, y no ofrece casillas sin bloqueantes", async () => {
+  it("la confirmación dice hasta cuándo se puede anular, con el total, y no ofrece casillas sin bloqueantes", async () => {
     const usuario = userEvent.setup();
     render(
       <PantallaPreliquidacion {...PROPS} preliquidacion={PRELIQUIDACION} accionEmitir={accion()} />,
     );
     await usuario.click(screen.getByRole("button", { name: "Emitir liquidación" }));
     const dialogo = screen.getByRole("dialog");
-    expect(dialogo.textContent).toMatch(/no se deshace/i);
+    expect(dialogo.textContent).not.toMatch(/no se deshace/i);
+    expect(dialogo.textContent).toMatch(/se puede anular con un motivo/);
     expect(dialogo.textContent).toContain("191.500,00");
     expect(within(dialogo).queryAllByRole("checkbox", { name: /Acepto/ })).toHaveLength(0);
     expect(

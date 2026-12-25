@@ -7,7 +7,7 @@ export const AYUDA_MIS_EDIFICIOS = {
     "Acá ves todos los edificios que administrás, con cuántas unidades tiene cada uno y si ya está listo para liquidar.",
   pasos: [
     "Elegí un edificio de la lista para entrar a su resumen.",
-    'Si todavía no cargaste ninguno, tocá "Nuevo edificio" y poné su nombre y localidad.',
+    'Si todavía no cargaste ninguno, tocá "Nuevo edificio" y poné su nombre y elegí su provincia, departamento y localidad.',
     "Mirá en cada fila si los coeficientes suman 100% y si ya confirmaste los saldos previos.",
   ],
   ejemplo:

@@ -14,11 +14,15 @@ export const PRIVADA =
   }).privateKey;
 export const PUBLICA = createPublicKey(PRIVADA).export({ type: "spki", format: "pem" }).toString();
 
+/** La marca que Clerk pone en el encabezado de sus tokens de sesión. Desde `@clerk/backend` 3.41 un
+ * token sin ella no cuenta como sesión. */
+export const CATEGORIA_DE_SESION = "cl_B7d4PD111AAA";
+
 export function crearToken(cambios: Record<string, unknown> = {}) {
   const ahora = Math.floor(Date.now() / 1000);
-  const cabecera = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT", kid: "local" })).toString(
-    "base64url",
-  );
+  const cabecera = Buffer.from(
+    JSON.stringify({ alg: "RS256", typ: "JWT", kid: "local", cat: CATEGORIA_DE_SESION }),
+  ).toString("base64url");
   const cuerpo = Buffer.from(
     JSON.stringify({
       sub: "user_prueba",

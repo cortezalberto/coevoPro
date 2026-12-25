@@ -34,7 +34,7 @@ def _ruta_de(scope: Scope) -> str:
     `scope["route"].path_format` (lo que se usaba hasta la vuelta 2) sólo
     trae la ruta **relativa al router que la declara** (F3, vuelta 3): con
     `include_router(prefix=...)` o un router anidado (el patrón de "routers
-    por dominio"), FastAPI 0.143 resuelve el prefijo de forma perezosa y no
+    por dominio"), FastAPI 0.168 resuelve el prefijo de forma perezosa y no
     lo funde en `path_format` del `APIRoute` original. La ruta YA fundida
     con el prefijo (y la que de hecho matcheó) vive en
     `scope["fastapi"]["effective_route_context"].path_format`: FastAPI la

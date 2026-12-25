@@ -344,7 +344,7 @@ variable con problema ni la salida de `pg_dump`/`pg_restore` en el log (L-007).
 ### Servicio de respaldos (cambio 1d `respaldos-y-restauracion`, HIGH: D-087, D-094, D-095)
 
 Construido y archivado el 14/10/2026. El servicio `respaldos` corre `pg_dump --format=custom` desde
-la misma imagen de PostgreSQL que `db` (`postgres:18.6-trixie`), al arrancar y después cada
+la misma imagen de PostgreSQL que `db` (`postgres:18.7-trixie`), al arrancar y después cada
 `RESPALDO_INTERVALO_SEGUNDOS`, sólo en la red `datos` (sin puertos publicados). El volcado sale del
 contenedor por un bind mount a `PROPTECH_DIR_RESPALDOS` (no un volumen con nombre, para que
 `docker compose down -v` no se lleve los backups junto con la base), con nombre

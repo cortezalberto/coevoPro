@@ -1,6 +1,6 @@
 """Vuelta 2: F3 cierra sólo si el prefijo vive en el router que declara la
 ruta (`path_format` no incluye el prefijo de `include_router(prefix=...)` ni
-el de un router padre en FastAPI 0.143); F10 no se aplicó al gemelo
+el de un router padre en FastAPI 0.168); F10 no se aplicó al gemelo
 `POSTGRES_PORT` (L-009)."""
 
 import io

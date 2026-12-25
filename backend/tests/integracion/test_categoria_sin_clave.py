@@ -14,7 +14,7 @@ def _alta(api: ApiEdificio, nombre: str) -> dict[str, object]:
     r = api.cliente.post(api.ruta("/categorias"), json={"nombre": nombre})
     assert r.status_code == 201, r.text
     categoria_id = r.json()["id"]
-    todas = api.cliente.get(api.ruta("/categorias")).json()
+    todas: list[dict[str, object]] = api.cliente.get(api.ruta("/categorias")).json()
     return next(c for c in todas if c["id"] == categoria_id)
 
 

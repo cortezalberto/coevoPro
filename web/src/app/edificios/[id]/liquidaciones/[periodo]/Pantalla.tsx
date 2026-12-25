@@ -176,7 +176,7 @@ function TablaDeUnidades({ preliquidacion }: { preliquidacion: Preliquidacion })
             <th scope="col" className="numero-tabular">
               Intereses
             </th>
-            <th scope="col" className="numero-tabular">
+            <th scope="col" className="numero-tabular padron-de-unidades__fija">
               Total
             </th>
           </tr>
@@ -194,7 +194,7 @@ function TablaDeUnidades({ preliquidacion }: { preliquidacion: Preliquidacion })
                 <CeldaDeCargos unidad={unidad} />
               </td>
               <td className="numero-tabular">{dinero(unidad.intereses)}</td>
-              <td className="numero-tabular">
+              <td className="numero-tabular padron-de-unidades__fija">
                 {dinero(unidad.total)}
                 {unidad.sin_obligacion ? (
                   <div className="texto-secundario">Sin obligación este período</div>
@@ -340,7 +340,7 @@ function LiquidacionEmitida({
     <div ref={regionRef} tabIndex={-1} className="comparacion__aceptadas">
       <Panel
         titulo="Liquidación emitida"
-        descripcion={`Quedó emitida la liquidación de ${periodoEnPalabras}. Este paso no se deshace.`}
+        descripcion={`Quedó emitida la liquidación de ${periodoEnPalabras}. Mientras no esté distribuida ni haya un mes posterior emitido, se puede anular con un motivo.`}
       >
         <dl className="renglones">
           <Renglon etiqueta="Período" valor={periodoEnPalabras} />
@@ -353,7 +353,7 @@ function LiquidacionEmitida({
   );
 }
 
-/** La confirmación de emitir: dice que no se deshace, con el período y el total; cada bloqueante
+/** La confirmación de emitir: dice hasta cuándo se puede anular, con el período y el total; cada bloqueante
  * activo se acepta con su casilla (un duro no tiene casilla: con uno activo ni se abre) y el
  * vencimiento se puede correr con su motivo. "Confirmar" espera a que estén todas marcadas. */
 function ConfirmarEmision({
@@ -394,8 +394,9 @@ function ConfirmarEmision({
     <div className="panel-lateral__seccion">
       <p>
         Vas a emitir la liquidación de {periodoEnPalabras} por{" "}
-        {dinero(preliquidacion.totales.total)}. Esta emisión no se deshace: cada unidad queda con su
-        deuda en la cuenta corriente y lo que cambie después no modifica lo emitido.
+        {dinero(preliquidacion.totales.total)}. Cada unidad queda con su deuda en la cuenta
+        corriente y lo que cambie después no modifica lo emitido. Mientras no esté distribuida ni
+        haya un mes posterior emitido, se puede anular con un motivo.
       </p>
       <form action={accion}>
         <input type="hidden" name="emision_id" value={emisionId} />
@@ -731,7 +732,7 @@ function TablaDeLoQuePagaCadaUnidad({
               <th scope="col" className="numero-tabular">
                 Saldo anterior
               </th>
-              <th scope="col" className="numero-tabular">
+              <th scope="col" className="numero-tabular padron-de-unidades__fija">
                 Total
               </th>
               {alCargo ? <th scope="col">Acciones</th> : null}
@@ -749,7 +750,7 @@ function TablaDeLoQuePagaCadaUnidad({
                 </td>
                 <td className="numero-tabular">{dinero(unidad.intereses)}</td>
                 <td className="numero-tabular">{dinero(unidad.saldo_anterior)}</td>
-                <td className="numero-tabular">
+                <td className="numero-tabular padron-de-unidades__fija">
                   {dinero(unidad.total)}
                   {unidad.sin_obligacion ? (
                     <div className="texto-secundario">Sin obligación este período</div>

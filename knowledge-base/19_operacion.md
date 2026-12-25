@@ -11,7 +11,7 @@ archivo **se reescribe**. Los pasos para levantar el sistema, restaurar un respa
 
 | Servicio | Qué hace | Espera a | Redes |
 |---|---|---|---|
-| `db` | PostgreSQL 18.6 | Nadie | `datos` |
+| `db` | PostgreSQL 18.7 | Nadie | `datos` |
 | `redis` | La cola. Guarda en disco y nunca descarta trabajos para hacer lugar | Nadie | `datos` |
 | `migraciones` | Corre una vez: prepara los roles, aplica las migraciones y vuelve a asegurar los roles | `db` sana | `datos` |
 | `api` | FastAPI | `db` sana y migraciones terminadas | `datos`, `aplicacion`, `salida_api` |

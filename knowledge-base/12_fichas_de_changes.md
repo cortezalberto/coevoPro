@@ -1757,8 +1757,8 @@ sobre el rebase (WSL, 31/10/2026): unitarios 2631 pasan, integración 2192 pasan
     Confirmarlo primero corriéndolo solo.
   - Los logs del worker y de httpx salen sin interpolar (2b): `compartido/logs.py:3,109-113` usa
     siempre `record.msg` (la plantilla), nunca `getMessage()`.
-  - F3b (1c): `_ruta_de` usa un atributo interno de FastAPI 0.143 (`effective_route_context`,
-    `proptech_api/seguimiento.py:40,50`; `fastapi>=0.143.0,<0.144.0`).
+  - F3b (1c): `_ruta_de` usa un atributo interno de FastAPI 0.168 (`effective_route_context`,
+    `proptech_api/seguimiento.py:40,50`; `fastapi>=0.168.4,<0.169.0`).
 - **No entra**: `repr(RedisSettings)` con la contraseña: expone un secreto, es CRITICAL y va al C-29
   `base-y-rls`.
 - **Depende de**: 1c y 2b (archivados). **Habilita**: F2c ya no bloquea al 7 (la cerró H-016, D-158).
@@ -1969,7 +1969,7 @@ suena más obvio.
 | F13: `/salud-web` informa `sin_conexion` cuando una dependencia está congelada en vez de lenta | Cumple la letra de la spec y nadie lo consume aún | resuelto en 1d |
 | `salud_degradada` duplicado (dos líneas por pedido colgado) | Sólo ensucia los logs | resuelto en 1d |
 | F7c: el parseo de un traceback crudo saca datos a `tipo_error`/`traza` con formas muy particulares | Formas muy raras, confianza baja | resuelto en 1d |
-| F3b: `_ruta_de` usa un atributo interno de FastAPI 0.143 (`effective_route_context`) | FastAPI fijado `<0.144` y un test lo detecta | **C-25 `worker-y-logs`** (D-138, 30/10/2026); antes: quien suba FastAPI |
+| F3b: `_ruta_de` usa un atributo interno de FastAPI 0.168 (`effective_route_context`) | FastAPI fijado `<0.169` y un test lo detecta | **C-25 `worker-y-logs`** (D-138, 30/10/2026); antes: quien suba FastAPI |
 | M12 a medias: `url_sqlalchemy()` devuelve `str` con la contraseña; Alberto pidió un objeto `URL` renderizado sólo en el borde | Impacto bajo | 2a (reescribe `configuracion.py` para las credenciales por rol). **Cerrada** (verificación del 30/10/2026, D-138): cerrada en el 2a, `f9d7e3b`; `compartido/configuracion.py:326-341` devuelve `URL.create(...)` |
 | Redis congelado frena el worker mientras dura | Se recupera solo | aceptar, sin dueño |
 | `POSTGRES_PORT` y `REDIS_PORT` estrictos (cambia el comportamiento laxo del 1b) | En línea con L-008 | aceptar, sin dueño |
@@ -2166,22 +2166,15 @@ change que toque la pieza (L-012).
 
 ### Deuda encontrada al documentar (24/12/2026)
 
-Salió de comparar la documentación con el código. Está **leída, no ejecutada**, salvo donde dice otra cosa: antes de corregir hay que
-reproducirla. Falta asignarle dueño. El 25/12/2026 salieron de la tabla cuatro filas ya corregidas en el código: la
-salida a internet de la API para leer comprobantes (D-168), el acceso del contador y del consejo a una liquidación
-emitida, el botón "Preparar" sin permiso y el enlace del vecino a "Mis pagos". Ese día se sumaron las que se vieron
-al capturar las pantallas para el manual funcional, marcadas **vista**. La prueba de humo que podía
-fallar sin motivo o pasar cuando no debía (L-105) se corrigió ese mismo día (`el_log_contiene`, en
-`infra/ci/humo-lib.sh`).
+Salió de comparar la documentación con el código. **Cerrada el 25/12/2026**: cuatro filas ya estaban corregidas (la
+salida a internet de la API para leer comprobantes, D-168; el acceso del contador y del consejo a una liquidación
+emitida; el botón "Preparar" sin permiso; el enlace del vecino a "Mis pagos"), y ese día se corrigieron las demás: la
+prueba de humo que daba falsos resultados (L-105), el "Total" cortado y la página más ancha que el celular en la
+liquidación (`web/e2e/liquidacion-anchos.spec.ts`), el aviso de emisión que no decía que se puede anular, los textos de
+"Mis edificios" sobre la ubicación, el comentario de `salida_worker` y la excepción de versión de Next.
 
-| Deuda | Dónde | A quién afecta |
-|---|---|---|
-| La excepción de versión de Next dice 16.4.3 y el proyecto usa 16.4.5 | `web/pnpm-workspace.yaml` | Desarrollo |
-| La ayuda y el texto de la lista vacía de "Mis edificios" hablan de "nombre y localidad", y la ubicación hoy se elige de listas | `web/src/app/edificios/` | Administradores |
-| El comentario de la red `salida_worker` la da para cambios posteriores, y ya se usa para Clerk | `infra/compose.yaml` | Desarrollo |
-| **Vista**: a 1440 px, la columna "Total" de "Lo que paga cada unidad" queda cortada en la preliquidación y hay que desplazar la tabla | `web/src/app/edificios/[id]/liquidaciones/[periodo]/Pantalla.tsx` | Administradores |
-| **Vista**, sin medir: a 390 px, la liquidación emitida parece más ancha que la pantalla | `web/src/app/edificios/[id]/liquidaciones/[periodo]/Pantalla.tsx` | Quien la abre desde el celular |
-| **Vista**: al emitir dice "Esta emisión no se deshace", pero hasta distribuir se puede anular con motivo | `web/src/app/edificios/[id]/liquidaciones/[periodo]/Pantalla.tsx` | Administradores |
+Queda una: las capturas `emitir.png`, `emitida.png` y `preliquidacion.png` del manual funcional son de antes de esos
+cambios.
 
 ## Pendientes de arranque
 

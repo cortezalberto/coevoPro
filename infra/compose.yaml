@@ -20,8 +20,8 @@ networks:
     ipam:
       config:
         - subnet: 172.28.0.0/24
-  # Salida a Internet sólo para el worker (M18): los proveedores de email e
-  # IA de cambios posteriores la necesitan. Sin `internal`, y ningún otro
+  # Salida a Internet sólo para el worker (M18): la usa para mandar y
+  # revocar las invitaciones en Clerk (2b). Sin `internal`, y ningún otro
   # servicio está en ella: la base y Redis siguen alcanzables sólo desde
   # `datos`.
   salida_worker:

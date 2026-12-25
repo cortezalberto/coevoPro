@@ -58,7 +58,7 @@ PREPARAR = (
 @pytest.fixture(scope="module")
 def pg() -> Iterator[PostgresContainer]:
     with PostgresContainer(
-        "postgres:18.6-trixie", username="prueba", password="prueba", dbname="prueba"
+        "postgres:18.7-trixie", username="prueba", password="prueba", dbname="prueba"
     ) as contenedor:
         with psycopg.connect(
             host=contenedor.get_container_host_ip(),
