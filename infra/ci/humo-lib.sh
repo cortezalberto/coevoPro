@@ -69,6 +69,20 @@ cabeceras_de_seguridad_normalizadas() {
     | sort
 }
 
+# L-105: ¿hay en el log del servicio `$1` una línea con el texto `$2` (y con `$3`, si se pasa)? Primero
+# guarda el log y después busca. Con `compose logs | grep -q` y `pipefail`, grep corta al encontrar y,
+# si compose todavía escribe, la tubería da error: "no está" cuando sí estaba. Si el log no se puede
+# leer el paso falla: nunca se confunde con "no aparece". Usa la función `compose` de quien lo fuentea.
+el_log_contiene() {
+  local servicio="$1" texto="$2" otro="${3:-}" registro lineas
+  if ! registro=$(compose logs "$servicio"); then
+    echo "ERROR: no se pudo leer el log de $servicio" >&2
+    fallar_paso 'registro=$(compose logs "$servicio")'
+  fi
+  lineas=$(grep -F -- "$texto" <<< "$registro") || return 1
+  [ -z "$otro" ] || grep -qF -- "$otro" <<< "$lineas"
+}
+
 # C2-7 (2e): el healthcheck de `respaldos` sólo pasa cuando ya hubo un primer ciclo de backup, pero el
 # volcado puede tardar en aparecer en la carpeta: se espera, con un plazo acotado (`$2`, segundos), a
 # que haya `$1` archivos y recién ahí se exige el número exacto. Más de los esperados falla enseguida.

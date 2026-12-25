@@ -2170,13 +2170,14 @@ Salió de comparar la documentación con el código. Está **leída, no ejecutad
 reproducirla. Falta asignarle dueño. El 25/12/2026 salieron de la tabla cuatro filas ya corregidas en el código: la
 salida a internet de la API para leer comprobantes (D-168), el acceso del contador y del consejo a una liquidación
 emitida, el botón "Preparar" sin permiso y el enlace del vecino a "Mis pagos". Ese día se sumaron las que se vieron
-al capturar las pantallas para el manual funcional, marcadas **vista**.
+al capturar las pantallas para el manual funcional, marcadas **vista**. La prueba de humo que podía
+fallar sin motivo o pasar cuando no debía (L-105) se corrigió ese mismo día (`el_log_contiene`, en
+`infra/ci/humo-lib.sh`).
 
 | Deuda | Dónde | A quién afecta |
 |---|---|---|
 | La excepción de versión de Next dice 16.4.3 y el proyecto usa 16.4.5 | `web/pnpm-workspace.yaml` | Desarrollo |
 | La ayuda y el texto de la lista vacía de "Mis edificios" hablan de "nombre y localidad", y la ubicación hoy se elige de listas | `web/src/app/edificios/` | Administradores |
-| La prueba de humo puede fallar sin motivo, y su paso 7b puede pasar cuando no debe: con `pipefail`, `compose logs … \| grep -q` da error si llega otra línea después de la encontrada. **Reproducido** el 25/12/2026 (L-105); pasó en el PR #17 | `infra/ci/humo.sh`, pasos que buscan en `compose logs` | Desarrollo |
 | El comentario de la red `salida_worker` la da para cambios posteriores, y ya se usa para Clerk | `infra/compose.yaml` | Desarrollo |
 | **Vista**: a 1440 px, la columna "Total" de "Lo que paga cada unidad" queda cortada en la preliquidación y hay que desplazar la tabla | `web/src/app/edificios/[id]/liquidaciones/[periodo]/Pantalla.tsx` | Administradores |
 | **Vista**, sin medir: a 390 px, la liquidación emitida parece más ancha que la pantalla | `web/src/app/edificios/[id]/liquidaciones/[periodo]/Pantalla.tsx` | Quien la abre desde el celular |
