@@ -60,6 +60,12 @@ Referencia de lo construido, tomada del código:
 [modelo de datos](knowledge-base/04_modelo_de_datos.md) y
 [mapa del código](knowledge-base/20_mapa_del_codigo.md) (en qué archivo está cada cosa).
 
+Para quien no programa:
+[manual funcional](knowledge-base/21_manual_funcional.md) (cómo se usa, con capturas),
+[manual de reglas](knowledge-base/22_manual_de_reglas_de_negocio.md) (para verificar con inmobiliarias),
+[procesos en BPMN](knowledge-base/23_procesos_bpmn.md) y
+[módulos del sistema](knowledge-base/24_modulos_del_sistema.md).
+
 La estructura completa y su porqué están en la decisión D-040 de
 [`knowledge-base/09_decisiones_y_supuestos.md`](knowledge-base/09_decisiones_y_supuestos.md).
 

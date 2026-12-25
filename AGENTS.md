@@ -288,6 +288,10 @@ subir secretos, datos personales ni el material de Alberto (`especificacion/` es
 | `knowledge-base/18_pantallas_de_la_web.md` | Las pantallas de hoy, quién las ve y desde dónde se llega | Se reescribe |
 | `knowledge-base/19_operacion.md` | Levantar, configurar, respaldar, restaurar y revisar el sistema; worker y CI | Se reescribe |
 | `knowledge-base/20_mapa_del_codigo.md` | En qué archivo está cada cosa: backend, web, tests, configuración y migraciones | Se reescribe |
+| `knowledge-base/21_manual_funcional.md` | Qué hace el sistema hoy y cómo se usa, pantalla por pantalla, con capturas | Se reescribe |
+| `knowledge-base/22_manual_de_reglas_de_negocio.md` | Las reglas en castellano simple, con ejemplos y casillas, para verificar con inmobiliarias y administradores. La fuente sigue siendo el 05 | Se reescribe |
+| `knowledge-base/23_procesos_bpmn.md` | Los 16 procesos en BPMN 2.0, con quién hace cada paso, su regla y su pantalla; las fuentes editables están en `bpmn/` | Se reescribe |
+| `knowledge-base/24_modulos_del_sistema.md` | Qué hace cada módulo, para quién, con qué historias, reglas y pantallas, y qué le falta | Se reescribe |
 | `PRODUCT.md` · `DESIGN.md` | Para quién y con qué tono es la interfaz, y su sistema visual (skill impeccable) | Se reescribe |
 | `CHANGES.md` | **Todos los cambios en orden, con su estado** (los del roadmap y los de deuda adelantada, D-138): arrancá cada propose desde ahí y desde la ficha de `12_fichas_de_changes.md` | Se reescribe |
 

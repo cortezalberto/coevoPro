@@ -173,7 +173,7 @@ La lectura pide `ver_configuracion_del_edificio` y la escritura, `configurar_pad
 ## Gastos, proveedores, notas de crédito y cargos particulares
 
 La lectura pide `ver_configuracion_del_edificio` y la escritura, `cargar_gastos_y_preparar_liquidacion`.
-**Hoy se usan sólo por la API**: las pantallas son el cambio 6c.
+Las usan las pantallas de Gastos, Cargos particulares y Proveedores (6c, D-170).
 
 | Ruta | Qué hace |
 |---|---|
