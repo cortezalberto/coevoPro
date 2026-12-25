@@ -384,7 +384,7 @@ compose run --rm --no-deps --entrypoint sh web -c '[ ! -f /app/.env ]'
 
 paso 6 "GET / responde 200 con HTML"
 cuerpo_home=$(curl -fsS http://localhost/)
-echo "$cuerpo_home" | grep -qi "<html"
+grep -qi "<html" <<< "$cuerpo_home"
 
 paso 6b "cabeceras de seguridad de punta a punta (D1), con el 502 y la persistencia de Caddy (D2)"
 # D1/5.3: las cuatro cabeceras de seguridad y la ausencia de
@@ -525,11 +525,11 @@ echo "request_id devuelto: $request_id_devuelto"
 [ -n "$request_id_devuelto" ]
 [ "$request_id_devuelto" != "$valor_cliente" ]
 sleep 1  # margen para que la línea del pedido llegue al log antes de leerlo.
-if compose logs api | grep -q "$request_id_devuelto"; then
+if el_log_contiene api "$request_id_devuelto"; then
   echo "ok: el request_id devuelto aparece en el log de la API"
 else
   echo "ERROR: el request_id devuelto no aparece en el log de la API" >&2
-  fallar_paso '! compose logs api | grep -q "$request_id_devuelto"'
+  fallar_paso 'el_log_contiene api "$request_id_devuelto"'
 fi
 
 paso 7b "request_id malicioso: no aparece en ningún log"
@@ -540,13 +540,15 @@ paso 7b "request_id malicioso: no aparece en ningún log"
 # `<script>`, y de todos modos nunca debería sobrevivir porque Caddy pisa
 # SIEMPRE el valor (Caddyfile), nunca lo deja pasar.
 marcador_malicioso='marcador-malicioso-7f2c\nX-Inyectado: si<script>alert(1)</script>'
+# Se busca sólo el comienzo: un log en JSON escapa la barra (`\\n`) y el valor entero nunca coincidiría.
+marcador_en_el_log='marcador-malicioso-7f2c'
 curl -fsS -o /dev/null -H "X-Request-ID: ${marcador_malicioso}" \
   http://localhost/api/salud || true
 sleep 1
 for servicio in caddy api web worker redis respaldos; do
-  if compose logs "$servicio" 2>/dev/null | grep -qF "$marcador_malicioso"; then
+  if el_log_contiene "$servicio" "$marcador_en_el_log"; then
     echo "ERROR: el valor malicioso apareció en el log de $servicio" >&2
-    fallar_paso 'compose logs "$servicio" 2>/dev/null | grep -qF "$marcador_malicioso"'
+    fallar_paso '! el_log_contiene "$servicio" "$marcador_en_el_log"'
   fi
 done
 echo "ok: el valor malicioso no aparece en ningún log"
@@ -559,11 +561,11 @@ rm -f /tmp/salud_web_cuerpo.json
 echo "request_id de /salud-web: $request_id_salud_web"
 [ -n "$request_id_salud_web" ]
 sleep 1
-if compose logs api | grep -q "$request_id_salud_web"; then
+if el_log_contiene api "$request_id_salud_web"; then
   echo "ok: el request_id de /salud-web aparece en el log de la API"
 else
   echo "ERROR: el request_id de /salud-web no aparece en el log de la API" >&2
-  fallar_paso '! compose logs api | grep -q "$request_id_salud_web"'
+  fallar_paso 'el_log_contiene api "$request_id_salud_web"'
 fi
 
 paso 9 "worker: trabajo con un reintento, dentro del stack"
@@ -588,16 +590,16 @@ done
 [ "$trabajo_encontrado" = "1" ]
 echo "ok: el trabajo quedó en trabajos_hechos (clave=$clave_trabajo) en menos de 30s"
 
-if compose logs worker | grep -q "$request_id_trabajo"; then
-  if compose logs worker | grep "$request_id_trabajo" | grep -q "reintento_programado"; then
+if el_log_contiene worker "$request_id_trabajo"; then
+  if el_log_contiene worker "$request_id_trabajo" "reintento_programado"; then
     echo "ok: el request_id del trabajo aparece en el log del worker junto a un reintento"
   else
     echo "ERROR: el request_id del trabajo está en el log del worker pero sin 'reintento_programado'" >&2
-    fallar_paso '! compose logs worker | grep "$request_id_trabajo" | grep -q "reintento_programado"'
+    fallar_paso 'el_log_contiene worker "$request_id_trabajo" "reintento_programado"'
   fi
 else
   echo "ERROR: el request_id del trabajo no aparece en el log del worker" >&2
-  fallar_paso '! compose logs worker | grep -q "$request_id_trabajo"'
+  fallar_paso 'el_log_contiene worker "$request_id_trabajo"'
 fi
 
 paso 9b "la api y el worker conectan como proptech_app, ni superusuario ni BYPASSRLS (D11, tarea 9.1)"

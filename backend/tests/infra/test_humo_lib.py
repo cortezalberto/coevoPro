@@ -220,3 +220,69 @@ def test_el_humo_compara_el_contenido_de_las_politicas_no_su_cantidad() -> None:
     texto = HUMO.read_text(encoding="utf-8")
     assert "verificar_politicas_iguales" in texto
     assert "select count(*) from pg_policies" not in texto
+
+
+#: `docker compose logs` de mentira: escribe la línea buscada y, un instante después, otra. Es el
+#: orden que hacía fallar a `compose logs ... | grep -q` con `pipefail` (L-105).
+_LOGS_CON_OTRA_LINEA_DESPUES = (
+    "compose() {\n"
+    "  echo 'api-1 | pedido_atendido request_id=abc-123'\n"
+    "  sleep 0.2\n"
+    "  echo 'api-1 | otra linea'\n"
+    "}\n"
+)
+
+
+def _buscar_en_el_log(argumentos: str, logs: str) -> subprocess.CompletedProcess[str]:
+    return _bash(
+        f"{logs}paso 7 'logs'\n"
+        f"if el_log_contiene {argumentos}; then echo ENCONTRADO; else echo AUSENTE; fi\n"
+    )
+
+
+def test_lo_que_esta_en_el_log_se_encuentra_aunque_llegue_otra_linea_despues() -> None:
+    resultado = _buscar_en_el_log("api abc-123", _LOGS_CON_OTRA_LINEA_DESPUES)
+    assert resultado.returncode == 0, resultado.stderr
+    assert resultado.stdout.split() == ["---", "(7)", "logs", "---", "ENCONTRADO"]
+
+
+def test_lo_que_no_esta_en_el_log_da_ausente() -> None:
+    resultado = _buscar_en_el_log("api xyz-999", _LOGS_CON_OTRA_LINEA_DESPUES)
+    assert resultado.returncode == 0, resultado.stderr
+    assert resultado.stdout.rstrip().endswith("AUSENTE")
+
+
+def test_dos_textos_tienen_que_estar_en_la_misma_linea_del_log() -> None:
+    juntos = _buscar_en_el_log("api abc-123 pedido_atendido", _LOGS_CON_OTRA_LINEA_DESPUES)
+    assert juntos.stdout.rstrip().endswith("ENCONTRADO"), juntos.stderr
+    separados = _buscar_en_el_log("api abc-123 'otra linea'", _LOGS_CON_OTRA_LINEA_DESPUES)
+    assert separados.stdout.rstrip().endswith("AUSENTE"), separados.stderr
+
+
+def test_si_no_se_pueden_leer_los_logs_el_paso_falla_en_vez_de_dar_ausente() -> None:
+    resultado = _buscar_en_el_log("api abc-123", "compose() { return 1; }\n")
+    assert resultado.returncode != 0
+    assert "AUSENTE" not in resultado.stdout
+    assert "paso 7" in resultado.stderr
+
+
+def test_el_marcador_malicioso_se_encuentra_aunque_el_log_lo_escape_como_json() -> None:
+    """El log en JSON escribe `\\\\n` donde el cliente mandó `\\n`: el valor crudo no aparece."""
+    marcador = re.search(r"^marcador_en_el_log='([^']+)'$", HUMO.read_text("utf-8"), re.MULTILINE)
+    assert marcador is not None, "humo.sh no define marcador_en_el_log"
+    logs = (
+        "compose() {\n"
+        "  printf '%s\\n' '{\"request_id\": \"marcador-malicioso-7f2c\\\\nX-Inyectado: si\"}'\n"
+        "}\n"
+    )
+    resultado = _buscar_en_el_log(f"api '{marcador.group(1)}'", logs)
+    assert resultado.stdout.rstrip().endswith("ENCONTRADO"), resultado.stderr
+
+
+def test_ningun_script_del_ci_busca_en_los_logs_con_una_tuberia_a_grep_q() -> None:
+    for script in (HUMO, LIB, HUMO.with_name("ensayo-roles.sh")):
+        for numero, linea in enumerate(script.read_text("utf-8").splitlines(), start=1):
+            if linea.lstrip().startswith("#"):
+                continue
+            tuberia = re.search(r"\blogs\b[^|]*\|.*\bgrep\s+-\w*q", linea)
+            assert tuberia is None, f"{script.name}:{numero}: {linea}"
