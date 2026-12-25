@@ -3,7 +3,7 @@
 ## Stack tecnológico
 
 Verificado contra `backend/pyproject.toml`, `backend/Dockerfile`, `web/package.json`, `web/Dockerfile`
-e `infra/compose.yaml` el 24/12/2026, con el cambio 10a archivado.
+e `infra/compose.yaml` el 25/12/2026, con el cambio 10a archivado y el 6c en `main`.
 
 | Capa | Tecnología | Versión mínima | Fuente |
 |---|---|---|---|
@@ -63,7 +63,7 @@ portal y la vista propia del consejo todavía no existen (11, 12). **Infraestruc
 ya anda (D-043);
 el servicio de respaldos (`pg_dump` con la imagen `postgres:18.6-trixie`, D-087) está construido y
 archivado desde el cambio 1d (D-095; ver `08_arquitectura_propuesta.md` §Variables de entorno), y
-desde el C-24 `respaldos-2` (D-138, archivado 31/10/2026, D-148 a D-150) tiene retención por tiempo de
+desde el C-24 `respaldos-2` (D-138, construido el 31/10/2026 y archivado el 11/11/2026, D-148 a D-150) tiene retención por tiempo de
 modificación con un piso por antigüedad (`RESPALDO_CONSERVAR_DIAS`), apagado ordenado por `SIGTERM`,
 log íntegramente en JSON, la carpeta del host (`infra/datos-respaldos/`) creada sola por
 `infra/arrancar.sh` sin paso manual, y un procedimiento con herramienta para **conmutar** la

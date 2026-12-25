@@ -1044,13 +1044,14 @@ D-153).
 | D12 | El change de pantallas de HU-A3/HU-A3b no tiene nombre ni lugar en el roadmap (D-140) | Resuelta en D-144: **6c** `pantallas-de-gastos` (C-30), Juan Cruz |
 | D13 | Faltan el revisor del plan, el rompedor y el auditor de Emiliano, y su RED es de setup (B1) | Aceptada (D-142); la prevención va a C-28 (L-067) |
 
-### 6c · `pantallas-de-gastos` · MEDIUM · construido, sin revisar ni archivar (25/12/2026) · C-30
+### 6c · `pantallas-de-gastos` · MEDIUM · en `main`, sin archivar (25/12/2026) · C-30
 
 > **Creada por D-144** (31/10/2026), no por `openspec new`: cierra D12 del 6 y el hueco de D-140. La
-> hace **Juan Cruz**.
+> tenía asignada **Juan Cruz**.
 >
-> **Construido por Claude el 25/12/2026** a pedido de Alberto (D-170), con las maquetas aprobadas por él. Falta la
-> revisión independiente que pide esta ficha (auditor APROBADO), integrarlo y archivarlo. D1 (los topes de la
+> **Construido por Claude el 25/12/2026** a pedido de Alberto (D-170), con las maquetas aprobadas por él, y
+> en `main` desde ese día (PR #16 de `cortezalberto/coevoPro`, CI verde). Alberto decidió no esperar la revisión de
+> otra persona (D-171), así que el "auditor da APROBADO" de esta ficha **no se cumplió**. Falta archivarlo. D1 (los topes de la
 > importación) quedó resuelta en D-168.
 
 - **Objetivo**: que el administrador cargue y apruebe gastos y cargos particulares desde la web, sin
@@ -1900,7 +1901,7 @@ sobre el rebase (WSL, 31/10/2026): unitarios 2631 pasan, integración 2192 pasan
   el resultado (también cuando da limpio), y cada falla reproducida quedó como test con dueño.
 
 - **Recibe del 6** (D-142): D6 (test de concurrencia entre editar el importe y cargar una nota) y la prevención de D13 (L-067: revisor del plan antes del apply en los changes de desarrolladores nuevos).
-- **Orden (D-144)**: Juan Cruz lo hace **después del 6c**. El alcance de los diez tests del 3a y de la mutación se define con Juani más adelante.
+- **Orden (D-144)**: Juan Cruz lo hace **después del 6c**, que está en `main` desde el 25/12/2026: ya puede ir. El alcance de los diez tests del 3a y de la mutación se define con Juani más adelante.
 
 ### 2f · `base-y-rls` · CRITICAL · pendiente (D-138, 30/10/2026) · C-29
 
@@ -2165,7 +2166,7 @@ change que toque la pieza (L-012).
 
 ### Deuda encontrada al documentar (24/12/2026)
 
-Salió de comparar la documentación con el código. Está **leída, no ejecutada**: antes de corregir hay que
+Salió de comparar la documentación con el código. Está **leída, no ejecutada**, salvo donde dice otra cosa: antes de corregir hay que
 reproducirla. Falta asignarle dueño. El 25/12/2026 salieron de la tabla cuatro filas ya corregidas en el código: la
 salida a internet de la API para leer comprobantes (D-168), el acceso del contador y del consejo a una liquidación
 emitida, el botón "Preparar" sin permiso y el enlace del vecino a "Mis pagos". Ese día se sumaron las que se vieron
@@ -2175,6 +2176,7 @@ al capturar las pantallas para el manual funcional, marcadas **vista**.
 |---|---|---|
 | La excepción de versión de Next dice 16.4.3 y el proyecto usa 16.4.5 | `web/pnpm-workspace.yaml` | Desarrollo |
 | La ayuda y el texto de la lista vacía de "Mis edificios" hablan de "nombre y localidad", y la ubicación hoy se elige de listas | `web/src/app/edificios/` | Administradores |
+| La prueba de humo puede fallar sin motivo, y su paso 7b puede pasar cuando no debe: con `pipefail`, `compose logs … \| grep -q` da error si llega otra línea después de la encontrada. **Reproducido** el 25/12/2026 (L-105); pasó en el PR #17 | `infra/ci/humo.sh`, pasos que buscan en `compose logs` | Desarrollo |
 | El comentario de la red `salida_worker` la da para cambios posteriores, y ya se usa para Clerk | `infra/compose.yaml` | Desarrollo |
 | **Vista**: a 1440 px, la columna "Total" de "Lo que paga cada unidad" queda cortada en la preliquidación y hay que desplazar la tabla | `web/src/app/edificios/[id]/liquidaciones/[periodo]/Pantalla.tsx` | Administradores |
 | **Vista**, sin medir: a 390 px, la liquidación emitida parece más ancha que la pantalla | `web/src/app/edificios/[id]/liquidaciones/[periodo]/Pantalla.tsx` | Quien la abre desde el celular |

@@ -10,7 +10,8 @@ El MVP arranca por **edificios**. La base de conocimiento está cerrada y congel
 (octubre de 2026), con preguntas abiertas que se responden antes de cada cambio. El estado de cada
 cambio vive **sólo** en [`CHANGES.md`](CHANGES.md); el detalle de cada uno, en
 [`knowledge-base/12_fichas_de_changes.md`](knowledge-base/12_fichas_de_changes.md). El último archivado
-es el **10a `morosidad`** (24/11/2026) y el próximo del camino crítico, el **10b
+es el **10a `morosidad`** (24/11/2026), lo último que entró en `main` son las pantallas de gastos (**6c**,
+25/12/2026, falta archivarlo) y el próximo del camino crítico, el **10b
 `condonacion-judicial-y-libre-deuda`**.
 
 **Qué hace hoy el sistema:**

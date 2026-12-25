@@ -161,7 +161,7 @@ No todos tienen las cuatro partes. Los errores de cada módulo están en su `apl
 
 | Carpeta | Qué tiene |
 |---|---|
-| `app/` | Las pantallas y las rutas ([18_pantallas_de_la_web.md](18_pantallas_de_la_web.md)). En general cada una tiene `page.tsx` (pide los datos en el servidor), `Pantalla.tsx` (la muestra) y `acciones.ts` (escribe) |
+| `app/` | Las pantallas y las rutas ([18_pantallas_de_la_web.md](18_pantallas_de_la_web.md)). En general cada una tiene `page.tsx` (pide los datos en el servidor), `Pantalla.tsx` (la muestra) y `acciones.ts` (escribe); las que cargan datos en un panel suman `Formularios.tsx`. `edificios/[id]/secciones.ts` arma el menú según el permiso |
 | `componentes/` | Los componentes compartidos |
 | `lib/` | El cliente de la API, el formato, los límites y la sesión |
 | `proxy.ts` | El middleware de Clerk y la política de seguridad de contenido |
