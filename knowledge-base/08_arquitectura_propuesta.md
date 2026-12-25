@@ -4,11 +4,11 @@
 
 | Patrón | Dónde se usa | Por qué |
 |---|---|---|
-| Monolito modular, hexagonal por módulo | `backend/src/proptech_core`, un módulo por dominio (`complejos`, `acceso`, `gastos`, `liquidacion`, `cuenta_corriente`, `pagos`, `avisos`, `politicas`, `compartido`), cada uno con `dominio/` y `aplicacion/`; `puertos.py`/`adaptadores/` **sólo** cuando el módulo habla con un sistema externo o reemplazable (Clerk, la cola, el motor de reglas) | Un equipo chico no necesita el costo de desplegar y depurar microservicios; las dependencias apuntan hacia adentro y los módulos sólo se hablan por su capa `aplicacion` (D-021, D-040). **Acotado por D-120 (4b)**: la propia base **no** se abstrae tras un puerto — la garantía del libro vive en PostgreSQL (triggers, RLS, bloqueo por fila, claves únicas) y un doble en memoria daría verdes que la base real rechaza (L-027) |
-| Puerto y adaptador (hexagonal) para reglas propias de cada edificio | `politicas/puertos.py` (`MotorDePoliticas`) con un único adaptador real, GoRules ZEN | Si ZEN deja de convenir, se cambia el adaptador y nada más (D-064, D-066) |
+| Monolito modular, hexagonal por módulo | `backend/src/proptech_core`, un módulo por dominio (`complejos`, `acceso`, `gastos`, `importacion`, `liquidacion`, `cuenta_corriente`, `pagos` y `compartido`; `avisos`, del 13, y `politicas`, del 6b, todavía no existen), cada uno con `dominio/` y `aplicacion/`; `puertos.py`/`adaptadores/` **sólo** cuando el módulo habla con un sistema externo o reemplazable (Clerk, la cola, la IA, un Excel, un PDF, el motor de reglas) | Un equipo chico no necesita el costo de desplegar y depurar microservicios; las dependencias apuntan hacia adentro y los módulos sólo se hablan por su capa `aplicacion` (D-021, D-040). **Acotado por D-120 (4b)**: la propia base **no** se abstrae tras un puerto — la garantía del libro vive en PostgreSQL (triggers, RLS, bloqueo por fila, claves únicas) y un doble en memoria daría verdes que la base real rechaza (L-027) |
+| Puerto y adaptador (hexagonal) para reglas propias de cada edificio | **Planificado (6b), sin construir**: `politicas/puertos.py` (`MotorDePoliticas`) con un único adaptador real, GoRules ZEN | Si ZEN deja de convenir, se cambia el adaptador y nada más (D-064, D-066) |
 | Multi-tenant con Row-Level Security | Toda tabla de una administración, con `administracion_id` y una política RLS forzada | La administración (el tenant) sale de la identidad autenticada, nunca de un parámetro del cliente; RLS es el segundo candado (R10, D-076) |
 | Libro de sólo agregar (append-only ledger) | `cuenta_corriente`: ningún movimiento se edita ni se borra | Permite reconstruir cualquier reclamo de un vecino y es la base del aislamiento y la auditoría (R08, D-016) |
-| Cola de trabajos con worker aparte | Redis + ARQ para PDFs, emails y lectura de facturas con IA, con reintentos espaciados e idempotencia | Generar PDFs, mandar emails y llamar a la IA mientras el usuario espera no escala ni con un edificio chico (D-038) |
+| Cola de trabajos con worker aparte | Redis + ARQ. Hoy: invitaciones de Clerk y PDF de las expensas. Planificado: emails (13) y lectura de facturas con IA (14). Con reintentos espaciados e idempotencia | Generar PDFs, mandar emails y llamar a la IA mientras el usuario espera no escala ni con un edificio chico (D-038) |
 | Verificaciones de salud en paralelo con un plazo total compartido | `GET /api/salud`: la base y la cola se verifican cada una en su propio hilo, con su propia copia de contexto, contra un único `PLAZO_TOTAL_SALUD_S = 1,5 s` | Con las dos verificaciones en serie, una dependencia congelada deja la respuesta por encima de los 2 s con los que `/salud-web` corta (D20, D-095) |
 
 ## Estructura de directorios
@@ -16,31 +16,37 @@
 ```
 proptech/
 ├── knowledge-base/           # esta base (Active Stack v1, D-093)
-├── openspec/                 # cambios del ciclo OPSX
+├── openspec/                 # specs vigentes, cambios archivados y exploraciones
+├── aceptacion/               # aceptación congelada de cada historia de HISTORIAS.md (Rein)
 ├── config/
 │   ├── parametros.yaml       # valores con que arranca cada edificio nuevo (D-042)
 │   ├── semilla/              # edificio-ejemplo.yaml (D-053)
+│   ├── georef/               # provincias, departamentos y localidades
 │   └── contratos/            # request-id.json (contrato de `request_id`, L-008)
-├── web/                      # Next.js (App Router); src/app/edificios/ = pantallas del administrador
-│                             # (3b); (consejo) y (vecino), sin pantallas todavía
+├── web/                      # Next.js (App Router)
+│   ├── src/app/              # pantallas y rutas (18_pantallas_de_la_web.md)
+│   ├── src/componentes/      # componentes compartidos (DESIGN.md)
+│   ├── src/lib/              # cliente de la API, formato, límites, sesión
+│   └── e2e/                  # Playwright y la API falsa
 ├── backend/
 │   └── src/
 │       ├── proptech_core/    # dominio compartido por módulo
 │       │   ├── complejos/
 │       │   ├── acceso/
 │       │   ├── gastos/
+│       │   ├── importacion/
 │       │   ├── liquidacion/
 │       │   ├── cuenta_corriente/
 │       │   ├── pagos/
-│       │   ├── avisos/
-│       │   ├── politicas/    # el motor de reglas, 13_motor_de_reglas.md
+│       │   │                 # avisos/ (13) y politicas/ (6b): planificados, no existen
 │       │   └── compartido/   # Dinero, reparto, sesión de base, tenancy, tablas protegidas
 │       ├── proptech_api/     # routers FastAPI
 │       └── proptech_worker/  # tareas (ARQ)
-└── infra/                    # Docker Compose, Caddyfile, backups
+└── infra/                    # Docker Compose, Caddyfile, arrancar.sh, respaldos/ y ci/
 ```
 
-Detalle completo de la decisión en `09_decisiones_y_supuestos.md` (D-040).
+Detalle completo de la decisión en `09_decisiones_y_supuestos.md` (D-040). Qué hace cada archivo está en
+[20_mapa_del_codigo.md](20_mapa_del_codigo.md).
 
 ## Fronteras entre módulos
 
@@ -139,7 +145,7 @@ El **reparto por mayor resto** vive en `compartido/reparto.py` y no en `cuenta_c
   y es un HMAC-SHA256 sobre administración, documento, variante y vencimiento, con la clave
   **`PROPTECH_CLAVE_DE_ENLACES`** (32 caracteres o más, `SecretStr`, sólo la API; sin ella la API arranca
   y no firma enlaces, 503). El token nunca lleva datos personales. La descarga
-  (`GET /api/documentos/descarga?token=`) es la **única ruta pública de la API además de `/api/salud`**:
+  (`GET /api/documentos/descarga?token=`) es una de las **tres rutas públicas de la API**, con `/api/salud` y la del comprobante de pago:
   el token firmado es la autorización (403 alterado, 410 vencido) y el tenant sale del token ya
   verificado. Como Caddy no publica `/api/*`, el navegador baja el PDF por la ruta `/documentos/descarga`
   del servidor de Next, que lo pide a la API sin credenciales. Quién pide qué lo decide el servidor
@@ -150,7 +156,7 @@ El **reparto por mayor resto** vive en `compartido/reparto.py` y no en `cuenta_c
   cuerpo firmado: un token de una expensa no baja un comprobante ni al revés (403). El comprobante tampoco tiene
   dirección pública: `POST /api/complejos/{id}/pagos/{pago_id}/comprobante/enlace` (quien puede ver el pago: 404 si
   no, 403 sin permiso) devuelve `{url, vence_en}` a 15 minutos, y `GET /api/comprobantes/descarga?token=` es la
-  **segunda ruta pública de la API** (además de `/api/salud` y `/api/documentos/descarga`): sin sesión, 200 con los
+  **tercera ruta pública de la API** (además de `/api/salud` y `/api/documentos/descarga`): sin sesión, 200 con los
   bytes subidos y el tipo detectado, 410 vencido, 403 alterado, de otro tipo o de otra administración; el tenant
   sale del token verificado. Misma clave `PROPTECH_CLAVE_DE_ENLACES`. El token lleva sólo identificadores.
 - **Lectura del comprobante con IA** (change 8, H-019, D-164): el puerto `LectorDeComprobantes`
@@ -160,12 +166,13 @@ El **reparto por mayor resto** vive en `compartido/reparto.py` y no en `cuenta_c
   y una instrucción fija (nunca la persona, la unidad ni el edificio). Se configura con
   **`PROPTECH_OPENROUTER_API_KEY`** (`SecretStr`, sólo la API) y **`PROPTECH_OPENROUTER_MODELO`**, ambas
   opcionales: sin ellas la lectura queda `sin_ia`, sin red. La llamada tiene un tope (20 s); si falla o se pasa,
-  la lectura es `fallida` y responde 201 igual. La propuesta se valida campo por campo (`dominio/propuesta.py`) y
+  la lectura es `fallida` y responde 201 igual. La API sale a Internet por su
+  propia red, `salida_api` (D-168), y suelta la conexión a la base antes de esperar a la IA. La propuesta se valida campo por campo (`dominio/propuesta.py`) y
   la imagen nunca crea un pago.
 - **Cuatro roles de PostgreSQL, uno por responsabilidad** (cambio 2a, D-082, E5): el **rol de arranque**
   (`POSTGRES_USER`/`POSTGRES_PASSWORD`, el superusuario de la imagen oficial; crea y repara los otros
   tres roles con `roles.py antes`/`despues`, y es el dueño de **toda tabla de sólo agregar**: `auditoria`
-  y, desde el 4a, `configuracion_versionada`, más las del libro cuando el 4b las declare; D-115);
+  y, desde el 4a, todas las de `compartido/tablas_protegidas.py`, hoy 27; D-115);
   `proptech_migrador`
   (`POSTGRES_MIGRADOR_USER`/`POSTGRES_MIGRADOR_PASSWORD`, dueño de las demás tablas de dominio, corre Alembic;
   sin `BYPASSRLS`, E1: sembrar datos exige fijar el tenant a propósito, igual que la app);
@@ -231,10 +238,11 @@ El **reparto por mayor resto** vive en `compartido/reparto.py` y no en `cuenta_c
   .../liquidaciones/{id}/anulacion` y `POST .../unidades/{unidad_id}/cargos-cobrados-de-menos`; los
   cuerpos se validan a mano después del 404 y del 403 (D7).
 - **Pagos informados** (8, H-018): el módulo `pagos/` (`dominio/` con `normalizacion`, `comprobante`,
-  `pedido` y `estado`, puros; `aplicacion/` con `comprobantes`, `informar`, `lectura` y `permisos`; sin
-  `puertos.py` ni `adaptadores/` hasta que H-019 sume el lector de IA) importa `acceso` y `complejos` sólo
-  por `aplicacion` (las unidades las lee con `complejos.aplicacion.lectura`, sin SQL sobre `unidad`) y
-  nadie lo importa todavía; desde H-020 importará `cuenta_corriente`. Rutas en `proptech_api/pagos.py`:
+  `pedido`, `propuesta` y `estado`, puros; `aplicacion/` con `comprobantes`, `informar`, `lectura`, `resolver` y
+  `permisos`, entre otros; `puertos.py` y `adaptadores/openrouter.py`, el lector de IA de H-019) importa
+  `acceso`, `complejos` y, desde H-020, `cuenta_corriente` sólo por `aplicacion` (las unidades las lee con
+  `complejos.aplicacion.lectura`, sin SQL sobre `unidad`). `liquidacion` importa `pagos.aplicacion.lectura` para
+  el control de pagos sin confirmar (H-024), nunca al revés. Rutas en `proptech_api/pagos.py`:
   `POST /api/complejos/{id}/pagos/lectura` (multipart `archivo`), `POST .../pagos`, `GET .../pagos` y
   `GET .../pagos/{pago_id}`, con el mismo orden 404, 403, 422, 404 de unidad y 409; el 404 y el 403 los
   decide `puede_informar_o_ver` (`informar_pago` o `confirmar_pago_informado` en el edificio) y el cuerpo
@@ -288,7 +296,8 @@ El **reparto por mayor resto** vive en `compartido/reparto.py` y no en `cuenta_c
   true`) es la única red que alcanza `db` y `redis`; la **web nunca está en ella** — sólo la API y el
   worker. `aplicacion` (`internal: true`) conecta la API, la web y Caddy, con la IP fija de Caddy para
   que `FORWARDED_ALLOW_IPS` la reconozca. `salida_worker`, sin `internal`, da salida a Internet sólo al
-  worker (proveedores de email e IA de cambios posteriores), y ningún otro servicio la integra. `borde`
+  worker (hoy, para las invitaciones de Clerk; después, el email del 13 y la IA del 14), y ningún otro servicio la integra. `salida_api`,
+  también sin `internal`, da salida sólo a la API, para leer comprobantes con OpenRouter (D-168). `borde`
   es la única red publicada (Caddy).
 - **Proxy** (cambio 2c, D1 y D2): Caddy agrega a toda respuesta `X-Content-Type-Options: nosniff`,
   `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` y una `Permissions-Policy` restrictiva, y
@@ -298,10 +307,10 @@ El **reparto por mayor resto** vive en `compartido/reparto.py` y no en `cuenta_c
   (C2V2-1, D-101). Sin HSTS hasta el dominio real (cambio 15).
 - **Contenedores** (cambio 2c, D3 y D4): todo servicio con `no-new-privileges` y `cap_drop: [ALL]`;
   `cap_add` sólo donde un arranque real lo pidió: `db` (`CHOWN`, `DAC_OVERRIDE`, `SETUID`, `SETGID`, para
-  que su entrypoint baje a `postgres`), `redis` (`SETUID`, `SETGID`) y `caddy` (`NET_BIND_SERVICE`). El
+  que su entrypoint baje a `postgres`), `redis` (`SETUID`, `SETGID`, `SETPCAP`) y `caddy` (`NET_BIND_SERVICE`). El
   PID 1 corre sin root en siete servicios; `caddy` queda root, declarado. El humo lee `/proc/self/status`
-  de cada servicio vivo y exige `NoNewPrivs: 1` y su `CapBnd` exacto. **Límite**: la lista de servicios
-  está escrita a mano (un noveno servicio no lo ve nadie, C2V2-7, deuda del 15).
+  de cada servicio vivo y exige `NoNewPrivs: 1` y su `CapBnd` exacto. La lista de
+  servicios ya no está escrita a mano: el 2e la deriva (C2V2-7, cerrada, D-147).
 - **Validación de input**: todo monto es `Decimal` construido desde texto, nunca desde `float`
   (R07, D-046); el núcleo arma los datos con tipos fijos antes de llamar al motor de reglas y rechaza
   cualquier dato faltante o mal tipado (R33). Todo texto externo se valida con coincidencia completa y
@@ -310,8 +319,9 @@ El **reparto por mayor resto** vive en `compartido/reparto.py` y no en `cuenta_c
   (`infra/.env.example` sin valores reales); contraseñas como `SecretStr`; el mensaje de error de una
   librería de terceros nunca repite la entrada ni un secreto (lección L-007).
 - **Descargas**: ningún archivo (PDF de expensas, comprobantes, facturas) tiene una dirección pública;
-  cada descarga usa un link firmado que vence entre un minuto y una hora, y responde "no encontrado"
-  si está vencido, modificado o pedido por quien no tiene acceso a esa unidad (D-070).
+  cada descarga usa un link firmado con vencimiento (D-070, que admite de un minuto a una hora). Como se
+  construyó: vence a los **15 minutos**, responde 410 vencido y 403 modificado, y a quien no tiene acceso a la
+  unidad no se le entrega el link. Las facturas llegan con el cambio 14.
 
 ## Variables de entorno
 
@@ -335,7 +345,7 @@ variable con problema ni la salida de `pg_dump`/`pg_restore` en el log (L-007).
 
 Construido y archivado el 14/10/2026. El servicio `respaldos` corre `pg_dump --format=custom` desde
 la misma imagen de PostgreSQL que `db` (`postgres:18.6-trixie`), al arrancar y después cada
-`RESPALDO_INTERVALO_SEGUNDOS`, sólo en la red `interna` (sin puertos publicados). El volcado sale del
+`RESPALDO_INTERVALO_SEGUNDOS`, sólo en la red `datos` (sin puertos publicados). El volcado sale del
 contenedor por un bind mount a `PROPTECH_DIR_RESPALDOS` (no un volumen con nombre, para que
 `docker compose down -v` no se lleve los backups junto con la base), con nombre
 `proptech-<fecha y hora UTC>.dump`, permisos 600 y dueño el usuario del host (`PROPTECH_UID`/
@@ -347,3 +357,10 @@ ejecuta en cada corrida y compara la revisión de Alembic de la base restaurada 
 uso. El servicio figura como no saludable si su último backup correcto es más viejo que 1,5
 intervalos, si todavía no generó ninguno, si su marca no es un número válido o si esa marca está en
 el futuro.
+
+**Desde el 1e `respaldos-2`** (D-148 a D-151): la retención se decide por la fecha de modificación y tiene un
+piso por antigüedad (`RESPALDO_CONSERVAR_DIAS`: nunca se borra el más nuevo de cada día de esa ventana); si el
+reloj retrocedió, el ciclo no borra nada y lo avisa; el servicio apaga ordenado con `SIGTERM` y escribe todo el
+log en JSON. `infra/respaldos/conmutar.sh` pasa la aplicación a una base restaurada después de tres
+verificaciones. El uso está en el [README](../README.md) y el resumen, en
+[19_operacion.md](19_operacion.md#respaldos).

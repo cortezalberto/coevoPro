@@ -94,6 +94,16 @@ export function Formulario({
         campo.value = valor;
       }
     }
+    // Una casilla sin tildar no viaja en el envío: se repone por su ausencia.
+    for (const campo of formulario.elements) {
+      if (
+        campo instanceof HTMLInputElement &&
+        campo.type === "checkbox" &&
+        formulario.elements.namedItem(campo.name) === campo
+      ) {
+        campo.checked = campo.name in ultimoEnvioRef.current;
+      }
+    }
   }, [erroresPorCampo, erroresDesconocidos]);
 
   return (

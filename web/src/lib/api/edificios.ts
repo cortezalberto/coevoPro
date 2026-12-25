@@ -47,6 +47,8 @@ export type DatosEdicionEdificio = Partial<{
   calle_y_numero: string;
   pisos: number;
   subsuelos: number;
+  /** Vacío lo quita. */
+  cuit: string;
 }>;
 
 export async function editarEdificio(

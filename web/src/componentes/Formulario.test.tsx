@@ -151,8 +151,44 @@ describe("Formulario", () => {
     await usuario.selectOptions(screen.getByRole("combobox", { name: "Tipo" }), "cochera");
     await usuario.click(screen.getByRole("button", { name: "Guardar" }));
     await waitFor(() => expect(screen.getByText(/No podés modificar el padrón/)).toBeTruthy());
-    expect((screen.getByLabelText("Identificador") as HTMLInputElement).value).toBe("PB-LOCAL");
+    // La reposición corre en un efecto, después de pintar el error: con la máquina cargada llega tarde.
+    await waitFor(() =>
+      expect((screen.getByLabelText("Identificador") as HTMLInputElement).value).toBe("PB-LOCAL"),
+    );
     expect(screen.getByRole("combobox", { name: "Tipo" })).toHaveProperty("value", "cochera");
+  });
+
+  it("6c · una casilla vuelve como se mandó, tildada o no, después de un error", async () => {
+    function ConCasillas() {
+      const [estado, enviar] = useActionState(
+        async (_previo: EstadoDePrueba | null, _datos: FormData): Promise<EstadoDePrueba> => ({
+          erroresPorCampo: {},
+          erroresDesconocidos: ["No se pudo"],
+        }),
+        null,
+      );
+      return (
+        <Formulario
+          erroresPorCampo={{}}
+          erroresDesconocidos={estado?.erroresDesconocidos ?? []}
+          action={enviar}
+        >
+          <Campo nombre="a" name="a" etiqueta="Se tilda" type="checkbox" />
+          <Campo nombre="b" name="b" etiqueta="Se destilda" type="checkbox" defaultChecked />
+          <button type="submit">Guardar</button>
+        </Formulario>
+      );
+    }
+    const usuario = userEvent.setup();
+    render(<ConCasillas />);
+    await usuario.click(screen.getByLabelText("Se tilda"));
+    await usuario.click(screen.getByLabelText("Se destilda"));
+    await usuario.click(screen.getByRole("button", { name: "Guardar" }));
+    await screen.findByText("No se pudo");
+    await waitFor(() => {
+      expect(screen.getByLabelText("Se tilda")).toHaveProperty("checked", true);
+      expect(screen.getByLabelText("Se destilda")).toHaveProperty("checked", false);
+    });
   });
 
   it("sin violaciones de axe, con errores", async () => {

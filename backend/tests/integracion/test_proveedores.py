@@ -311,7 +311,7 @@ def test_auditoria_falla_y_el_proveedor_no_queda(
 def test_cuit_invalido_da_422_con_el_formato_esperado(api_edificio: ApiEdificio) -> None:
     """Intento 2 (rompedor F3), L-051: el 422 dice qué formato se espera,
     con el mismo texto que usa el validador (`FORMATO_CUIT`)."""
-    from proptech_core.gastos.dominio.cuit import FORMATO_CUIT
+    from proptech_core.compartido.cuit import FORMATO_CUIT
 
     api_edificio.como("editar")
     respuesta = api_edificio.cliente.post(

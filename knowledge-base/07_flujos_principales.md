@@ -2,8 +2,8 @@
 
 Los flujos centrales del MVP, armados a partir de las historias de `06_funcionalidades.md`, las
 reglas de `05_reglas_de_negocio.md` y las fichas de `12_fichas_de_changes.md`. Cada paso cita su HU,
-su R o su D. Los flujos son contratos de cada cambio: la configuración ya se construyó en 3a/3b;
-los pasos financieros siguen pendientes. Los permisos vigentes son los de D-106. Donde una regla
+su R o su D. Los flujos son contratos de cada cambio. **Construidos**: 0 a 5 y 7 (con lo que cada uno
+marca como pendiente). **Sin construir**: 6 (cambio 9), 8 (10b) y 9 (13). Los permisos vigentes son los de D-106. Donde una regla
 todavía no está validada (propuesta) o una pregunta abierta condiciona un paso, el flujo lo marca en
 vez de inventar el comportamiento.
 
@@ -77,8 +77,8 @@ vez de inventar el comportamiento.
 - **Cambio**: 3 `configuracion-del-edificio` (HIGH, D-087, D-094).
 - **Pasos**:
   1. El super admin crea el edificio; el sistema copia los valores de `config/parametros.yaml`
-     (tasa de interés, días de gracia, forma de cálculo, fondo de reserva en 0%, categorías de gasto,
-     grupos de reparto típicos, tipos de unidad, estados desactivados) a su configuración (D-042,
+     (tasa de interés, días de gracia, forma de cálculo, fondo de reserva en 0%, umbral de saldo
+     chico, vencimiento y categorías de gasto) a su configuración y crea el grupo Generales (D-042,
      HU-A1).
   2. El administrador carga o ajusta las unidades (a mano o, para el edificio de ejemplo, desde
      `config/semilla/edificio-ejemplo.yaml`, validado contra los parámetros del complejo, D-053).
@@ -86,20 +86,20 @@ vez de inventar el comportamiento.
      y configura intereses (R03) y fondo de reserva (R15) si difieren del default.
   4. Cada cambio de configuración (tasa, fondo) genera una **versión nueva** con fecha y autor; la
      anterior se conserva (D-080). Ninguna liquidación ya emitida se ve afectada por un cambio
-     posterior (eso se prueba recién en el cambio 7, que es el que emite).
+     posterior: guarda su propia foto (cambio 7, H-013).
   5. El sistema fija el **estado de migración** del edificio: pendiente, confirmada o sin saldos
      previos (D-083); el edificio de ejemplo queda "sin saldos previos" porque no trae saldo inicial.
 - **Casos de error**:
   - Coeficientes de "Generales" o de un grupo con coeficientes propios que no suman 1 dentro de la
     tolerancia de ±0,0001 (R01): la carga no se rechaza; el sistema informa la suma, la diferencia y su
-    estado, y la emisión del cambio 7 queda bloqueada por el control duro "Coeficientes fuera de
+    estado, y la emisión queda bloqueada por el control duro "Coeficientes fuera de
     tolerancia" de R34 hasta que se corrija.
   - Una unidad repetida o un tipo de unidad que no existe en los parámetros del complejo: se rechaza
     (`semilla.py`, `_validar_contra_parametros`).
   - Editar la configuración de otro edificio: rechazado por el aislamiento de R10/D-076 (se prueba en
     el cambio 2, que es quien construye el acceso).
 - **Resuelto en D-100**: el edificio elige vencimiento único o doble con recargo en porcentaje, con un
-  día fijo del 1 al 28 que el cambio 7 puede correr al emitir (P19, P33), y cada grupo parcial elige
+  día fijo del 1 al 28 que se puede correr al emitir (P19, P33; el doble todavía no se puede emitir, R26), y cada grupo parcial elige
   renormalizar los coeficientes generales o llevar coeficientes propios (P24). Falta contrastarlo con
   el reglamento del piloto (Alberto).
 
@@ -111,13 +111,11 @@ vez de inventar el comportamiento.
   corresponde al administrador principal (D-106). Importar es `importar_padron_y_saldos` (super admin,
   administrador principal y administrador por edificio); aceptar diferencias y confirmar, sólo super
   admin y administrador principal (5, E6).
-- **Cambio**: 5 `importacion-desde-excel` (R09, HU-A2). El cambio pide la aprobación escrita de Juani,
-  Alberto o Emiliano (D-077, D-094, D-111).
+- **Cambio**: 5 `importacion-desde-excel` (R09, HU-A2), archivado (H-007 a H-010, D-155, D-156).
 - **Pasos**:
-  1. El administrador sube el Excel con la hoja principal (piso, departamento, tipo, propietario,
-     contacto, coeficiente, saldo inicial, interés ya devengado) y, si el edificio lo tiene, la hoja
-     opcional de saldos por período (unidad, concepto, período, vencimiento, monto, interés
-     acumulado).
+  1. El administrador baja la plantilla, la completa y la sube con la fecha de migración. Tiene tres
+     hojas: `Unidades` (Unidad, Tipo, Piso, Coeficiente, Superficie m2, Propietario, Email), `Saldos` (por
+     período o un total) y `Control` (el saldo de cada unidad según el administrador).
   2. El sistema valida fila por fila; si hay un solo error, no carga nada y entrega el informe
      completo (HU-A2).
   3. Lo importado queda en un **borrador** que todavía no toca la cuenta corriente (D-068).
@@ -172,8 +170,8 @@ sequenceDiagram
 
 - **Disparador**: llega una factura o el administrador necesita cargar un gasto o un cargo particular.
 - **Actor**: super admin o administrador con alcance sobre el edificio (D-106).
-- **Cambio**: 6 `gastos-y-cargos` (carga manual, HU-A3, HU-A3b); 14 `lectura-de-facturas` (QR + IA,
-  no entra todavía en el cambio 6).
+- **Cambio**: 6 `gastos-y-cargos` (carga manual, HU-A3, HU-A3b), archivado, con sus pantallas en el
+  6c. La lectura de la factura (QR + IA, pasos 2 y 4) es el 14 `lectura-de-facturas`, sin construir.
 - **Pasos**:
   1. El administrador carga el gasto a mano (proveedor, concepto, categoría, período, importe, grupo
      de reparto, ordinario o extraordinario) o sube la factura electrónica.
@@ -193,26 +191,30 @@ sequenceDiagram
   - Factura cargada dos veces: se frena como duplicada (R12).
   - Nota de crédito que supera el monto de su factura, o sin factura asociada: se rechaza (R22).
   - Un monto leído por IA que se aparta mucho del historial del proveedor en el edificio (propuesta
-    R23, umbral pendiente P21, cambio 14): queda marcado para revisión manual antes de aprobar.
-- **Pendiente**: qué pasa con un gasto que quedó afuera de un período (sin IA o en revisión aceptada)
-  y se aprueba después (P36); dónde se marca un "gasto mensual obligatorio" (P37); si los ingresos del
-  consorcio superan los gastos ordinarios de su grupo (P15, R38 propuesta).
+    R23, umbral de D-109, cambio 14): queda marcado para revisión manual antes de aprobar.
+- **Resuelto en D-141 y D-142**: un gasto que se aprueba tarde conserva su período de origen y entra en la
+  primera liquidación sin emitir (P36), y el "gasto mensual obligatorio" se marca en la categoría (P37).
+- **Pendiente**: qué hacer si los ingresos del consorcio superan los gastos ordinarios de su grupo (P15). R38
+  es propuesta y hoy el sistema no registra ingresos.
 
 ## Flujo 4 · Preliquidación y emisión
 
 - **Disparador**: cierra el período y el administrador quiere liquidar.
 - **Actor**: super admin o administrador del edificio para preparar, emitir y distribuir; anular
   y aceptar alertas bloqueantes requiere super admin o administrador principal (D-106).
-- **Cambio**: 7 `liquidacion-y-emision` (crítico, el de mayor intersección de reglas del MVP).
+- **Cambio**: 7 `liquidacion-y-emision` (crítico, el de mayor intersección de reglas del MVP), archivado
+  (H-011 a H-017, D-157 a D-162).
 - **Pasos · preliquidación (sin efectos)**:
   1. El sistema reparte los gastos aprobados del período por grupo de reparto (R01, mayor resto R07),
-     neto de notas de crédito e ingresos (R22, R38), más el fondo de reserva (R15); agrega aparte, por
+     neto de notas de crédito (R22; los ingresos de R38 no se construyeron), más el fondo de reserva (R15); agrega aparte, por
      unidad, los cargos particulares y los intereses (R13, D-079). Nada de esto escribe deuda (HU-A4).
   2. El administrador revisa la preliquidación, desglosada por ordinaria/extraordinaria y categoría.
 - **Pasos · emisión (con efectos)**:
-  3. El sistema corre los **controles antes de emitir** (R34): saldos iniciales sin validar, factura
-     duplicada e ingresos mayores que los gastos son **duros** (no se pueden aceptar, D-080/D-081);
-     gastos en revisión bloquean salvo aceptación explícita; gastos sin IA sólo advierten (R24).
+  3. El sistema corre los **controles antes de emitir** (R34). Son **duros**, y no se pueden aceptar:
+     saldos iniciales sin validar, coeficientes fuera de tolerancia, un bloque que da negativo y doble
+     vencimiento sin regla. Los gastos en revisión bloquean salvo aceptación explícita. Sólo advierten los
+     gastos sin IA, el gasto mensual obligatorio que falta y los pagos sin confirmar. La factura duplicada
+     la impide la base al cargarla (R12).
   4. Con un bloqueo no duro activo, el administrador puede emitir aceptando la alerta de forma
      explícita; queda registrado quién, cuándo y qué aceptó (R34).
   5. Al emitir: se congelan importes y configuración, se genera una obligación por unidad y período en
@@ -260,27 +262,28 @@ sequenceDiagram
     igual, sólo con la advertencia de gastos sin cargar (R24, modo degradado).
   - Intentar anular una liquidación ya distribuida: rechazado.
   - Anular sin motivo: rechazado.
-- **Pendiente**: la normativa de Mendoza para una expensa, a investigar antes de cerrar el PDF (D-060);
-  con qué fecha se imputa el crédito que vuelve tras una anulación (P38); si el consejo ve una
-  liquidación emitida y no distribuida, y si esa vista la distribuye (P39); la bonificación por pronto
-  pago después de anular y volver a emitir (P27); si el descuento de la bonificación también achica el
-  fondo de reserva (P28); anular un período con el siguiente ya emitido (P26).
+  - Anular un período con el siguiente ya emitido: rechazado; primero se anula el siguiente (P26, D-157).
+- **Resuelto en D-157**: el crédito que vuelve tras una anulación conserva la fecha de la transferencia
+  (P38), y el consejo no ve una liquidación emitida y no distribuida (P39). Qué se investigó sobre
+  Mendoza y qué modelo de contenido sigue el PDF está en D-160.
+- **Pendiente**: la bonificación por pronto pago (P27, P28) pasó al 6b (D-163); cómo se calcula el doble
+  vencimiento (R26, P59); qué hacer cuando un bloque da negativo (P25).
 
 ## Flujo 5 · Pago informado y confirmación
 
 - **Disparador**: el vecino transfiere y sube el comprobante, o el administrador lo carga por él.
 - **Actor**: vecino (sube); super admin o cualquier administrador del edificio (confirma); super
   admin o administrador principal (revierte o reimputa), según D-106.
-- **Cambio**: 8 `pagos-informados` (crítico).
+- **Cambio**: 8 `pagos-informados` (crítico), archivado (H-018 a H-026, D-163 a D-166).
 - **Pasos**:
   1. El vecino sube el comprobante (BNA+, Mercado Pago u otro); la IA precarga monto, fecha y número
      de operación, y el vecino los confirma (R11, HU-V4).
   2. El pago queda **informado**, sin efecto sobre la deuda, a la unidad del vecino que lo sube; si
      tiene varias unidades, elige una o reparte el pago entre ellas (R11).
-  3. El sistema verifica que el número de operación no esté repetido en el complejo; si lo está, lo
-     frena.
-  4. El administrador revisa la bandeja de confirmación (con sugerencias de confianza alta por código
-     de unidad o CBU histórico, R19, cambio 9) y **confirma** o **rechaza con motivo** (HU-A6).
+  3. El sistema verifica que el par **banco y número de operación** no esté repetido en el complejo; si lo
+     está, lo frena (D-163, D-165).
+  4. El administrador revisa la bandeja de confirmación (las sugerencias por código de unidad o CBU
+     histórico, R19, llegan con el cambio 9) y **confirma** o **rechaza con motivo** (HU-A6).
   5. Al confirmar, el pago se **imputa con R04** (primero el período más antiguo; dentro de él,
      intereses, después ordinaria, después extraordinaria), usando la **fecha de la transferencia**,
      no la de confirmación.
@@ -292,7 +295,7 @@ sequenceDiagram
   8. Si el banco devuelve el pago después (cheque rechazado, contracargo), el administrador lo marca
      **revertido** con motivo: se registra un contra-movimiento que vuelve a subir la deuda, y la
      unidad puede pasar a cumplir R20 (moroso crítico, R18).
-  9. Si el pago se cargó en la unidad equivocada (propuesta R25), el asistente de reimputación genera
+  9. Si el pago se cargó en la unidad equivocada (R25), el asistente de reimputación genera
      dos movimientos enlazados, en una sola transacción, que restan en la unidad equivocada y suman
      como crédito en la correcta.
 - **Casos de error**:
@@ -300,9 +303,10 @@ sequenceDiagram
   - Doble clic en confirmar: no duplica la imputación.
   - Revertir un pago que no está confirmado: rechazado.
   - Reimputar y que falle a mitad de camino: no queda ningún movimiento aplicado (los dos o ninguno).
-- **Pendiente**: la elección del proveedor de IA para leer comprobantes (a decidir en el design);
-  interés sobre un pago revertido o reimputado (P29); un número de operación único por banco, no sólo
-  por complejo (P40). Quién puede confirmar, revertir y reimputar ya quedó resuelto en D-106 (P23).
+- **Resuelto**: el proveedor de IA es OpenRouter, detrás de un puerto (D-164); el interés de un pago revertido
+  o reimputado corre desde el vencimiento original (P29, D-163); el número de operación es único por edificio,
+  banco y número (P40, D-163). Quién confirma, revierte y reimputa está en D-106 (P23).
+- **Pendiente**: la inscripción ante la AAIP frena el despliegue con datos reales (P12, D-163).
 
 ## Flujo 6 · Conciliación con el extracto bancario
 
@@ -332,14 +336,15 @@ sequenceDiagram
 
 - **Disparador**: el administrador o el consejo quieren ver el estado de la deuda del edificio.
 - **Actor**: super admin, administrador, contador, auxiliar o consejo, dentro de su alcance (sólo lectura).
-- **Cambio**: 10a `morosidad` (de sólo lectura, no escribe en la cuenta corriente).
+- **Cambio**: 10a `morosidad` (de sólo lectura, no escribe en la cuenta corriente), archivado (H-027 a H-029,
+  D-167).
 - **Pasos**:
   1. El sistema calcula, para cada unidad, la deuda vencida, la antigüedad de la deuda más vieja y los
      intereses, **siempre desde las imputaciones del libro** (nunca desde una marca de "pagada", R20).
   2. Una unidad con **dos o más liquidaciones vencidas con saldo impago** aparece marcada como
      **moroso crítico** (R20); la función que lo calcula ya existe desde el cambio 4 (D-074): este
      cambio sólo la lista, exporta y presenta.
-  3. El administrador exporta el listado a Excel; los números tienen que coincidir con los de la
+  3. El super admin, el administrador o el contador exportan el listado a Excel; los números tienen que coincidir con los de la
      pantalla.
 - **Casos de error**:
   - Una unidad con una sola liquidación vencida no aparece como moroso crítico.
@@ -347,8 +352,8 @@ sequenceDiagram
     vencida.
   - No hay bloqueo de amenities asociado a esta marca: las reservas de espacios comunes no están en
     el MVP.
-- **Pendiente**: si cuenta como vencida una liquidación cuyo saldo es sólo interés, o un saldo por
-  debajo del umbral de R30 (P31, umbral también pendiente, P21).
+- **Resuelto en D-109**: una deuda que es sólo interés tiene su propia etiqueta y no es moroso crítico, y un
+  total vencido por debajo del umbral de R30 ($500 por defecto) tampoco (P31, P21).
 
 ## Flujo 8 · Condonación, gestión judicial y certificado de libre deuda
 
@@ -416,7 +421,7 @@ Comunes a varios flujos, no se repiten en cada uno:
   nunca como bloqueo duro.
 - **Controles antes de emitir** (R34): cada control es bloqueante o advertencia; los bloqueantes no
   duros se pueden emitir aceptando la alerta, con registro; los duros (saldos iniciales sin validar,
-  factura duplicada, ingresos mayores que los gastos) no se pueden aceptar nunca.
+  coeficientes fuera de tolerancia, bloque negativo, doble vencimiento sin regla) no se pueden aceptar nunca.
 - **Aislamiento entre administraciones y alcance por edificio** (R10, D-076): se prueba en cada flujo
   que cruza una unidad, un edificio o una administración; se construye una sola vez, en el cambio 2.
 - **Sin identidad real no hay acceso** (2a, 2b): desde el cierre del 2b (22/10/2026) `identidad_actual`

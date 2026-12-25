@@ -41,7 +41,7 @@ Se resuelven en este orden. Cada respuesta se convierte en una decisión nueva e
   administrador por cada cambio, con dos opciones configurables (expensa del mes de la venta y deuda
   previa) y sus defaults (R32).
 - [ ] **P12 · Inscripción de la base de datos ante la AAIP** (ley 25.326): requisito a verificar antes
-  del cambio 8, porque el sistema guarda datos personales reales de vecinos. Surge de la investigación
+  del **despliegue con datos reales** (D-163: no frenó la construcción del 8, que usa datos inventados), porque el sistema guarda datos personales reales de vecinos. Surge de la investigación
   del 13/10; no está confirmado con un abogado. **Cerrada para la autenticación** (D-107, Juani,
   20/10/2026): se adopta Clerk con aviso de privacidad y transferencia internacional, sólo email y
   nombre, vínculo por id de Clerk. Sigue abierta la inscripción de la base de negocio ante la AAIP.
@@ -54,8 +54,9 @@ Se resuelven en este orden. Cada respuesta se convierte en una decisión nueva e
   lo firma y qué incluye, pero no en cuántos días hay que entregarlo. Se responde con Alberto o con la
   normativa aplicable en Mendoza.
 - [ ] **P15 · Ingresos mayores que los gastos** (R38): qué pasa si en un mes los ingresos de un grupo
-  superan sus gastos ordinarios: crédito para el mes siguiente, fondo de reserva u otra cosa. Mientras tanto, la
-  emisión se frena. Se responde con Alberto.
+  superan sus gastos ordinarios: crédito para el mes siguiente, fondo de reserva u otra cosa. Hoy no hay
+  ingresos que registrar: R38 sigue propuesta y ni el 6 ni el 7 la construyeron (D-157). Se responde con
+  Alberto antes de construir R38.
 - [ ] **P16 · La parte de las unidades del consorcio** (R39): si su parte de cada gasto se reparte entre
   las demás unidades o se registra como gasto del consorcio. Se responde con Alberto, según el
   reglamento.
@@ -82,17 +83,18 @@ Se resuelven en este orden. Cada respuesta se convierte en una decisión nueva e
   propios por unidad o se renormalizan los generales entre sus unidades? Antes del cambio 3. Resuelta en D-100 (16/10/2026).
 - [ ] **P25 · Nota de crédito mayor que los gastos del período** en que se carga (factura ya
   liquidada): qué pasa si el reparto daría negativo, y en qué bloque cae si la factura era
-  extraordinaria. Antes del cambio 6.
+  extraordinaria. Sigue abierta: mientras tanto, un bloque que da negativo frena la emisión con el control duro
+  `bloque_negativo` (7, H-012, D-157).
 - [x] **P26 · Anular un período con el siguiente ya emitido**: resuelta por D-157 (15/11/2026) y
   construida en H-014 del 7: no se anula un período con el siguiente ya emitido (sin anular); 409
   `periodo_siguiente_emitido`, y primero se anula el siguiente.
 - [ ] **P27 · La bonificación después de anular y volver a emitir**: si el pago que la había ganado la
-  recupera en la nueva emisión. **Pasa al cambio 8** (D-157: la bonificación nace al confirmar un pago).
+  recupera en la nueva emisión. **Pasa al cambio 6b**, con R37 (D-157 la había pasado al 8 y D-163 la sacó).
 - [ ] **P28 · Bonificación y fondo de reserva**: si el descuento también achica el fondo, que se calcula
-  sobre la misma base. **Pasa al cambio 8** (D-157: R37 es propuesta y la bonificación nace al
-  confirmar un pago).
-- [ ] **P29 · Interés sobre un pago revertido o reimputado**: si corre desde el vencimiento original.
-  Antes del cambio 8.
+  sobre la misma base. **Pasa al cambio 6b**, con R37 (D-157 la había pasado al 8 y D-163 la sacó).
+- [x] **P29 · Interés sobre un pago revertido o reimputado**: resuelta por D-163 (18/11/2026): corre desde
+  el vencimiento original, como si el pago nunca hubiera entrado en esa unidad. En la que lo recibe, la
+  reimputación vale con la fecha de la transferencia.
 - [ ] **P30 · Un mismo CBU que paga varias unidades** de la misma persona: qué unidad se sugiere. Antes
   del cambio 9.
 - [x] **P31 · Moroso crítico y saldos chicos**: resuelta por D-109 (22/10/2026): una deuda que es sólo
@@ -119,8 +121,8 @@ Se resuelven en este orden. Cada respuesta se convierte en una decisión nueva e
 - [x] **P39 · Si el consejo ve una liquidación emitida y no distribuida**, y si esa vista la distribuye:
   resuelta por D-157 (15/11/2026) y construida en H-014: no la ve (ni en la lista ni por id: 404) y su
   vista nunca distribuye; el contador y los administradores ven todas.
-- [ ] **P40 · Número de operación único por complejo**: si la clave incluye el banco, porque dos bancos
-  pueden repetir número (R11). Antes del cambio 8.
+- [x] **P40 · Número de operación único por complejo**: resuelta por D-163 (18/11/2026): la clave es
+  edificio, banco y número (R11).
 - [ ] **P41 · Aviso de mora a un vecino con un pago informado y sin confirmar**. Antes del cambio 13.
 - [ ] **P42 · Validar los valores de plata con un administrador o contador de Mendoza**: los defaults
   de R03 (tasa, gracia, forma de cálculo) y las definiciones de D-082, D-086 y D-109 marcadas "a
@@ -261,7 +263,7 @@ Se resuelven en este orden. Cada respuesta se convierte en una decisión nueva e
 - **P10 y P11**: resueltas en D-109 (22/10/2026); ya no bloquean el 4. Sus sub-preguntas para
   Alberto pasan a P57 y P58.
 - **El 4 partido en 4a a 4d** (exploración del 4, §8): P55 y P56 resueltas por D-120 (26/10/2026), ya
-  no bloquean el 4b, que está construido; P53 y P54 bloquean el 4c; P51 y P52 el 4d. P57 a P60 son de
+  no bloquean el 4b; P53 y P54, por D-143, y el 4c está construido. P51 y P52 siguen bloqueando el 4d. P57 a P60 son de
   Alberto y se validan antes del piloto. P-3 y P-7 de la exploración se resolvieron en D-113.
 - **Pulido de la configuración (3c)**: **archivado 28/10/2026** (D-128, D-129). P61 a P65 (ubicación y
   pisos), P67 (Mailinator), P68 (alcance) y P69 (grupos) quedaron resueltas con la firma de Emiliano
@@ -273,8 +275,10 @@ Se resuelven en este orden. Cada respuesta se convierte en una decisión nueva e
   change de acceso futuro.
 - **P9**: qué traen los extractos de Mendoza, antes del cambio 9.
 - **P20**: quién aprueba una condonación, antes del 10b.
-- **P25 a P32, P34, P38 a P41** (P24 y P33 están resueltas, D-100; P35, D-086; P36 y P37, D-141):
-  casos de borde de la quinta y la sexta revisión, cada uno con el cambio antes del cual se decide.
+- **P25, P27, P28, P30, P32 y P41**: los casos de borde que siguen abiertos. P25 no frena construir, frena
+  emitir un período con un bloque negativo; P27 y P28 van con el 6b; P30 antes del 9; P32 antes del 10b; P41
+  antes del 13. Ya están resueltas P24 y P33 (D-100), P26, P38 y P39 (D-157), P29 y P40 (D-163), P31 y P34
+  (D-109), P35 (D-086), P36 y P37 (D-141).
 - **P19**: resuelta en D-100 (vencimiento único o doble, por edificio); ya no bloquea el cambio 3.
 - **P21**: resuelta en D-109; el umbral de R30 ya se guarda por versión de configuración desde el 4a, y el
   de R23 entra con el 6 o el 14.
@@ -282,8 +286,9 @@ Se resuelven en este orden. Cada respuesta se convierte en una decisión nueva e
 - **P42**: validar los valores de plata con un administrador o contador, antes del piloto (D-109), junto con
   P10 y P17 en la misma sesión. P19, P24 y P33 ya no bloquean el cambio 3 (D-100); los rangos y
   defaults de vencimiento que fija el 3a entran en esta validación.
-- **P12, P14 y P16**: la inscripción ante la AAIP (antes del 8), el plazo del libre deuda (antes del 10b)
-  y la parte de las unidades del consorcio (antes del 3).
+- **P12, P14, P15 y P16**: la inscripción ante la AAIP (antes de desplegar con datos reales, D-163), el plazo
+  del libre deuda (antes del 10b), los ingresos mayores que los gastos (antes de construir R38) y la parte de
+  las unidades del consorcio (antes de construir R39).
 - **P45 y P46**: validar la propuesta de valor con administradores (antes de M2) y los nombres propios
   en el repositorio público.
 - **P43 y P44**: el material de ProTecc en el repositorio público y la licencia, antes de darle
@@ -300,7 +305,8 @@ Se resuelven en este orden. Cada respuesta se convierte en una decisión nueva e
   `proptech_app` y el `GRANT INSERT ON auditoria` al migrador no se pidió. RA-6 y E8 quedaron respondidas;
   la aprobación adicional del consejo se mantiene en P20. Ver la ficha 3b-bis.
 - **Costo de Clerk**: verificar en su página vigente antes del piloto (15, D-107).
-- **Proveedores de IA y email**: se deciden en el design de 8, 13 y 14; el 2b resuelve los envíos de
+- **Proveedores de IA y email**: para los comprobantes de pago es OpenRouter, detrás de un puerto (D-164). El
+  del email se decide en el design del 13 y el de las facturas en el del 14; el 2b resuelve los envíos de
   autenticación e invitaciones al integrar Clerk.
 
 ## Para Alberto
@@ -325,11 +331,12 @@ alguna no la sabés, ponelo así: también es una respuesta.
 
 #### P19 · ¿El piloto usa doble vencimiento?
 
-- **Contexto**: algunos edificios tienen un primer vencimiento y un segundo con recargo escalonado. Hoy
-  la base asume un único vencimiento con interés simple.
+- **Contexto**: algunos edificios tienen un primer vencimiento y un segundo con recargo escalonado. Desde
+  D-100 cada edificio puede elegir uno u otro, pero falta la regla que calcula el recargo (R26): con "doble"
+  configurado, hoy la emisión se frena (D-157). Va junto con P59.
 - **Opciones**: vencimiento único, o primer y segundo vencimiento con recargo.
 - **Lo que proponemos**: lo que use el piloto; si no lo sabés, vencimiento único.
-- **Cuándo**: antes del cambio 3.
+- **Cuándo**: antes del piloto.
 
 #### P22 · ¿Quién usa el editor de reglas?
 
@@ -348,7 +355,7 @@ alguna no la sabés, ponelo así: también es una respuesta.
   algunos casos de deuda. Las reglas que dependen de esto llevan "a validar (P42)" en su título.
 - **Opciones**: una charla de una hora con un administrador o contador de tu confianza.
 - **Lo que proponemos**: que nos presentes a alguien; llevamos la lista de puntos armada.
-- **Cuándo**: antes del cambio 4, la cuenta corriente.
+- **Cuándo**: antes del piloto (D-109). La cuenta corriente ya se construyó con los valores a validar.
 
 ### Lo que puede esperar un poco
 
@@ -372,10 +379,10 @@ alguna no la sabés, ponelo así: también es una respuesta.
 #### P15 · Si un mes los ingresos superan los gastos
 
 - **Contexto**: un consorcio que alquila cocheras o la terraza puede tener un mes con más ingresos que
-  gastos ordinarios. Hoy el sistema frena la emisión en ese caso.
+  gastos ordinarios. Hoy el sistema todavía no registra ingresos.
 - **Opciones**: pasa como crédito al mes siguiente; va al fondo de reserva; otra cosa.
 - **Lo que proponemos**: crédito al mes siguiente, salvo que el reglamento diga otra cosa.
-- **Cuándo**: antes del cambio 6.
+- **Cuándo**: antes de construir los ingresos del consorcio (R38).
 
 #### P16 · La parte de las unidades del propio consorcio
 
@@ -383,7 +390,7 @@ alguna no la sabés, ponelo así: también es una respuesta.
   con su parte de cada gasto.
 - **Opciones**: se reparte entre las demás unidades; o se registra como gasto del consorcio.
 - **Lo que proponemos**: lo que diga el reglamento; si no lo dice, se reparte entre las demás.
-- **Cuándo**: antes del cambio 3.
+- **Cuándo**: antes de construir las unidades del consorcio (R39).
 
 #### P20 · Quién aprueba una condonación de intereses
 
@@ -405,7 +412,7 @@ alguna no la sabés, ponelo así: también es una respuesta.
 
 #### P57 a P60 · Cuatro preguntas de tu Excel para la cuenta corriente
 
-- **Contexto**: el cambio 4 (la cuenta corriente) se puede construir sin estas respuestas, pero antes
+- **Contexto**: la cuenta corriente ya se construyó sin estas respuestas (4a a 4c), pero antes
   del piloto tenemos que saber si hacemos lo mismo que tu planilla.
 - **Las preguntas**: P57, cuando repartís un gasto y no cierra al centavo, ¿qué hacés con el centavo
   que sobra o falta, y a qué unidad va si hay empate? P58, ¿tu Excel corta el interés al cierre del

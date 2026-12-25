@@ -24,5 +24,6 @@
   "pisos": 4,
   "provincia_id": "50",
   "subsuelos": 1,
+  "cuit": null,
   "unidades_sin_piso_completo": 0
 }

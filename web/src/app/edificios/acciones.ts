@@ -12,6 +12,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { crearEdificio, editarEdificio } from "../../lib/api/edificios";
 import { erroresDeFormulario } from "../../lib/api/mensajes";
+import { cuitParaApi } from "../../lib/cuit";
 import type { EstadoEdicionEdificio } from "./[id]/Pantalla";
 import type { EstadoCrearEdificio } from "./Pantalla";
 
@@ -97,6 +98,7 @@ export async function editarEdificioAction(
     calle_y_numero: _calleYNumero(formData) ?? undefined,
     pisos: _entero(formData.get("pisos")),
     subsuelos: _entero(formData.get("subsuelos")),
+    cuit: cuitParaApi(String(formData.get("cuit") ?? "")),
   });
 
   if (resultado.estado === "ok") {
@@ -111,7 +113,12 @@ export async function editarEdificioAction(
     };
   }
   if (resultado.estado === "invalido") {
-    return erroresDeFormulario(resultado.errores, _CAMPOS_CONOCIDOS);
+    const errores = erroresDeFormulario(resultado.errores, [..._CAMPOS_CONOCIDOS, "cuit"]);
+    if (errores.erroresPorCampo.cuit) {
+      errores.erroresPorCampo.cuit =
+        "Este CUIT no es válido. Son once números; revisá que estén bien.";
+    }
+    return errores;
   }
   if (resultado.estado === "sin_permiso") {
     return {

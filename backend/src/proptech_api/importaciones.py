@@ -97,7 +97,7 @@ def _fecha(texto: str | None) -> date | None:
 
 
 @router.post("/complejos/{complejo_id}/importaciones", status_code=201)
-async def importar_padron(
+def importar_padron(
     complejo_id: UUID,
     archivo: UploadFile = File(...),
     fecha_de_migracion: str | None = Form(None),
@@ -105,7 +105,8 @@ async def importar_padron(
     sesion: Session = Depends(sesion_con_tenant),
 ) -> dict[str, object]:
     # D1: nunca más de un byte por encima del tope; el lector lo rechaza con su mensaje.
-    contenido = await archivo.read(LIMITE_DE_BYTES + 1)
+    # `def`, no `async def`: FastAPI la corre en otro hilo y la API sigue atendiendo.
+    contenido = archivo.file.read(LIMITE_DE_BYTES + 1)
     resultado = importar(
         sesion,
         identidad,

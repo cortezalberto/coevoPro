@@ -486,6 +486,41 @@ def test_importados_quedan_en_borrador(api_edificio: ApiEdificio) -> None:
     assert filas == [("borrador",)]
 
 
+def test_la_misma_planilla_dos_veces_se_rechaza_y_no_duplica(api_edificio: ApiEdificio) -> None:
+    from proptech_core.gastos.aplicacion.errores import ImportacionInvalida
+    from proptech_core.gastos.puertos import FilaCargoImportada
+
+    #: Dos filas iguales dentro de la MISMA planilla sí entran (dos multas iguales).
+    filas = [FilaCargoImportada(n, "1A", "Multa igual", "100.00") for n in (2, 3)]
+    assert _importar_por_sesion(api_edificio, filas) == 2
+    with pytest.raises(ImportacionInvalida) as error:
+        _importar_por_sesion(api_edificio, filas)
+    assert [e["fila"] for e in error.value.errores] == [2, 3]
+    assert "ya se importó" in str(error.value.errores[0]["motivo"])
+    cargos = api_edificio.filas("SELECT id FROM cargo_particular WHERE concepto = 'Multa igual'")
+    assert len(cargos) == 2
+
+
+def test_planilla_con_demasiadas_filas_se_rechaza(api_edificio: ApiEdificio) -> None:
+    from proptech_core.gastos.aplicacion.errores import ImportacionInvalida
+    from proptech_core.gastos.puertos import FilaCargoImportada
+
+    filas = [FilaCargoImportada(n, "1A", f"Cargo {n}", "1.00") for n in range(2, 2003)]
+    with pytest.raises(ImportacionInvalida, match="importación inválida") as error:
+        _importar_por_sesion(api_edificio, filas)
+    assert "2000 filas" in str(error.value.errores[0]["motivo"])
+
+
+def test_planilla_de_mas_de_dos_megas_da_422(api_edificio: ApiEdificio) -> None:
+    api_edificio.como("super_admin")
+    respuesta = api_edificio.cliente.post(
+        api_edificio.ruta("/cargos-particulares/importar") + "?periodo=2026-10-01",
+        files={"archivo": ("a.xlsx", b"x" * (2 * 1024 * 1024 + 1))},
+    )
+    assert respuesta.status_code == 422
+    assert "2 MB" in respuesta.text
+
+
 # --- 5.8: auditoría de la importación ---
 
 

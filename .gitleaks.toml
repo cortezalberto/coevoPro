@@ -47,9 +47,14 @@ regexes = ['''Bearer prueba-del-borde''']
 #    así que reescribir la línea en un commit posterior no alcanza — el texto sigue existiendo en
 #    el commit `a6bb954` y hay que permitirlo ahí también. Acotado por archivo Y por el texto
 #    exacto de la línea vieja (ya reescrita en el HEAD actual, no vuelve a aparecer de acá en más).
+#    El informe del auditor del 3d cita ese mismo texto: va por archivo y no por commit en
+#    `.gitleaksignore`, porque ese SHA dejó de existir cuando el repositorio cambió de historial.
 [[allowlists]]
 description = "kwarg complejo=api_edificio.otro en test_gastos.py (texto histórico, ya reescrito)"
 condition = "AND"
 regexTarget = "line"
-paths = ['''^backend/tests/integracion/test_gastos\.py$''']
+paths = [
+  '''^backend/tests/integracion/test_gastos\.py$''',
+  '''^openspec/changes/(archive/2026-10-30-)?pulido-2/informes/verify-2-auditor\.md$''',
+]
 regexes = ['''complejo=api_edificio\.otro''']

@@ -25,6 +25,10 @@ networks:
   # servicio está en ella: la base y Redis siguen alcanzables sólo desde
   # `datos`.
   salida_worker:
+  # Salida a Internet sólo para la API: lee los comprobantes de pago con OpenRouter (8, D-164) mientras
+  # el vecino espera. Es una red propia, nunca `salida_worker`: así la API y el worker no comparten una
+  # red con salida, y ni la base ni Redis están en ninguna de las dos.
+  salida_api:
 
 volumes:
   datos_postgres:
@@ -172,6 +176,7 @@ services:
     networks:
       - datos
       - aplicacion
+      - salida_api
     environment:
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"

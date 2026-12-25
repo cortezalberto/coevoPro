@@ -22,8 +22,11 @@
 > de Georef, nullable, "los tres o ninguno") y `calle_y_numero`, pasa `localidad` a nullable y
 > derivada; suma `pisos` y `subsuelos` al edificio y acota `unidad.piso` a un vocabulario cerrado
 > (nullable); suma `grupo_de_reparto.activo` y el evento `editar_edificio` al vocabulario de
-> auditoría. El resto (4c, 4d, 5 a 15) sigue siendo planificado, por cambio, y así queda marcado en
-> cada sección.
+> auditoría. Después se construyeron el **6** (`0029` a `0033`, gastos), el **4c** (`0034` y `0035`, interés y
+> saldo inicial), el **5** (`0036` a `0039`, importación), el **7** (`0040` a `0043`, liquidación y PDF), el
+> **8** (`0044` a `0047`, pagos) y el **10a** (`0048` y `0049`, sólo dos acciones de permiso). La última
+> migración es la `0049`. Lo que falta (`regla_versionada`, `aviso` y lo que decidan el 4d, el 9, el 10b y los
+> siguientes) está marcado como planificado en su sección.
 
 ## Dominios
 
@@ -32,6 +35,7 @@ Los mismos módulos de `02_descripcion_general.md` §Arquitectura general (D-021
 - **complejos**: administraciones, edificios (y más adelante barrios), unidades, grupos de reparto,
   categorías de gasto, configuración versionada (intereses, fondo de reserva, estado de unidad).
 - **acceso**: identidades, roles, asignaciones por edificio, auditoría de acciones sensibles.
+- **importacion**: cada archivo subido, el borrador de saldos y la aceptación de diferencias (5).
 - **gastos**: proveedores, gastos (con sus cuatro estados, D-075), cargos particulares, notas de
   crédito, ingresos del consorcio (propuesta, R38).
 - **liquidacion**: liquidaciones (borrador, emitida, distribuida, anulada) y los controles antes de
@@ -39,11 +43,11 @@ Los mismos módulos de `02_descripcion_general.md` §Arquitectura general (D-021
   (son parte del libro, de sólo agregar, D-120).
 - **cuenta_corriente**: el libro de movimientos de sólo agregar (R08), construido en el 4b: cuentas,
   emisiones, obligaciones, movimientos e imputaciones, más el candado por cuenta y el vocabulario
-  global de tipos de movimiento. El 4c agrega el saldo inicial y el moroso crítico como funciones
-  sobre este libro.
-- **pagos**: pagos informados, confirmados, rechazados y revertidos; CBU histórico; reimputaciones.
-- **avisos**: eventos de aviso por email, con su clave de idempotencia.
-- **politicas**: reglas del motor por edificio, versionadas (D-066).
+  global de tipos de movimiento. El 4c sumó el detalle del interés, el saldo inicial y la situación de cobranza
+  (moroso crítico), que es una función sobre este libro, no una tabla.
+- **pagos**: comprobantes, pagos informados con sus partes y sus eventos, y el CBU de cada unidad.
+- **avisos** · planificado (13), el módulo no existe: eventos de aviso por email, con su clave de idempotencia.
+- **politicas** · planificado (6b), el módulo no existe: reglas del motor por edificio, versionadas (D-066).
 - **compartido**: tipo `Dinero` (R07, D-046), sesión de base con el tenant fijado (D-076), auditoría.
 
 ## ERD (Entity Relationship Diagram)
@@ -79,7 +83,7 @@ erDiagram
     PERSONA ||--o| CUENTA : "es dueña de (0023, una por edificio)"
     CUENTA ||--|| CANDADO_DE_CUENTA : "nace con (0023, no es de solo agregar)"
     COMPLEJO ||--o{ EMISION : "registra intento de (0023, una por periodo salvo anulada)"
-    EMISION ||--o{ EVENTO_DE_EMISION : "tiene (0023, hoy solo 'anulada')"
+    EMISION ||--o{ EVENTO_DE_EMISION : "tiene (0023 'anulada', 0042 'distribuida'; un solo cierre)"
     CUENTA ||--o{ OBLIGACION : "debe (0023, capital desglosado)"
     EMISION ||--o{ OBLIGACION : "genera (0023, o via operacion_id si no es de una emision)"
     CUENTA ||--o{ MOVIMIENTO : "acumula (0023, de solo agregar)"
@@ -89,6 +93,44 @@ erDiagram
     MOVIMIENTO ||--o{ IMPUTACION : "se imputa en (0023, orden secuencia global)"
     OBLIGACION ||--o{ IMPUTACION : "recibe (0023, por componente)"
     TIPO_DE_MOVIMIENTO ||--o{ MOVIMIENTO : "clasifica (0023, vocabulario global, ampliable por INSERT)"
+```
+
+Lo que se sumó desde la `0029`, en un segundo diagrama para que se lea. Las relaciones salen de las claves
+foráneas de cada migración; casi todas cuelgan además de `complejo`, que no se repite.
+
+```mermaid
+erDiagram
+    COMPLEJO ||--o{ PROVEEDOR : "tiene (0029)"
+    PROVEEDOR |o--o{ GASTO : "factura (0029, opcional)"
+    CATEGORIA_DE_GASTO ||--o{ GASTO : "clasifica (0029)"
+    GRUPO_DE_REPARTO ||--o{ GASTO : "reparte (0029)"
+    GASTO ||--o{ NOTA_DE_CREDITO : "se corrige con (0032)"
+    UNIDAD ||--o{ CARGO_PARTICULAR : "recibe (0032)"
+    MOVIMIENTO ||--o{ TRAMO_DE_INTERES : "se detalla en (0034)"
+    CARGA_DE_SALDO_INICIAL ||--o{ ORIGEN_DE_SALDO_INICIAL : "tiene (0035)"
+    ORIGEN_DE_SALDO_INICIAL }o--o| OBLIGACION : "formó (0035)"
+    COMPLEJO ||--o{ IMPORTACION : "recibe (0036)"
+    IMPORTACION ||--o{ FILA_DE_SALDO_IMPORTADA : "trae (0037)"
+    IMPORTACION ||--o{ CONTROL_DE_SALDO : "se controla con (0037)"
+    IMPORTACION ||--o| ACEPTACION_DE_DIFERENCIAS : "se acepta con (0037)"
+    OBLIGACION ||--o| AJUSTE_DE_SALDO_INICIAL : "nace de (0039)"
+    EMISION ||--o| LIQUIDACION : "guarda lo emitido (0041, emision_id único)"
+    LIQUIDACION ||--o{ CATEGORIA_DE_LIQUIDACION : "tiene (0041)"
+    LIQUIDACION ||--o{ GRUPO_DE_LIQUIDACION : "tiene (0041)"
+    GRUPO_DE_LIQUIDACION ||--o{ COMPOSICION_DE_GRUPO : "tiene (0041)"
+    LIQUIDACION ||--o{ LINEA_DE_LIQUIDACION : "una por unidad (0041)"
+    LIQUIDACION ||--o{ ALERTA_ACEPTADA : "se emitió aceptando (0041)"
+    OBLIGACION ||--o{ CARGO_COBRADO_DE_MENOS : "origen y obligación nueva (0042)"
+    LIQUIDACION ||--o{ DOCUMENTO_DE_EXPENSA : "una por unidad y variante (0043)"
+    DOCUMENTO_DE_EXPENSA ||--o| PDF_DE_EXPENSA : "archiva (0043)"
+    COMPROBANTE_DE_PAGO ||--o| PAGO_INFORMADO : "respalda (0044)"
+    PAGO_INFORMADO ||--o{ PARTE_DE_PAGO : "se reparte en (0044)"
+    UNIDAD ||--o{ PARTE_DE_PAGO : "recibe (0044)"
+    PAGO_INFORMADO ||--o{ EVENTO_DE_PAGO : "cambia de estado con (0044)"
+    PAGO_INFORMADO ||--o{ MOVIMIENTO_DE_PAGO : "escribió (0044)"
+    MOVIMIENTO ||--o{ MOVIMIENTO_DE_PAGO : "es de (0044)"
+    UNIDAD ||--o{ CBU_DE_UNIDAD : "guarda (0044)"
+    PAGO_INFORMADO ||--o{ CBU_DE_UNIDAD : "lo aportó (0044)"
 ```
 
 `complejo` suma en `0025`-`0026` (3c) la ubicación (`provincia_id`/`departamento_id`/`localidad_id`/
@@ -134,34 +176,13 @@ con RLS forzada (E11, D-156).
 
 ```mermaid
 erDiagram
-    ADMINISTRACION ||--o{ COMPLEJO : "tiene (existe, 0003, D-076)"
-    ADMINISTRACION ||--o{ PERSONA : "pertenece a (existe, 0003, D-076; una cuenta por administracion, D-096)"
-    COMPLEJO ||--o{ UNIDAD : "tiene (existe, 0003 minima / 0005 completa, D-082)"
-    COMPLEJO ||--o{ GRUPO_DE_REPARTO : "define (existe, 3a, R01, D-100)"
-    COMPLEJO ||--o{ CATEGORIA_DE_GASTO : "define (existe, 3a, R16)"
-    COMPLEJO ||--o{ CONFIGURACION_VERSIONADA : "versiona (existe, 3a, R03/R15, D-080, solo agregar)"
     COMPLEJO ||--o{ REGLA_VERSIONADA : "versiona (c.6b, D-066; fuera del camino a M1)"
-    GRUPO_DE_REPARTO }o--o{ UNIDAD : "agrupa via GRUPO_UNIDAD (existe, 3a)"
-    PERSONA ||--o{ ASIGNACION_ROL : "tiene (existe, 0003, D-037)"
-    ASIGNACION_ROL }o--|| COMPLEJO : "alcanza (existe, 0003, D-037/D-076; permisos por accion, D-106)"
-    COMPLEJO ||--o{ PROVEEDOR : "factura a (c.6)"
-    PROVEEDOR ||--o{ GASTO : "emite (c.6, R12)"
-    GASTO ||--o{ NOTA_DE_CREDITO : "corrige (c.6, R22)"
-    GASTO }o--|| GRUPO_DE_REPARTO : "reparte en (c.6, R01)"
-    GASTO }o--|| CATEGORIA_DE_GASTO : "clasifica en (c.6, R16)"
-    UNIDAD ||--o{ CARGO_PARTICULAR : "recibe (c.6, R14)"
-    COMPLEJO ||--o{ LIQUIDACION : "emite (c.4b contrato minimo / c.7 completa, D-086)"
-    CUENTA ||--o{ OBLIGACION : "debe (existe, 4b)"
-    LIQUIDACION ||--o| OBLIGACION : "via emision, mismo id (existe, 4b; c.7 completa)"
-    CUENTA ||--o{ MOVIMIENTO : "acumula (existe, 4b, R08, libro de solo agregar)"
-    LIQUIDACION ||--o| MOVIMIENTO : "via emision, mismo id (existe, 4b/c.7, D-073/D-079)"
-    MOVIMIENTO |o--o| MOVIMIENTO : "corrige o enlaza a (existe, 4b, R08; R11 ajuste; R18 reversion; R25 reimputacion)"
-    UNIDAD ||--o{ PAGO : "informa (c.8, R11)"
-    PAGO ||--o| MOVIMIENTO : "imputa como (c.8, R04/R05)"
-    UNIDAD ||--o{ CBU_HISTORICO : "guarda (c.8, R19)"
     UNIDAD ||--o{ AVISO : "recibe (c.13, R27/R28)"
     LIQUIDACION ||--o{ AVISO : "dispara (c.13)"
 ```
+
+El 4d (cambio de titular), el 9 (extracto), el 10b (condonación, gestión judicial y libre deuda) y el 14 (lectura
+de facturas) todavía no tienen tablas definidas: las decide el *design* de cada uno.
 
 Notas de lectura (ninguna reemplaza el *design* del cambio que corresponde):
 
@@ -172,7 +193,7 @@ Notas de lectura (ninguna reemplaza el *design* del cambio que corresponde):
 - **El modelo de tablas del libro de movimientos ya no es "a decidir": está construido desde el 4b**
   (migración `0023`, D1 del design archivado). `UNIDAD` y `LIQUIDACION` **no tienen una FK directa**
   hacia `MOVIMIENTO` ni `OBLIGACION`: la unidad (o la persona) llega a través de `CUENTA`, y la
-  liquidación a través de `EMISION`, que comparte id con ella (ver "Entidades hoy, dominio
+  liquidación a través de `EMISION`, a la que apunta con `emision_id` (ver "Entidades hoy, dominio
   `cuenta_corriente`"). El detalle completo de las ocho tablas, sus columnas, FK y únicos vive en esa
   sección; este diagrama simplificado no reemplaza esa lista.
 - **`LIQUIDACION`** era, hasta el cambio 7, sólo su "contrato mínimo" (D-086: la fila de `emision` del
@@ -194,8 +215,8 @@ Notas de lectura (ninguna reemplaza el *design* del cambio que corresponde):
 Formato por entidad: **qué es** (dominio y cambio que la construye) · **atributos conocidos** (sólo
 los que una regla, decisión o archivo de código ya fija; el resto es "a decidir en el design") ·
 **relaciones** · **constraints** · **índices**. Las columnas exactas de SQLAlchemy/Alembic de las
-entidades planificadas no existen todavía: lo que sigue es lo que el *design* de cada cambio tiene que
-respetar, no una migración adelantada.
+entidades planificadas no existen todavía: lo que se dice de ellas es lo que el *design* de cada cambio tiene
+que respetar, no una migración adelantada.
 
 ### Existe hoy
 
@@ -294,8 +315,8 @@ acotado al vocabulario en `0026`, cambio 3c, D3, D-128)
   subsuelo). Migración `0026`: mapea `'PB'`→`'PB'`, `'SS'`→`'SS1'`, un entero de 1 a 60 ya escrito como
   tal → ese mismo texto; todo lo demás (vacío, `'pb'`, `'1°'`, `'Entrepiso'`, `' 2 '`) → `NULL`.
 - **Relaciones**: pertenece a un `complejo` (FK compuesta); participa de uno o varios `grupo_de_reparto`
-  vía `grupo_unidad`; tendrá muchas `obligacion`, `movimiento`, `cargo_particular`, `pago`,
-  `cbu_historico` (cambio 4 en adelante). Ya es destino de FK compuesta desde `asignacion_rol` (rol
+  vía `grupo_unidad`; tiene a lo sumo una `cuenta` (4b), y muchos `cargo_particular` (6), `parte_de_pago` y
+  `cbu_de_unidad` (8). Ya es destino de FK compuesta desde `asignacion_rol` (rol
   vecino).
 - **Constraints**: `UNIQUE (administracion_id, complejo_id, id)` (destino de FK compuesta de tres
   columnas, ver `asignacion_rol` y `grupo_unidad`); `uq_unidad_identificador` (único dentro del
@@ -396,6 +417,17 @@ acotado al vocabulario en `0026`, cambio 3c, D3, D-128)
   `acceso/dominio/eventos.py`, H-020): `rechazar_pago_informado`. `confirmar_pago_informado` ya estaba
   desde la `0004` (es una `Accion`). El detalle de los dos lleva sólo `complejo_id`; el motivo vive en
   `evento_de_pago`. Bajar la `0045` choca con la FK si ya se auditó un rechazo.
+- **Eventos de gastos que suma el 6** (`0030_vocabulario_del_gasto.py`, enum `EventoDelGasto`):
+  `crear_proveedor`, `editar_proveedor`, `crear_gasto`, `editar_gasto`, `aprobar_gasto`,
+  `cargar_nota_de_credito`, `crear_cargo_particular`, `editar_cargo_particular`,
+  `aprobar_cargo_particular` e `importar_cargos_particulares`.
+- **Acciones que suma el 5**: `importar_padron_y_saldos` (`0036`), `aceptar_diferencias_de_saldos` (`0037`),
+  `confirmar_saldos_iniciales` (`0038`) y `ajustar_saldo_inicial` (`0039`).
+- **Acción que suma el 7**: `ver_liquidaciones` (`0041`).
+- **Eventos de pago que siguieron en el 8**: `revertir_pago_informado` (`0046`) y `reimputar_pago_informado`
+  (`0047`).
+- **Acciones que suma el 10a**: `ver_morosidad` (`0048`) y `exportar_morosidad` (`0049`). Están en el vocabulario
+  porque toda acción lo está; leer y exportar **no se auditan** (D-167).
 - **Eventos del padrón que suma el 4a** (`0022_eventos_del_padron.py`, enum `EventoDelPadron` de
   `acceso/dominio/eventos.py`; D-016, D-114.2, D-114.3): `crear_unidad`, `editar_unidad`,
   `crear_grupo`, `editar_grupo`, `fijar_unidades`, `editar_categoria`, `reordenar_categorias`. El
@@ -452,7 +484,7 @@ acotado al vocabulario en `0026`, cambio 3c, D3, D-128)
   (FK compuesta a `complejo`); `clave` · `TEXT NOT NULL` (desde el 3c, **autogenerada** desde el nombre
   por una función pura de `compartido/` cuando el formulario no la manda — minúsculas, sin tildes, lo
   que no es `[a-z0-9]` colapsa a `_`, prefijo por letra, recorte a 40, desempate `_2`/`_3`; la API sigue
-  aceptando `clave` explícita para la semilla y el futuro importador); `nombre` · `TEXT NOT NULL`;
+  aceptando `clave` explícita para la semilla); `nombre` · `TEXT NOT NULL`;
   `metodo` · `TEXT NOT NULL`, `CHECK IN ('coeficiente', 'superficie', 'partes_iguales')`; `es_generales`
   · `BOOLEAN NOT NULL`, default `false`; `modo_de_coeficientes` · `TEXT NOT NULL`, `CHECK IN
   ('renormalizado', 'propios')`, default `'renormalizado'` (D15, D-100: un grupo parcial renormaliza
@@ -497,7 +529,7 @@ acotado al vocabulario en `0026`, cambio 3c, D3, D-128)
   `activa` · `BOOLEAN NOT NULL`, default `true`; `obligatorio_mensual` · `BOOLEAN NOT NULL`, default
   `false` (migración `0033`, D7/D-141 del cambio 6: "el consorcio gasta todos los meses", con
   independencia del proveedor que lo facture — sin edición por API todavía, se fija por SQL directo).
-- **Relaciones**: pertenece a un `complejo`; clasifica muchos `gasto` (cambio 6).
+- **Relaciones**: pertenece a un `complejo`; clasifica muchos `gasto` (6).
 - **Constraints**: `uq_categoria_clave`; `uq_categoria_orden` (única, `DEFERRABLE INITIALLY DEFERRED`,
   para poder reordenar todas en una transacción); `uq_categoria_nombre` (índice único por
   `lower(nombre)`, no se repite salvo mayúsculas); `ck_categoria_de_gasto_nombre_no_vacio` (`0016`). Una
@@ -523,9 +555,9 @@ acotado al vocabulario en `0026`, cambio 3c, D3, D-128)
   (`ck_configuracion_umbral`, migración `0021`, 4a): el umbral de R30, **sin default en la base**
   (D-042). Las versiones anteriores al 4a quedaron en 500,00 (D-109); una versión nueva sin umbral
   hereda el de la inmediatamente anterior por `vigente_desde`, aunque sea futura, y si no hay ninguna
-  el de `parametros.yaml` (D-114.1). Su efecto sobre el moroso crítico (R20) es del 4c.
-- **Relaciones**: pertenece a un `complejo`; cada `liquidacion` referenciará la versión vigente al
-  emitir (cambio 7).
+  el de `parametros.yaml` (D-114.1). Su efecto sobre el moroso crítico (R20) lo construyó el 4c.
+- **Relaciones**: pertenece a un `complejo`; cada `liquidacion` guarda la versión que usó al
+  emitir (`version_de_configuracion_id`, 7).
 - **Constraints**: `uq_configuracion_vigencia` (una versión por fecha y complejo);
   `ck_configuracion_vencimiento_coherente` (modalidad `unico` exige los dos campos del segundo
   vencimiento en `NULL`; `doble` los exige completos y coherentes: el segundo día es posterior al
@@ -541,7 +573,13 @@ acotado al vocabulario en `0026`, cambio 3c, D3, D-128)
 
 - **Una sola lista**: `backend/src/proptech_core/compartido/tablas_protegidas.py`
   (`TABLAS_DE_SOLO_AGREGAR`) declara cada tabla con el texto de su `RAISE` y los nombres de sus
-  triggers. Hoy: `auditoria` y `configuracion_versionada`; el 4b suma las seis del libro.
+  triggers. Hoy son **27**: `auditoria`, `configuracion_versionada`; del libro, `cuenta`, `emision`,
+  `evento_de_emision`, `obligacion`, `movimiento`, `imputacion`, `tramo_de_interes`,
+  `carga_de_saldo_inicial`, `origen_de_saldo_inicial`, `ajuste_de_saldo_inicial` y
+  `cargo_cobrado_de_menos`; de la importación, `aceptacion_de_diferencias`; de la liquidación, `liquidacion`,
+  `categoria_de_liquidacion`, `grupo_de_liquidacion`, `composicion_de_grupo`, `linea_de_liquidacion`,
+  `alerta_aceptada` y `pdf_de_expensa`; de los pagos, `comprobante_de_pago`, `pago_informado`,
+  `parte_de_pago`, `evento_de_pago`, `movimiento_de_pago` y `cbu_de_unidad`.
 - **Dueño**: el rol de arranque (superusuario). `roles antes` no se las devuelve al migrador; `roles
   despues` les transfiere tabla y función, revoca `UPDATE, DELETE, TRUNCATE` a la app y verifica la
   protección **por el efecto**, sin armar filas: `UPDATE t SET c = c WHERE false`, `DELETE FROM t WHERE
@@ -567,7 +605,8 @@ acotado al vocabulario en `0026`, cambio 3c, D3, D-128)
   una función auxiliar, no protegida por nombre pero sí alcanzable desde la función de trigger, podía
   cambiarse después de que el chequeo ya diera verde (RE11-02, L-054). Al devolver una función
   protegida, `roles despues` además fija `search_path = ''`. Esto resuelve el `must be owner` **de
-  funciones**; el de **tablas** (agregar una columna, por ejemplo) sigue abierto, sin construir.
+  funciones**; el de **tablas** (agregar una columna, por ejemplo) lo resolvió después el préstamo de propiedad
+  descripto arriba (`0042`, D-161).
 
 #### `regla_versionada` · planificada (cambio 6b, D-066; fuera del camino a M1)
 
@@ -605,8 +644,7 @@ agregar mientras no está aprobada).
   contra el edificio), `concepto`, `periodo` · fecha, primer día del mes (`ck_gasto_periodo`),
   `periodo_de_imputacion` · fecha, arranca igual a `periodo` y sigue sincronizada mientras el gasto es
   editable; se **fija al aprobar** (D8/D-141, bloque 7: el primer período no emitido al momento de
-  aprobar, nunca uno ya emitido — hoy ningún período puede estar "emitido" porque `liquidacion`,
-  cambio 7, no existe todavía); `tipo` · `ordinario`/`extraordinario` (default `ordinario`); `importe`
+  aprobar, nunca uno ya emitido; desde H-013 del 7 qué período está emitido lo dice el libro); `tipo` · `ordinario`/`extraordinario` (default `ordinario`); `importe`
   · `NUMERIC(14,2)`, mayor a cero; `estado` · `borrador`/`sin_ia`/`en_revision`/`aprobado` (D-075,
   sólo el aprobado entra en el cálculo); los cuatro campos de la factura (`cuit_emisor`,
   `punto_de_venta`, `tipo_de_comprobante`, `numero_de_comprobante`, D3: viajan juntos o no viajan,
@@ -618,7 +656,7 @@ agregar mientras no está aprobada).
   `NULL` de un gasto sin factura no chocan entre sí, D5 del design). Editar importe/categoría/grupo/
   período/tipo/datos de factura de un gasto `aprobado` se rechaza.
 - **No construido en este cambio**: lectura de QR ni IA (cambio 14); control de monto atípico R23
-  (cambio 7).
+  (propuesta, cambio 14).
 
 #### `nota_de_credito` · existe (migración `0032`, R22, D-061, D-082)
 
@@ -647,34 +685,12 @@ agregar mientras no está aprobada).
 - **No construido**: el **cargo recurrente del reglamento** (propuesta, R14) que la regla del motor
   generaría cada período sin carga manual — sigue planificado, sin change asignado todavía.
 
-#### `ingreso` · planificada, propuesta (cambio 6/7, R38, pendiente P15)
+#### `ingreso` · propuesta, sin construir (R38, pendiente P15)
 
 - **Qué resuelve**: lo que cobra el consorcio (cochera común, terraza, SUM) y baja el total a repartir
   de su grupo. **Entra sólo si se valida** (D-071); hasta entonces, un ingreso mayor que los gastos
-  ordinarios del grupo frena la emisión con un control duro (R34, D-080).
-
-### Planificado, dominio `liquidacion`
-
-#### `liquidacion` · planificada (cambio 4b contrato mínimo, construido / cambio 7, completa; D-086, R17)
-
-- **Atributos conocidos del contrato mínimo** (D-086): **comparte identificador con `emision`** del
-  libro (`cuenta_corriente`, 4b): no hay una tabla `liquidacion` propia todavía, el "contrato mínimo"
-  es la fila de `emision` (período, edificio, intento) más la secuencia de `evento_de_emision`
-  (`anulada`). El cambio 7 la completa con preliquidación, controles (R34) y su propia máquina de
-  estados de distribución.
-- **Estados** (R17, D-073, D-074): hoy sólo existen `registrada` (la fila de `emision`) y `anulada`
-  (un `evento_de_emision` de tipo `anulada`, E13 del 4b); `emitida` → `distribuida` son del cambio 7.
-  Guardados **como una secuencia de eventos de sólo agregar**, coherente con el libro, no como una
-  columna que se sobrescribe.
-- **Relaciones**: pertenece a un `complejo`; vía `emision_id` llegan muchas `obligacion` y
-  `movimiento` (cada movimiento referencia la emisión que lo generó, D-086). **No hay FK directa
-  `unidad → movimiento` ni `liquidacion → obligacion`**: la unidad llega a través de `cuenta`, y la
-  liquidación a través de `emision` (ver "Entidades hoy, dominio `cuenta_corriente`").
-- **Constraints**: no se puede emitir dos veces el mismo período salvo que la anterior esté anulada
-  (`uq_emision_intento`, R17, E3); los períodos se liquidan en orden (R40, propuesta, del 7); anular
-  excluye **todo** lo que generó esa emisión (obligaciones, intereses, ajustes de interés que
-  compensaban ese interés) sin borrar ningún movimiento (D-073, D-079, D-085, D-123 para el crédito de
-  corrección sobre una emisión anulada).
+  ordinarios del grupo frenaría la emisión con un control duro (R34, D-080). Como no hay ingresos cargables,
+  ese control tampoco está construido.
 
 ### Entidades hoy, dominio `liquidacion` (migración `0041`, cambio 7, H-013, E2)
 
@@ -771,10 +787,12 @@ que un consumidor de otro módulo necesita.
 
 #### `evento_de_emision` · existe
 
-- **Atributos**: `id`, `administracion_id`, `complejo_id`, `emision_id`, `tipo` (hoy sólo `anulada`),
-  `motivo` (normalizado, 1 a 500 caracteres), `persona_id`, `request_id`, `registrado_en`.
-- **Qué es**: la secuencia de eventos de sólo agregar de una emisión (R17); hoy sólo registra la
-  anulación. `uq_evento_emision_tipo` impide anular dos veces la misma emisión.
+- **Atributos**: `id`, `administracion_id`, `complejo_id`, `emision_id`, `tipo` (`anulada` y, desde la `0042`,
+  `distribuida`), `origen` (sólo en `distribuida`), `motivo` (normalizado, 1 a 500 caracteres; sólo en
+  `anulada`), `persona_id`, `request_id`, `registrado_en`.
+- **Qué es**: la secuencia de eventos de sólo agregar de una emisión (R17): su
+  anulación o su distribución. `uq_evento_emision_tipo` impide repetir un evento y `uq_evento_emision_cierre`
+  deja un solo cierre por emisión.
 
 #### `obligacion` · existe (ya no es del dominio `liquidacion`, D-120)
 
@@ -851,8 +869,7 @@ nuevas pero no borra las existentes.
 #### Moroso crítico · **no es una entidad**, es una función (D-074)
 
 R20 se calcula siempre desde las imputaciones del libro, nunca desde una marca guardada: "no hay nada
-que reevaluar". El libro que lee ya está construido (4b); la función en sí y su efecto sobre R20 son
-del cambio 4c, y el 10a sólo la lista, exporta y presenta.
+que reevaluar". La función la construyó el 4c y el 10a la lista, la exporta y la presenta.
 
 ### Entidades hoy, dominio `pagos` (migración `0044`, cambio 8, H-018, E2, E3, D-163, D-165)
 
@@ -889,9 +906,7 @@ eventos, `informado`; `reimputado` sigue `confirmado`).
   se niega si alguna tiene filas. La función del trigger del número nombra las tablas con `public.`: corre
   con el `search_path` de la sesión de la app, que no lo incluye.
 
-### Planificado, dominio `pagos`
-
-#### `cbu_historico` · hoy `cbu_de_unidad` (cambio 8, R19; tabla creada en la `0044`, la llena H-020 al confirmar)
+#### `cbu_de_unidad` · existe (en el plan se llamaba `cbu_historico`; R19)
 
 - **Qué es**: el CBU de origen de cada pago confirmado, cuando se conoce; alimenta una sugerencia de
   confianza alta al cruzar el extracto (cambio 9), nunca asigna sola (principio 3 de Alberto).
@@ -923,16 +938,22 @@ conectarse ni escribir.
 
 ### `config/parametros.yaml` · los valores con que arranca cada edificio nuevo (D-042)
 
-Validado por `Parametros` (`parametros.py`): `version: 1` (`Literal[1]`).
+Validado por `Parametros` (`parametros.py`): `version: 1` (`Literal[1]`). Cambiarlo no toca los edificios que ya
+existen: cada uno guarda sus propios valores.
 
 - **Intereses**: `tasa_mensual: "3.00"` (3% mensual), `dias_de_gracia: 0`,
   `forma_de_calculo: proporcional_por_dia`.
 - **Fondo de reserva**: `porcentaje: "0.00"` (sin fondo por default).
+- **Vencimiento**: `dia: 10`, `modalidad: unico`, y `rango_recargo` de 0,01 a 20,00, los límites que se aceptan para el
+  recargo del segundo vencimiento.
+- **Cuenta corriente**: `umbral_saldo_chico: "500.00"` (R30).
+- **Invitaciones**: `vencimiento_dias: 7`. No es del edificio: vale para toda invitación nueva.
 - **Categorías de gasto** (9): encargado, seguridad, limpieza, ascensor, mantenimiento, servicios,
   seguros, administración, varios.
 - **Grupos de reparto** (4): `generales` (coeficiente, todas las unidades, obligatorio con esa forma),
   `ascensor` (coeficiente, a elegir, "sin planta baja ni locales"), `cocheras` (coeficiente, a elegir),
-  `servicios_centrales` (coeficiente, a elegir).
+  `servicios_centrales` (coeficiente, a elegir). Un edificio nuevo nace **sólo con Generales**; los otros tres dan el
+  nombre y el método a los grupos del edificio de ejemplo.
 - **Tipos de unidad** (4): departamento, cochera, baulera, local.
 - **Estados de unidad**: `habilitados: false` (D-030, desactivado en edificios; se construye con
   barrios, D-089); trae igual los cuatro estados (baldío, en obra, habitado, desocupado) con factor
@@ -942,18 +963,14 @@ Validado por `Parametros` (`parametros.py`): `version: 1` (`Literal[1]`).
 
 Validado por `Semilla` (`semilla.py`) contra los parámetros de arriba: `version: 1`.
 
-- **Edificio**: "Edificio Ejemplo", Mendoza.
+- **Edificio**: "Edificio Ejemplo", en la ciudad de Mendoza (ids reales de Georef), con 4 pisos y 1 subsuelo.
 - **13 unidades**: 1 local (PB, coeficiente 0,08), 8 departamentos (1A a 4B, coeficiente 0,10 cada
   uno), 3 cocheras (C1-C3, coeficiente 0,03 cada una), 1 baulera (B1, coeficiente 0,03). La suma da
   exactamente 1 (`0.08 + 8×0.10 + 3×0.03 + 0.03 = 1.00`), como exige `semilla.py` (suma **exacta**, más
   estricta que la tolerancia ±0,0001 de R01 para la regla general).
 - **Grupos**: `generales: todas`; `ascensor` con los 8 departamentos; `cocheras` con las 3 cocheras.
-- **Hallazgo sin pregunta abierta propia** (la ficha del cambio 3 ya lo anota como tarea, no como
-  P-nueva): los grupos parciales `ascensor` y `cocheras` de este archivo **no tienen un coeficiente
-  propio por unidad** · reusan el coeficiente general de cada unidad, que no suma 1 dentro del grupo
-  parcial (los 8 coeficientes de `ascensor` suman 0,80, no 1). La ficha del cambio 3 dice explícitamente
-  "alinear el validador de la semilla con R01 (tolerancia de ±0,0001) y con la respuesta a P24": la
-  pregunta que lo cubre es **P24** (coeficientes de grupos parciales), ya abierta en
-  `10_preguntas_abiertas.md`. No se inventa acá una solución.
+- **Coeficientes de los grupos parciales**: `ascensor` y `cocheras` usan `modo: renormalizado`. Reusan el
+  coeficiente general de cada unidad (los de `ascensor` suman 0,80) y el reparto los lleva a 1 dentro del grupo.
+  Es la respuesta a **P24**, resuelta en D-100.
 - **Estado de migración**: `estado_migracion: sin_saldos_previos` (columna `complejo.estado_migracion`,
   desde el 3a, `0005`, D-083); la carga lo confirma con el caso de uso `confirmar_sin_saldos_previos`.

@@ -188,9 +188,16 @@ export function PantallaCategorias({
                         </button>
                       }
                       detalle={
-                        <span className="categorias-de-gasto__estado">
-                          {categoria.activa ? "Activa" : "Desactivada"}
-                        </span>
+                        <>
+                          <span className="categorias-de-gasto__estado">
+                            {categoria.activa ? "Activa" : "Desactivada"}
+                          </span>
+                          {categoria.obligatorio_mensual ? (
+                            <span className="fila-de-pago__renglon">
+                              Gasto obligatorio todos los meses
+                            </span>
+                          ) : null}
+                        </>
                       }
                       fin={
                         <>
@@ -309,7 +316,7 @@ export function PantallaCategorias({
 
       <PanelLateral
         abierto={panelAbierto}
-        titulo={categoriaEnEdicion ? "Renombrar categoría" : "Agregar categoría"}
+        titulo={categoriaEnEdicion ? "Editar categoría" : "Agregar categoría"}
         alCerrar={() => setPanelAbierto(false)}
         devolverFocoA={aperturaRef}
       >
@@ -332,6 +339,20 @@ export function PantallaCategorias({
             defaultValue={categoriaEnEdicion?.nombre}
             required
           />
+          {categoriaEnEdicion ? (
+            <>
+              <Campo
+                nombre="obligatorio_mensual"
+                etiqueta="Tiene que haber un gasto de esta categoría todos los meses"
+                name="obligatorio_mensual"
+                type="checkbox"
+                defaultChecked={categoriaEnEdicion.obligatorio_mensual}
+              />
+              <p className="texto-secundario">
+                Si falta en un período, la pantalla de Gastos te avisa.
+              </p>
+            </>
+          ) : null}
           <button type="submit" className="boton-principal">
             Guardar
           </button>

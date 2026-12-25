@@ -74,7 +74,7 @@ Python. Por eso:
 - **Una regla puede calcular**, siempre que devuelva el resultado **como texto con `string(...)`**.
   El validador rechaza al guardar cualquier salida de plata que no sea texto.
 - **El redondeo al centavo nunca lo hace el motor.** El núcleo lo aplica una sola vez, al registrar,
-  con el modo de R07 (pendiente, P10). Así `"86.4192"` llega entero y el núcleo decide cómo queda.
+  redondeando medio hacia arriba (R07, D-109). Así `"86.4192"` llega entero y el núcleo decide cómo queda.
 - Los montos entran al motor como texto y la regla los convierte con `number(...)`. Una conversión
   imposible tira error, y el error bloquea la emisión.
 

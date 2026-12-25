@@ -1,6 +1,7 @@
 [
   {
     "activa": true,
+    "obligatorio_mensual": false,
     "clave": "encargado",
     "complejo_id": "e9d90ea0-3477-4c8a-9530-be30ae5f9b77",
     "id": "bf92c968-8f08-4d47-889c-b6240a3b8df1",
@@ -9,6 +10,7 @@
   },
   {
     "activa": true,
+    "obligatorio_mensual": false,
     "clave": "seguridad",
     "complejo_id": "e9d90ea0-3477-4c8a-9530-be30ae5f9b77",
     "id": "10167b71-09a9-4af8-983e-b3cec164d700",
@@ -17,6 +19,7 @@
   },
   {
     "activa": true,
+    "obligatorio_mensual": false,
     "clave": "limpieza",
     "complejo_id": "e9d90ea0-3477-4c8a-9530-be30ae5f9b77",
     "id": "412d0431-00b8-4fd1-aaf7-21df87bef773",
@@ -25,6 +28,7 @@
   },
   {
     "activa": true,
+    "obligatorio_mensual": false,
     "clave": "ascensor",
     "complejo_id": "e9d90ea0-3477-4c8a-9530-be30ae5f9b77",
     "id": "dc8b9bbf-811a-41ed-a9c7-8823e8890713",
@@ -33,6 +37,7 @@
   },
   {
     "activa": true,
+    "obligatorio_mensual": false,
     "clave": "mantenimiento",
     "complejo_id": "e9d90ea0-3477-4c8a-9530-be30ae5f9b77",
     "id": "f6ae65bc-c07c-400b-838b-adcc42533e82",
@@ -41,6 +46,7 @@
   },
   {
     "activa": true,
+    "obligatorio_mensual": false,
     "clave": "servicios",
     "complejo_id": "e9d90ea0-3477-4c8a-9530-be30ae5f9b77",
     "id": "0736dd43-2e30-48a3-8fed-d5ed52d34c1e",
@@ -49,6 +55,7 @@
   },
   {
     "activa": true,
+    "obligatorio_mensual": false,
     "clave": "seguros",
     "complejo_id": "e9d90ea0-3477-4c8a-9530-be30ae5f9b77",
     "id": "29f25901-48f2-4ba3-bfde-785b459ae074",
@@ -57,6 +64,7 @@
   },
   {
     "activa": true,
+    "obligatorio_mensual": false,
     "clave": "administracion",
     "complejo_id": "e9d90ea0-3477-4c8a-9530-be30ae5f9b77",
     "id": "2ff94018-2a26-4d38-969c-814db028e1e6",
@@ -65,6 +73,7 @@
   },
   {
     "activa": true,
+    "obligatorio_mensual": false,
     "clave": "varios",
     "complejo_id": "e9d90ea0-3477-4c8a-9530-be30ae5f9b77",
     "id": "d598263b-ee1c-44b6-a520-a0aa78dfe200",

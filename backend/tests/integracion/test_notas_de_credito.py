@@ -266,7 +266,9 @@ def test_mutante_sin_tope_rompe_en_el_422(
 ) -> None:
     from proptech_core.gastos.aplicacion import notas_de_credito as modulo_tope
 
-    def _sin_tope(sesion, identidad, *, gasto_id, datos, request_id):  # type: ignore[no-untyped-def]
+    def _sin_tope(  # type: ignore[no-untyped-def]
+        sesion, identidad, *, gasto_id, datos, request_id, es_periodo_emitido
+    ):
         from sqlalchemy import text
 
         from proptech_core.acceso.aplicacion.auditoria import registrar
@@ -591,8 +593,8 @@ def test_no_quitar_factura_con_nota_existente(api_edificio: ApiEdificio) -> None
         f"/api/gastos/{factura}", json=dict.fromkeys(CAMPOS_DE_FACTURA)
     )
     assert respuesta.status_code == 422, respuesta.text
-    #: Lo frena la capa HTTP (un PATCH no anula campos), antes del caso de uso.
-    assert "el campo no admite null" in respuesta.text, respuesta.text
+    #: 6c: un gasto sin notas sí puede quedar sin factura; con notas lo frena el caso de uso.
+    assert "gasto con notas de crédito" in respuesta.text, respuesta.text
     gasto = api_edificio.cliente.get(f"/api/gastos/{factura}").json()
     assert all(gasto[campo] is not None for campo in CAMPOS_DE_FACTURA)
 

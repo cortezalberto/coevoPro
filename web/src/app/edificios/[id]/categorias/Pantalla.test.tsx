@@ -17,6 +17,7 @@ const PORTON: Categoria = {
   nombre: "Portón",
   orden: 0,
   activa: true,
+  obligatorio_mensual: false,
 };
 const LIMPIEZA: Categoria = {
   id: "c2",
@@ -25,6 +26,7 @@ const LIMPIEZA: Categoria = {
   nombre: "Limpieza",
   orden: 1,
   activa: true,
+  obligatorio_mensual: false,
 };
 const ASCENSOR: Categoria = {
   id: "c3",
@@ -33,6 +35,7 @@ const ASCENSOR: Categoria = {
   nombre: "Ascensor",
   orden: 2,
   activa: false,
+  obligatorio_mensual: false,
 };
 
 function accionNula() {

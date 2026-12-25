@@ -27,8 +27,9 @@ Pedido de Alberto (17/10/2026, D-102). Vale para **todas** las historias de abaj
 
 **Construido** (3b, `pantallas-del-edificio`): las siete pantallas del administrador (Mis edificios,
 Resumen, Padrón de unidades, Grupos de reparto, Categorías de gasto, Intereses y vencimiento, Confirmar
-"sin saldos previos") tienen su "?" con las tres partes. Las pantallas del vecino, del consejo y el
-login todavía no existen (2b en adelante).
+"sin saldos previos") nacieron con su "?" de tres partes. Las pantallas que vinieron después (personal,
+importador, liquidaciones, pagos, mis pagos y morosidad) también lo tienen. El inventario completo, con
+la ruta y el permiso de cada una, está en `18_pantallas_de_la_web.md`.
 
 ---
 
@@ -55,8 +56,8 @@ una lista real, no de texto libre.
 - Dadas las categorías precargadas, cuando agrego "Seguridad nocturna" o renombro "Limpieza",
   entonces quedan disponibles para los gastos de mi edificio sin afectar a otros edificios.
 - Dado un edificio, cuando cambio la tasa o el porcentaje del fondo de reserva, entonces queda una
-  versión nueva de la configuración con fecha y autor, y la anterior se conserva. *Que una liquidación
-  ya emitida no cambie se prueba en el cambio 7, que es el que emite.*
+  versión nueva de la configuración con fecha y autor, y la anterior se conserva. Una liquidación ya
+  emitida no cambia: guarda su propia foto (cambio 7, H-013).
 - Dado un edificio, cuando configuro el interés, entonces queda un único vencimiento con interés
   simple (R03).
 - **Ubicación del edificio (3c, D1, D2, D-128)**: dado el alta o la edición del edificio, cuando elijo
@@ -111,13 +112,17 @@ por período con su vencimiento) para no tipearlo a mano.
 - **Plantilla** (5, H-007, E1 a E3): la hoja `Unidades` trae Unidad, Tipo, Piso, Coeficiente,
   `Superficie m2` (obligatoria, mayor que cero), Propietario y Email (opcional). Un propietario por
   fila, sin invitación: invitar sigue siendo la acción aparte del padrón.
-- **Qué acepta la columna "piso" (3c, borde fijado para el importador del cambio 5, D3, D-128)**: el
-  3c **no construye** el importador, pero fija el contrato que su columna "piso" va a tener que
-  respetar: exactamente el vocabulario del edificio destino (`SS1`…`SS<subsuelos>`, `PB`,
+- **Qué acepta la columna "piso" (contrato fijado en el 3c, D3, D-128, y construido en el 5)**:
+  exactamente el vocabulario del edificio destino (`SS1`…`SS<subsuelos>`, `PB`,
   `1`…`<pisos>`), coincidencia completa, sin recortar espacios ni traducir variantes ("Entrepiso",
   "planta alta", "1°") — eso es **BREAKING** respecto de lo que `unidad.piso` aceptaba como texto libre
   antes del 3c. Una fila con un piso fuera de ese vocabulario, o con una celda vacía, se trata igual que
   cualquier otro error de fila de esta historia: no se carga nada y se informa cuál.
+
+**Construido** (5 `importacion-desde-excel`, H-007 a H-010, D-155, D-156): "Importar desde Excel"
+(`/edificios/{id}/importar`) descarga la plantilla y sube el archivo; "Comparar saldos"
+(`.../importar/comparacion`) muestra las diferencias por unidad, las acepta y confirma los saldos; y desde el
+padrón se carga un ajuste si un saldo inicial quedó de menos.
 
 **Reglas relacionadas**: R09.
 
@@ -127,8 +132,7 @@ Como administrador, quiero cargar los gastos del mes a mano o subiendo la factur
 en la liquidación.
 
 **Construido (cambio 6, 29/10/2026)**: los criterios de carga manual, duplicado, aviso de receptor
-distinto y nota de crédito — por API, sin pantalla propia todavía (van en el **6c** `pantallas-de-gastos`, D-144,
-que junto con las de HU-A3b quedaron fuera del 6 por decisión de Emiliano, D-140). **Pendiente (cambio 14)**: QR, lectura por IA y el control de monto atípico R23.
+distinto y nota de crédito. **Con pantalla** desde el 25/12/2026 (6c, D-170). **Pendiente (cambio 14)**: QR, lectura por IA y el control de monto atípico R23.
 
 **Criterios de aceptación**:
 - Dado un gasto cargado a mano, cuando lo guardo, entonces queda en borrador con proveedor,
@@ -158,9 +162,8 @@ Como administrador, quiero cargarle un importe a una unidad puntual (o importar 
 Excel), para cobrar el uso del SUM, una multa o un consumo.
 
 **Construido (cambio 6, 29/10/2026)**: carga manual, importación desde Excel (todo o nada) y
-aprobación, por API, sin pantalla propia todavía (el **6c** `pantallas-de-gastos`, como HU-A3,
-D-140, D-144). El criterio de "no cambia lo que pagan las demás" está probado contra la lectura agregada por
-grupo; la expensa real de la unidad es del cambio 7, que no existe todavía.
+aprobación. **Con pantalla** desde el 25/12/2026 (6c, D-170). El criterio de "no cambia lo que pagan las demás" está probado contra la lectura agregada por
+grupo, y desde el cambio 7 (H-011, H-013) los cargos aprobados entran en la expensa de su unidad.
 
 **Criterios de aceptación**:
 - Dado un cargo particular aprobado, cuando liquido, entonces aparece sólo en la expensa de esa
@@ -185,6 +188,10 @@ que se generen deudas.
   unidad por unidad (la bonificación por pronto pago no es parte de la liquidación: se registra al
   confirmar el pago, R37), y el total de la liquidación es la suma de todo eso.
 - Dada una preliquidación, cuando no la emito, entonces no se generó ninguna deuda.
+
+**Construido** (7, H-011, H-012 y H-017): `GET /api/complejos/{id}/periodos/{periodo}/preliquidacion` y la
+pantalla `/edificios/{id}/liquidaciones/{periodo}`, con los controles de R34 y la huella de lo revisado. No hay
+ingresos del consorcio que restar, porque R38 sigue propuesta y no se construyó.
 
 **Reglas relacionadas**: R07, R14, R15, R22 (R14 recurrente, R37 y R38: propuestas).
 
@@ -223,6 +230,10 @@ Como administrador, quiero emitir la liquidación del mes y que cada unidad reci
 - Dada la boleta de cualquier unidad, entonces incluye un código corto de esa unidad para que el
   vecino lo escriba en el concepto de su transferencia (R19, ProTecc A1/E3).
 
+**Construido** (7, H-013 a H-017, archivado): emitir, correr el vencimiento, distribuir, anular, el PDF por
+unidad con su código de transferencia y las pantallas de liquidaciones. **Falta**: la lectura de facturas con
+IA (14), que es la que produce los estados "sin IA" y "en revisión"; el extracto (9), y el email (13).
+
 **Reglas relacionadas**: R03, R06, R08, R17, R19, R24, R34.
 
 ### HU-A6 · Confirmar pagos informados
@@ -251,9 +262,11 @@ o se rechaza (con motivo); uno confirmado se revierte (con motivo) o se reimputa
 cualquiera se ve el comprobante por un enlace firmado que vence a los 15 minutos. Cada decisión pide confirmación.
 - Dado un pago confirmado en la unidad equivocada, cuando uso el asistente de reimputación hacia la
   unidad correcta, entonces se generan los dos movimientos enlazados en una sola operación y el
-  moroso crítico de las dos unidades queda bien calculado (R25, R20, propuesta, ProTecc B2).
+  moroso crítico de las dos unidades queda bien calculado (R25, R20, ProTecc B2).
 
-**Reglas relacionadas**: R04, R05, R11, R18, R20 (R25, propuesta).
+**Construido** (8 `pagos-informados`, H-018 a H-026, archivado).
+
+**Reglas relacionadas**: R04, R05, R11, R18, R20, R25.
 
 ### HU-A7 · Validar con el extracto del banco
 
@@ -270,6 +283,8 @@ coinciden con un movimiento y qué movimientos no tienen comprobante.
 - Dado un movimiento que coincide por el código de unidad en el concepto o por el CBU histórico de
   esa unidad, entonces aparece en la bandeja como sugerencia de confianza alta, y confirmo con un
   clic; el sistema nunca lo asigna solo (R19, principio 3 de Alberto, ProTecc A1/E3).
+
+**Pendiente**: la construye el cambio 9 `extracto-bancario`.
 
 **Reglas relacionadas**: R11, R19, R34.
 
@@ -316,6 +331,10 @@ perder el historial.
 - Dado un movimiento equivocado, cuando lo corrijo, entonces se agrega un movimiento nuevo con
   motivo y responsable, y el original sigue visible (R08).
 
+**Construido en parte**: `POST /api/complejos/{id}/correcciones` (4b) hace el contra-asiento y el crédito de
+corrección, sólo por API y sin pantalla. Cobrar de menos un cargo sí tiene pantalla, dentro de la liquidación
+(7, H-014 y H-017), y revertir o reimputar un pago se hace desde "Pagos" (HU-A6).
+
 **Reglas relacionadas**: R08.
 
 ### HU-A10 · Emitir un certificado de libre deuda
@@ -333,6 +352,8 @@ el escribano pueda escriturar sin esperar a que yo revise la cuenta a mano (R21,
   curso: sólo la deuda liquidada a la fecha de corte, más una línea aparte con el interés corrido
   hasta esa fecha, calculado y sin registrar (R21, D-081).
 
+**Pendiente**: la construye el cambio 10b `condonacion-judicial-y-libre-deuda`.
+
 **Reglas relacionadas**: R21.
 
 ### HU-A11 · Condonar intereses y marcar la gestión judicial *(propuesta, cambio 10b, D-078)*
@@ -346,6 +367,8 @@ unidades que están en juicio, para que el sistema las trate como corresponde.
   vecino (R29, propuesta, falta decidir quién aprueba, ProTecc B5).
 - Dada una unidad que marco "en gestión judicial", entonces deja de contar como moroso crítico
   (R31, propuesta, ProTecc G2), y los avisos automáticos de mora del cambio 13 la saltean.
+
+**Pendiente**: el permiso `condonar_intereses` ya está en la matriz, pero ninguna ruta lo usa todavía (10b).
 
 **Reglas relacionadas**: R29, R31 (ambas propuestas).
 
@@ -365,14 +388,16 @@ con Google, para ver lo de mis unidades (D-107, D-108).
 **Construido por el 2b `login-y-usuarios`** (archivado 22/10/2026): el ingreso, el selector de
 administración y la invitación. El estado de una cuenta de Clerk sin persona vinculada en ninguna
 administración lo construye el **2d `sesion-sin-persona`** (archivado 28/10/2026, D-131). Ver "lo de
-mis unidades" (el portal propiamente dicho) **lo construye el cambio 11**: hoy, al entrar, el vecino
-sólo ve el estado vacío del portal.
+mis unidades" (el portal propiamente dicho) **lo construye el cambio 11**. Desde el
+8 (H-025, H-026) el vecino ve en "Mis edificios" los suyos y, dentro de cada uno, sólo "Mis pagos"
+(`/edificios/{id}/mis-pagos`). El nombre del edificio enlaza al resumen, que pide
+`ver_configuracion_del_edificio`: al vecino le responde "No podés ver este edificio".
 
 **Criterios de aceptación**:
 - Dado un vecino de alta desde el padrón, con vínculo e invitación por mail para una o varias
   unidades, cuando entra, entonces ve todas las suyas juntas (por ejemplo, su departamento y su
   cochera), también en edificios distintos, y nunca unidades ajenas (R10, D-029, D-106). **Pendiente
-  de 11**: hoy no hay nada que mostrar todavía.
+  de 11**: hoy sólo ve sus pagos, edificio por edificio.
 - Dado un vecino invitado, cuando acepta la invitación con contraseña, con el link del mail o con
   Google (el email verificado de Google tiene que coincidir con el invitado), entonces queda
   vinculado a esa persona y entra; con otro Gmail no entra (construido, 2b).
@@ -430,6 +455,8 @@ Como vecino, quiero ver cuánto debo y cuándo vence.
   vencimiento, la deuda anterior y el crédito a favor si lo hay, y los números coinciden con los del
   administrador.
 
+**Pendiente**: la construye el cambio 11, el portal del vecino.
+
 **Reglas relacionadas**: R05, R06.
 
 ### HU-V3 · Entender mi expensa
@@ -443,6 +470,8 @@ Como vecino, quiero entender en qué se gastó la plata y por qué cambió mi ex
   subtotal y porcentaje, mi parte de cada grupo de reparto, fondo de reserva e intereses (R16).
 - Dadas dos liquidaciones seguidas, entonces veo cuánto cambió mi expensa y qué conceptos explican
   la diferencia.
+
+**Pendiente**: la construye el cambio 11, el portal del vecino.
 
 **Reglas relacionadas**: R16.
 
@@ -466,6 +495,9 @@ el monto, muestra el error de la API. Desde H-026 el monto y los importes se esc
 (`43.350,00`, `43350,5`): la pantalla sólo cambia el formato y nunca redondea; el menú del vecino muestra sólo
 "Mis pagos".
 
+**Construido** (8, H-018, H-019, H-025 y H-026). La lectura con IA necesita la clave y el modelo de OpenRouter
+(`19_operacion.md`); sin ellos los datos se cargan a mano.
+
 **Reglas relacionadas**: R11, R18.
 
 ### HU-V5 · Descargar comprobantes
@@ -478,6 +510,9 @@ Como vecino, quiero descargar el PDF de mis expensas y el detalle de mis pagos c
 - Dado un período todavía no emitido, entonces no aparece para descargar.
 - Dado que pido el detalle de pagos, entonces veo sólo los confirmados de mis unidades, nunca los de
   otra unidad ni los que siguen informados o fueron rechazados (R10, R11).
+
+**Pendiente para el vecino** (cambio 11). El PDF de cada expensa ya existe (7, H-015), pero hoy se baja desde la
+pantalla de liquidaciones del personal; el vecino no tiene pantalla para pedirlo.
 
 **Reglas relacionadas**: R10, R11.
 
@@ -493,6 +528,8 @@ Como vecino, quiero recibir un email antes del vencimiento y otro si quedé en m
 - Dado un contacto cuyo email no tiene formato válido o cuyo envío rebota, entonces el administrador
   ve esa unidad en una lista de "unidades sin contacto válido" (R28, propuesta, ProTecc W4).
 
+**Pendiente**: la construye el cambio 13 `avisos-por-email`.
+
 **Reglas relacionadas**: R27, R28 (ambas propuestas).
 
 ---
@@ -507,5 +544,8 @@ de mi edificio sin poder modificar nada.
 **Criterios de aceptación**:
 - Dado un usuario del consejo, cuando entra, entonces ve los mismos números que el administrador
   en morosidad, gastos aprobados y liquidaciones emitidas, y ningún botón de acción.
+
+**Construido en parte**: el consejo ya ve la lista de liquidaciones distribuidas y la morosidad de su edificio.
+La vista propia del consejo es el cambio 12.
 
 **Reglas relacionadas**: R10 (alcance por edificio, sólo lectura).

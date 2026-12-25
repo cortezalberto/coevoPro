@@ -273,8 +273,8 @@ del 3c, D-128)
   - **Condonación** (R29): al interés que condona.
   - **Ajuste de interés** (R11): al interés que compensa.
   - **Bonificación** (R37): a la ordinaria del período bonificado. Si la emisión que generó esa
-    ordinaria se anula después de imputar la bonificación, queda **retenida** (atada al destino,
-    pendiente de la reversión del 8) en vez de liberarse como crédito a favor (E16).
+    ordinaria se anula después de imputar la bonificación, queda **retenida** (atada al destino;
+    su reversión pasó del 8 al 6b junto con R37, D-163) en vez de liberarse como crédito a favor (E16).
   - **Corrección** (R08) y **reimputación** (R25): con el orden de R04, como un pago.
   - **Baja de deuda** (R41): a todas las obligaciones impagas de la unidad, con R04.
   El residual de una obligación es su importe menos todas sus imputaciones, sean de pagos o de
@@ -288,9 +288,9 @@ del 3c, D-128)
 - **Lectura del crédito a favor** (E12/E16): separa **aplicable** (libre para la próxima liquidación)
   de **retenido** (atado a un destino fijo hasta su reversión); el 11 (portal del vecino) construye su
   pantalla sobre esta separación.
-- **Crédito de corrección sobre una emisión anulada**: hoy (D-123) sigue contando como saldo a favor;
-  no se resolvió si queda retenido (como E16) o libre, porque hoy nadie llama a `anular_emision` antes
-  del cambio 7. **Bloquea el 7.**
+- **Crédito de corrección sobre una emisión anulada** (D8 de D-123, resuelta por D-157, construida en H-014):
+  queda **retenido**, como la bonificación de E16. No vuelve como crédito a favor libre, porque la re-emisión
+  suele corregir el mismo error; si hace falta, se reaplica con una corrección nueva.
 - **Dónde vive** (4b): `cuenta_corriente/dominio/estado.py` (tope por crédito, paso 3 de D-122;
   cálculo de aplicable/retenido) e `imputacion.py` (orden y exceso).
 - **Tests mínimos**: un pago parcial deja el residual exacto de cada obligación; un pago mayor que la
@@ -357,9 +357,9 @@ del 3c, D-128)
   contra-asiento de un débito de corrección.
 - **Quién y cómo**: super admin y administrador principal, por `POST
   /api/complejos/{complejo_id}/correcciones`; auditada en su propia transacción (E8); idempotente por
-  `operacion_id` (un replay no vuelve a auditar). **Sólo API**: la pantalla llega con el cambio 8,
-  primera pantalla con plata (D-120, P-6); `pesos()`, los errores de campo y la API falsa del
-  formulario viajan con el 8, no con el 4b.
+  `operacion_id` (un replay no vuelve a auditar). **Sólo API**: el plan ponía su
+  pantalla en el cambio 8 (D-120, P-6), pero el 8 cerró sin ella. Hoy la única corrección con pantalla es el
+  cargo cobrado de menos (H-017), y la pantalla de contra-asiento y crédito no tiene cambio asignado.
 - **Qué valida la aplicación, no la base**: blanco corregible (un crédito, no un débito de
   corrección) y sentido opuesto se validan bajo candado y con test; la base no distingue esos casos
   (E6, a validar P42/A-4).
@@ -476,9 +476,10 @@ del 3c, D-128)
   (`umbral_saldo_chico`, sin default en la base). Una versión nueva que no lo trae hereda el de la
   inmediatamente anterior por `vigente_desde`, aunque sea futura; si no hay ninguna, el de
   `config/parametros.yaml` (`cuenta_corriente.umbral_saldo_chico: "500.00"`). Se carga por la API de
-  versiones y en el alta del edificio; ninguna pantalla lo muestra todavía. Se compara contra el **total vencido
+  versiones y en el alta del edificio; ninguna pantalla lo muestra ni lo edita todavía (la morosidad sí dice qué
+  unidad está "Bajo el umbral"). Se compara contra el **total vencido
   de la unidad**, no contra cada expensa, y por debajo del umbral el interés sigue corriendo (R03): el
-  umbral sólo frena la cobranza (D-143, resuelve P53 y P54; lo construye el 4c). Por debajo del umbral, el saldo no genera reclamo de cobranza ni
+  umbral sólo frena la cobranza (D-143, resuelve P53 y P54; lo construyó el 4c). Por debajo del umbral, el saldo no genera reclamo de cobranza ni
   devolución automática, y se arrastra con R06 hasta que se acumula o se liquida junto con otro
   movimiento. Un saldo por debajo del umbral tampoco cuenta como vencido para R20 (moroso crítico,
   D-109, resuelve P31).
@@ -536,9 +537,8 @@ lectura automática (la columna existe, D-075, pero nada la escribe todavía).
   `liquidacion` (`GET /api/complejos/{id}/periodos/{AAAA-MM-01}/preliquidacion`, sin efectos).
 
 **Construido (cambio 6, 29/10/2026)**: la marca ordinario/extraordinario en `gasto` y la lectura
-agregada por grupo con subtotal de cada bloque (D10, `GET .../periodos/{periodo}/gastos-aprobados`),
-pensada para que el cambio 7 la consuma. El reparto en sí (la obligación por unidad) sigue siendo del
-cambio 7, que no existe todavía.
+agregada por grupo con subtotal de cada bloque (D10, `GET .../periodos/{periodo}/gastos-aprobados`).
+**Construido (cambio 7)**: el reparto en la preliquidación (H-011) y la obligación por unidad al emitir (H-013).
 
 - **Cada gasto se marca** como ordinario o extraordinario al cargarlo. Default: ordinario.
 - **Una obligación por unidad y período**, con el capital desglosado en ordinario y extraordinario.
@@ -560,7 +560,8 @@ cambio 7, que no existe todavía.
 **Construido (cambio 6, 29/10/2026)**: carga manual, importación en lote desde Excel (todo o nada,
 con el puerto que aísla al caso de uso de `openpyxl`), aprobación y el aislamiento por unidad (nunca
 una columna de grupo de reparto: la base lo hace imposible). **Pendiente**: el cargo recurrente del
-reglamento (propuesta, sin change asignado) y la liquidación real de la unidad (cambio 7).
+reglamento (propuesta, sin change asignado). La expensa de la unidad ya suma sus cargos aprobados del período
+(cambio 7), y se cargan desde la pantalla Cargos particulares (6c).
 
 - **Qué es**: un importe que se carga a una sola unidad (limpieza del quincho, una multa aprobada,
   un consumo, un arreglo que causó ese lote). Distinto del cargo fijo por estado (R02), que es mensual
@@ -568,7 +569,9 @@ reglamento (propuesta, sin change asignado) y la liquidación real de la unidad 
 - **Carga**: el administrador lo registra con unidad, concepto, importe, período y motivo; o los
   importa en lote desde un Excel (unidad, concepto, importe). Queda en borrador hasta aprobarlo.
 - **Liquidación**: los aprobados del período entran en la expensa de esa unidad, como líneas propias
-  dentro de la parte ordinaria, sin afectar el reparto de los demás.
+  dentro de la parte ordinaria, sin afectar el reparto de los demás. Si al aprobarlo su período ya se emitió,
+  pasa al primer período sin emitir, como los gastos (D-168); el original queda en la auditoría.
+- **Importar dos veces**: una fila igual a un cargo ya importado para ese período se rechaza (D-168).
 - **Cargos recurrentes del reglamento** *(propuesta, D-082)*: un cargo particular que la regla del motor
   genera cada período para ciertas unidades (por ejemplo, un canon por cochera). Entra en la expensa
   como cualquier cargo particular. Tests: el cargo aparece cada período en las unidades indicadas y
@@ -592,7 +595,8 @@ número no se marcan duplicadas entre sí.
 - **Efecto en el gasto**: se descuenta del gasto antes de prorratear, dentro del mismo grupo de
   reparto de la factura original (no es un gasto negativo suelto). Si la factura ya se liquidó en un
   período emitido, la nota de crédito se descuenta en el período en que se carga, dentro del mismo
-  grupo: nunca reabre una liquidación emitida (D-082, a validar con un administrador).
+  grupo: nunca reabre una liquidación emitida (D-082, a validar con un administrador). Si se carga con un
+  período ya emitido, queda en el primero sin emitir (D-168).
 - **Duplicados**: el control de factura duplicada de R12 usa la clave `cuit + ptoVta + tipoCmp + nroCmp`,
   que incluye el **tipo de comprobante** porque una factura y su nota de crédito pueden compartir número
   al numerarse por separado.
@@ -708,8 +712,10 @@ número no se marcan duplicadas entre sí.
   **aprobado** (entra en el cálculo).
 - **Regla**: si falla la IA al leer una factura, el gasto queda **sin IA** y la emisión de los demás
   gastos aprobados sigue. Si falla la lectura del extracto, la preliquidación y la emisión siguen sin
-  él (la conciliación se hace después). Lo que falte del encolado del PDF después de emitir se decide
-  en el design del cambio 7 (D-047, punto 7).
+  él (la conciliación se hace después).
+- **Si falla el encolado del PDF** (7, H-015, D-162): la emisión ya está confirmada y sale igual (201). Los
+  documentos quedan `pendiente`, un barrido del worker los vuelve a encolar cada cinco minutos y el
+  administrador puede reprocesarlos.
 - **Tests mínimos**: emitir con la IA caída no bloquea la liquidación; un gasto sin IA no entra en el
   cálculo y dispara la advertencia; un gasto en revisión dispara el bloqueante; emitir sin el extracto
   procesado no bloquea la liquidación (sólo posterga la conciliación).
@@ -759,7 +765,11 @@ número no se marcan duplicadas entre sí.
   | Unidades sin contacto válido *(propuesta, R28)* | Alguna unidad no tiene un email válido | Advertencia | 13 |
   | Extracto incompleto | El extracto procesado no llega a la fecha de cierre | Advertencia | 9 |
   | Gasto mensual obligatorio faltante *(propuesta, D-071)* | Falta este mes un gasto marcado como mensual obligatorio (abono del ascensor, seguro, sueldo del encargado) | Advertencia | 7 (el 6 expone la consulta) |
-  | Ingresos mayores que los gastos *(propuesta, R38)* | Los ingresos de un grupo superan sus gastos **ordinarios** del período | Bloqueante (duro) | 7 (el 6 expone la consulta) |
+  | Ingresos mayores que los gastos *(propuesta, R38)* | Los ingresos de un grupo superan sus gastos **ordinarios** del período | Bloqueante (duro) | Sin construir (R38 sigue propuesta, D-157) |
+
+  **Hoy hay ocho controles construidos**: los siete del 7, que siguen, y `pagos_sin_confirmar` del 8, al final.
+  De la tabla faltan "unidades sin contacto válido" (13), "extracto incompleto" (9) e "ingresos mayores que los
+  gastos" (R38, propuesta).
 
   **Lo que construyó el 7 (H-012, D-157)**: siete controles, en este orden fijo y con su nivel:
   `saldos_iniciales_sin_validar`, `coeficientes_fuera_de_tolerancia`, `bloque_negativo` y
@@ -818,8 +828,8 @@ número no se marcan duplicadas entre sí.
 - **Qué resuelve**: preliquidar mayo con abril sin emitir rompe los saldos arrastrados (R06) y los
   intereses.
 - **Vigente (7, H-011, D-157)**: la preliquidación ya lo aplica (409 `periodo_emitido` y
-  `periodo_anterior_sin_emitir`; "emitido" se lee del libro: una `emision` sin evento `anulada`). Emitir lo
-  aplicará H-013. No se puede preliquidar ni emitir un período si el anterior no está emitido o
+  `periodo_anterior_sin_emitir`; "emitido" se lee del libro: una `emision` sin evento `anulada`). Emitir
+  también lo aplica (H-013). No se puede preliquidar ni emitir un período si el anterior no está emitido o
   distribuido (una liquidación anulada no cuenta). Única
   excepción: el primer período después de la migración (R09), que arranca desde los saldos
   iniciales confirmados.
@@ -889,8 +899,8 @@ número no se marcan duplicadas entre sí.
 - **Dónde vive** (8, H-018): el módulo `proptech_core/pagos/` (`dominio/` con la normalización, el tipo del
   comprobante por sus primeros bytes, el pedido y el estado derivado; `aplicacion/` con subir el
   comprobante, informar y leer) y sus rutas en `proptech_api/pagos.py`: `POST
-  /api/complejos/{id}/pagos/lectura` (sube el comprobante: JPEG, PNG o PDF de hasta 10 MB, `lectura`
-  `sin_ia` hasta H-019), `POST /api/complejos/{id}/pagos` (informa; no escribe en el libro), `GET
+  /api/complejos/{id}/pagos/lectura` (sube el comprobante: JPEG, PNG o PDF de hasta 10 MB, `lectura` es
+  `ok`, `fallida` o, sin clave o sin modelo de IA, `sin_ia`, H-019), `POST /api/complejos/{id}/pagos` (informa; no escribe en el libro), `GET
   /api/complejos/{id}/pagos` y `GET .../pagos/{pago_id}`. El vecino informa y ve sólo lo de sus unidades;
   el personal con `confirmar_pago_informado` informa por cualquier unidad y ve el edificio. Las tablas
   (`comprobante_de_pago`, `pago_informado`, `parte_de_pago`, `evento_de_pago`, `movimiento_de_pago`,

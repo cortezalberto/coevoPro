@@ -2,7 +2,7 @@
 
 import pytest
 
-from proptech_core.gastos.dominio.cuit import cuit_valido
+from proptech_core.compartido.cuit import cuit_valido
 
 #: Dígito verificador correcto, calculado a mano (módulo 11, pesos
 #: 5,4,3,2,7,6,5,4,3,2) y verificado contra un CUIT real documentado

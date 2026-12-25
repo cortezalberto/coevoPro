@@ -19,6 +19,7 @@ const PORTON: Categoria = {
   nombre: "Portón",
   orden: 0,
   activa: true,
+  obligatorio_mensual: false,
 };
 
 function accionNula() {

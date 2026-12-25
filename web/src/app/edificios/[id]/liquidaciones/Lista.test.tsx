@@ -3,6 +3,7 @@
  */
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { SesionDePantalla } from "../../../../componentes/SesionDePantalla";
 import type { LiquidacionDeLaLista } from "../../../../lib/api/liquidaciones";
 import { PantallaListaDeLiquidaciones } from "./Lista";
 
@@ -20,14 +21,34 @@ const fila = (
   emitida_en: "2026-11-02T15:00:00+00:00",
 });
 
-function pintar(liquidaciones: LiquidacionDeLaLista[], periodoParaPreparar = "2026-12") {
+function pintar(
+  liquidaciones: LiquidacionDeLaLista[],
+  periodoParaPreparar = "2026-12",
+  acciones = ["ver_liquidaciones", "cargar_gastos_y_preparar_liquidacion"],
+) {
   render(
-    <PantallaListaDeLiquidaciones
-      id="e1"
-      nombreEdificio="Torre Ficticia"
-      liquidaciones={liquidaciones}
-      periodoParaPreparar={periodoParaPreparar}
-    />,
+    <SesionDePantalla
+      value={{
+        datos: {
+          persona: { nombre: "Alguien" },
+          administraciones: [
+            {
+              id: "a",
+              nombre: "A",
+              acciones: { administracion: [], todos_los_edificios: acciones, por_edificio: {} },
+            },
+          ],
+        },
+        administracionId: "a",
+      }}
+    >
+      <PantallaListaDeLiquidaciones
+        id="e1"
+        nombreEdificio="Torre Ficticia"
+        liquidaciones={liquidaciones}
+        periodoParaPreparar={periodoParaPreparar}
+      />
+    </SesionDePantalla>,
   );
 }
 
@@ -51,6 +72,11 @@ describe("PantallaListaDeLiquidaciones (H-017)", () => {
         .getAttribute("href"),
     ).toBe("/edificios/e1/liquidaciones/2026-11");
     expect(items[1]?.textContent).toContain("Emitida");
+  });
+
+  it("sin permiso para preparar no ofrece preparar la liquidación (contador, consejo)", () => {
+    pintar([], "2026-12", ["ver_liquidaciones"]);
+    expect(screen.queryByRole("link", { name: /Preparar la liquidación/ })).toBeNull();
   });
 
   it("una anulada se ve como Anulada y sin ningún link", () => {

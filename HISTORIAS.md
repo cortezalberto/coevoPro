@@ -38,6 +38,9 @@ vive en `aceptacion/<H-xxx>/`. En el tablero de Jarvis, que exige el formato `HU
 | H-024 | C-11 8, parte 7 | El comprobante sólo baja con link firmado y la emisión avisa los pagos sin confirmar | Media / CRITICAL | Terminada |
 | H-025 | C-11 8, parte 8 | El vecino informa y sigue sus pagos, y el administrador los maneja desde su bandeja | Media / CRITICAL | Terminada |
 | H-026 | C-11 8, parte 9 | Los hallazgos de la demo del 8: menú del vecino, montos naturales, unidad vigente y el administrador informa | Media / MEDIUM | Terminada |
+| H-027 | C-14 10a, parte 1 | La API dice qué unidades deben, cuánto y desde cuándo, a quien puede verlo | Media / HIGH | Terminada |
+| H-028 | C-14 10a, parte 2 | La morosidad se baja en Excel con los mismos números | Baja / HIGH | Terminada |
+| H-029 | C-14 10a, parte 3 | La pantalla de la morosidad, desde el menú del edificio, con el botón de exportar | Media / HIGH | Terminada |
 
 Orden: H-001 → H-002 → H-003. El #7 es el más chico y ya viene archivado; el #5 cambia el CI y el humo,
 así que conviene que el #6 se rebase después sobre ese CI y corra con él.

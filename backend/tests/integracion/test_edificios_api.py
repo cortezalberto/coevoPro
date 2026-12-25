@@ -46,6 +46,7 @@ def test_ver_edificio_y_resumen_con_estado_e_informe(api_edificio: ApiEdificio) 
         "calle_y_numero": None,
         "pisos": 4,
         "subsuelos": 1,
+        "cuit": None,
         "cantidad_unidades": 2,
         "unidades_sin_piso_completo": 0,
         "estado_migracion": "pendiente",
@@ -205,6 +206,22 @@ def test_vecino_recibe_403_en_resumen_propio_y_404_en_otro(api_edificio: ApiEdif
     assert api.cliente.get(f"/api/complejos/{api.otro}/resumen").json() == {
         "detail": "no encontrado"
     }
+
+
+def test_resumenes_trae_solo_lo_que_cada_uno_puede_ver(api_edificio: ApiEdificio) -> None:
+    """D-169: el mismo contenido que el resumen de uno; el vecino no recibe ninguno."""
+    api = api_edificio
+    api.como("editar")
+    lista = {e["id"] for e in api.cliente.get("/api/complejos").json()}
+    respuesta = api.cliente.get("/api/complejos/resumenes")
+    assert respuesta.status_code == 200
+    resumenes = {r.pop("id"): r for r in respuesta.json()}
+    assert resumenes and set(resumenes) <= lista
+    for id_, resumen in resumenes.items():
+        assert api.cliente.get(f"/api/complejos/{id_}/resumen").json() == resumen
+    api.como("vecino")
+    del_vecino = api.cliente.get("/api/complejos/resumenes")
+    assert (del_vecino.status_code, del_vecino.json()) == (200, [])
 
 
 def test_422_del_cuerpo_precede_403_y_no_refleja_valores(api_edificio: ApiEdificio) -> None:

@@ -1,13 +1,13 @@
 /**
- * "Mis edificios" (D1, D5, D11, tarea 4.1): lee la lista y, en paralelo, el
- * resumen de cada edificio para la columna de estados — ninguna regla de
- * negocio se calcula acá.
+ * "Mis edificios" (D1, D5, D11, tarea 4.1): lee la lista y, en paralelo, los
+ * resúmenes de todos los edificios en un solo pedido (D-169) para la columna
+ * de estados — ninguna regla de negocio se calcula acá.
  */
 
 import { ErrorDePantalla } from "../../componentes/ErrorDePantalla";
 import { Estados } from "../../componentes/Estados";
 import { listaDeEdificios } from "../../lib/api/edificios";
-import { resumenDelEdificio } from "../../lib/api/resumen";
+import { resumenesDeMisEdificios } from "../../lib/api/resumen";
 import { crearEdificioAction } from "./acciones";
 import { type EdificioConEstado, PantallaMisEdificios } from "./Pantalla";
 
@@ -25,7 +25,7 @@ import { type EdificioConEstado, PantallaMisEdificios } from "./Pantalla";
 export const dynamic = "force-dynamic";
 
 export default async function PaginaMisEdificios() {
-  const lista = await listaDeEdificios();
+  const [lista, resumenes] = await Promise.all([listaDeEdificios(), resumenesDeMisEdificios()]);
 
   if (lista.estado === "sin_sesion") {
     return <Estados tipo="sinSesion" />;
@@ -34,13 +34,9 @@ export default async function PaginaMisEdificios() {
     return <ErrorDePantalla mensaje="No pudimos cargar tus edificios." />;
   }
 
-  const resumenes = await Promise.all(
-    lista.datos.map((edificio) => resumenDelEdificio(edificio.id)),
-  );
-
-  const edificios: EdificioConEstado[] = lista.datos.map((edificio, indice) => {
-    const resumen = resumenes[indice];
-    if (!resumen || resumen.estado !== "ok") {
+  const edificios: EdificioConEstado[] = lista.datos.map((edificio) => {
+    const resumen = resumenes.get(edificio.id);
+    if (!resumen) {
       return {
         id: edificio.id,
         nombre: edificio.nombre,
@@ -55,12 +51,12 @@ export default async function PaginaMisEdificios() {
       id: edificio.id,
       nombre: edificio.nombre,
       localidad: edificio.localidad,
-      cantidadUnidades: resumen.datos.cantidad_unidades,
-      estadoCoeficientes: resumen.datos.informe.estado,
-      diferencia: resumen.datos.informe.diferencia,
-      estadoMigracion: resumen.datos.estado_migracion,
-      pasosHechos: Object.values(resumen.datos.pasos).filter((paso) => paso === "hecho").length,
-      listoParaLiquidar: resumen.datos.listo_para_liquidar,
+      cantidadUnidades: resumen.cantidad_unidades,
+      estadoCoeficientes: resumen.informe.estado,
+      diferencia: resumen.informe.diferencia,
+      estadoMigracion: resumen.estado_migracion,
+      pasosHechos: Object.values(resumen.pasos).filter((paso) => paso === "hecho").length,
+      listoParaLiquidar: resumen.listo_para_liquidar,
     };
   });
 

@@ -5,6 +5,7 @@
  * cerrado; este diccionario es el último paso antes de mostrarlo).
  */
 
+import { dinero } from "../formato";
 import type { ErrorDeCampo } from "./cliente";
 
 const _MENSAJES: Record<string, string> = {
@@ -26,6 +27,13 @@ const _GENERICO = "Revisá este dato.";
  * de la API, que `cliente.ts` ni siquiera expone. */
 function _mensajeFueraDeRango(identificadores: string[]): string {
   return `Quedarían unidades fuera de rango: ${identificadores.join(", ")}.`;
+}
+
+/** `supera_lo_que_queda` (6c): lo que queda de la factura viaja como dato; el texto es nuestro. */
+function _mensajeSuperaLoQueQueda([tope = ""]: string[]): string {
+  return /^[0-9]+\.[0-9]{2}$/.test(tope)
+    ? `Supera lo que queda de la factura: $\u00a0${dinero(tope)}.`
+    : "Supera lo que queda de la factura.";
 }
 
 /** R3C-8 (rompedor 3b): el mismo texto que ya usaba `crearEdificioAction`
@@ -61,7 +69,9 @@ export function erroresDeFormulario(
     const mensaje =
       error.motivo === "fuera_de_rango" && error.identificadores
         ? _mensajeFueraDeRango(error.identificadores)
-        : mensajeDeError(error.motivo);
+        : error.motivo === "supera_lo_que_queda"
+          ? _mensajeSuperaLoQueQueda(error.identificadores ?? [])
+          : mensajeDeError(error.motivo);
     if (camposConocidos.includes(error.campo)) {
       erroresPorCampo[error.campo] = mensaje;
     } else {

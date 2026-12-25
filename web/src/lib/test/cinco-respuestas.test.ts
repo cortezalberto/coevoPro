@@ -20,6 +20,8 @@ import { expect, it } from "vitest";
 const RAIZ = join(__dirname, "../../app");
 const ESTADOS = ["ok", "invalido", "conflicto", "sin_permiso", "sin_sesion"] as const;
 
+const _PANEL = readFileSync(join(__dirname, "../api/estadoDePanel.ts"), "utf-8");
+
 const _EXCEPCIONES: Record<string, { faltan: string[]; motivo: string }> = {
   "elegir-administracion/acciones.ts": {
     faltan: ["invalido", "conflicto", "sin_permiso", "sin_sesion"],
@@ -53,7 +55,9 @@ it("cada acciones.ts cubre los cinco estados, o tiene una excepción documentada
   const fallas: string[] = [];
   for (const ruta of archivos) {
     const clave = relative(RAIZ, ruta).replaceAll("\\", "/");
-    const texto = readFileSync(ruta, "utf-8");
+    const propio = readFileSync(ruta, "utf-8");
+    // 6c: `estadoDePanel` traduce las cinco respuestas por las acciones que la usan.
+    const texto = propio.includes("return estadoDePanel(resultado") ? propio + _PANEL : propio;
     const faltantes = ESTADOS.filter((estado) => !texto.includes(`"${estado}"`));
     const excepcion = _EXCEPCIONES[clave];
     const sinJustificar = faltantes.filter((f) => !(excepcion?.faltan.includes(f) ?? false));

@@ -124,6 +124,7 @@ export async function descargarDocumento(token: string): Promise<DescargaDelDocu
   try {
     respuesta = await fetch(`${base}/api/documentos/descarga?token=${token}`, {
       cache: "no-store",
+      signal: AbortSignal.timeout(30_000),
     });
   } catch {
     return { estado: "fallo" };

@@ -15,8 +15,6 @@ administradores, significa lo que dice acá. **Se reescribe** cuando un término
 
 ## El complejo y sus partes
 
-- **Preliquidación**: lo que paga cada unidad en un período, calculado antes de emitir y sin escribir nada
-  en ninguna tabla; se recalcula en cada pedido (7, H-011, HU-A4).
 - **Huella**: el SHA-256 de la forma canónica de una preliquidación (importes, unidades, grupos, categorías,
   porcentaje, vencimiento y versión de configuración); cambia si cambia cualquiera de ellos y permite emitir
   exactamente lo revisado (7, E3).
@@ -77,14 +75,13 @@ administradores, significa lo que dice acá. **Se reescribe** cuando un término
   anteriores significa super admin. Colaborador que editaba pasó a administrador por edificio;
   colaborador que sólo veía, a auxiliar. El titular de una unidad sigue significando propietario.
 - **Encargado** (edificio) o **intendente** (barrio): personal que reporta novedades y da conformidad de trabajos. En el MVP, su sueldo entra como gasto desde el recibo del contador (D-028).
-- **Proveedor**: quien presta un servicio y factura al complejo.
 
 ## Gastos y reparto
 
 - **Gasto**: un comprobante de proveedor asociado a un período, un concepto, un importe, una categoría (R16) y un grupo de reparto (R01). Tiene cuatro estados: **borrador** (cargado sin aprobar), **sin IA** (la lectura automática falló y espera carga manual), **en revisión** (la IA leyó con alertas) y **aprobado** (confirmado por el administrador). Sólo el aprobado entra en la liquidación (D-075).
-- **Proveedor**: quien emite la factura de un gasto, identificado por CUIT dentro del complejo (R12). **Nunca se borra**, sólo se desactiva (R16) — un proveedor desactivado conserva sus gastos aprobados y no se ofrece para uno nuevo. El sueldo del encargado se carga sin proveedor (D-028).
+- **Proveedor**: quien presta un servicio al complejo y emite la factura de un gasto, identificado por CUIT dentro del complejo (R12). **Nunca se borra**, sólo se desactiva (R16) — un proveedor desactivado conserva sus gastos aprobados y no se ofrece para uno nuevo. El sueldo del encargado se carga sin proveedor (D-028).
 - **Período de imputación**: el período en que un gasto efectivamente entra a liquidar — arranca igual a su **período de origen** (el que informa cuándo se gastó de verdad) y se fija al aprobarlo. Un gasto aprobado tarde se imputa en el primer período no emitido; nunca reabre uno ya emitido (D8, D-141, R13). La **nota de crédito** sigue el mismo principio de no reabrir (ver "Facturas de proveedores" más abajo).
-- **Gasto mensual obligatorio**: una categoría de gasto (R16) marcada como "el consorcio gasta esto todos los meses", con independencia de quién lo factura; sirve para que una lectura de consulta avise qué obligatorio no tiene todavía un gasto aprobado en el período, sin bloquear nada (D7, D-141).
+- **Gasto mensual obligatorio**: una categoría de gasto (R16) marcada como "el consorcio gasta esto todos los meses", con independencia de quién lo factura; sirve para que una lectura de consulta avise qué obligatorio no tiene todavía un gasto aprobado en el período, sin bloquear nada (D7, D-141); al emitir es una advertencia (R34).
 - **Categoría de gasto** (antes "centro de costo"): en qué se gasta la plata (seguridad, limpieza, ascensor...). La define el administrador; ordena la expensa y los reportes, no cambia los cálculos (R16). No confundir con el grupo de reparto, que dice quién paga.
 - **Archivo de parámetros**: `config/parametros.yaml`, con los valores con que arranca cada edificio nuevo (D-042).
 - **Gasto común**: se reparte entre varias unidades. **Cargo particular**: se carga a una sola unidad (por ejemplo, la limpieza del quincho que usó, R14), sin ninguna columna de grupo de reparto — nunca entra en la base prorrateable. Se puede importar en lote desde un Excel (todo o nada: una fila inválida aborta la importación completa).
@@ -94,7 +91,7 @@ administradores, significa lo que dice acá. **Se reescribe** cuando un término
 - **Clave** (de un grupo o una categoría): el identificador técnico corto (`^[a-z][a-z0-9_]{0,39}$`)
   que usan la API y el importador. Desde el 3c (D4, D-128) **se autogenera desde el nombre** — el
   administrador ya no la escribe en el formulario —, con una función compartida entre grupos y
-  categorías; la API sigue aceptando una clave explícita para la semilla y el futuro importador.
+  categorías; la API sigue aceptando una clave explícita para la semilla.
 - **Factor por estado**: el porcentaje con que una unidad participa del reparto según su estado (por ejemplo, baldío al 50%). La diferencia la absorben las demás unidades del grupo (R02).
 - **Cargo fijo por estado**: un débito mensual propio de la unidad según su estado (por ejemplo, canon de obra) (R02).
 - **Prorrateo**: repartir un gasto entre las unidades según su coeficiente, su superficie o en partes iguales.
@@ -105,18 +102,19 @@ administradores, significa lo que dice acá. **Se reescribe** cuando un término
 ## Liquidación
 
 - **Período**: el mes que se liquida.
-- **Preliquidación**: el cálculo provisorio que el administrador revisa antes de emitir. No genera deuda.
+- **Preliquidación**: lo que paga cada unidad en un período, calculado para revisarlo antes de emitir. No genera
+  deuda ni escribe en ninguna tabla: se recalcula en cada pedido (7, H-011, HU-A4).
 - **Emisión** (tabla `emision`, construida en el 4b): el intento de liquidar un período para un
   edificio; genera la **obligación** de cada cuenta. **No es lo mismo que "liquidación"**: la
-  liquidación es el proceso completo (preliquidar, emitir, distribuir, con sus controles), que
-  construye el cambio 7; la emisión es su registro mínimo en el libro — mismo `id`, período, edificio
-  e intento (D-086, D-120) — del que cada obligación y movimiento cuelga desde el 4b. Hasta una
+  liquidación es el proceso completo (preliquidar, emitir, distribuir, con sus controles), construido en
+  el cambio 7, con su propio `id` y la referencia a su emisión (D-159); la emisión es su registro mínimo
+  en el libro (período, edificio e intento, D-086, D-120), del que cada obligación y movimiento cuelga desde el 4b. Hasta una
   emisión por edificio y período, salvo que la anterior esté anulada (`uq_emision_intento`, E3).
 - **Intento de emisión** (columna `intento` de `emision`, E3): el número de orden del intento de
   emitir un período; existe porque una emisión rechazada o anulada no consume el "turno" del período,
   y una nueva emisión del mismo período es un intento distinto, nunca una fila editada.
 - **Distribución** (o liquidación distribuida): el momento en que la liquidación llega a los vecinos, por la acción "distribuir" del administrador, el primer email o la primera vista en el portal. Desde ahí no se puede anular (R17, D-074).
-- **Anulación**: pasar una emisión a anulada (`evento_de_emision` tipo `anulada`, de sólo agregar, construido en el 4b). Es un cambio de estado, no borra movimientos: la deuda queda como antes de emitir (D-073) y todo lo que esa emisión generó —obligaciones, intereses, ajustes que los compensaban— deja de contar. La acción de anular en sí (ventana, motivo en pantalla) la construye el cambio 7.
+- **Anulación**: pasar una emisión a anulada (`evento_de_emision` tipo `anulada`, de sólo agregar, construido en el 4b). Es un cambio de estado, no borra movimientos: la deuda queda como antes de emitir (D-073) y todo lo que esa emisión generó —obligaciones, intereses, ajustes que los compensaban— deja de contar. La acción de anular, con su ventana y su motivo, la construyó el cambio 7 (H-014).
 - **Obligación** (tabla `obligacion`, construida en el 4b; ya no es del dominio `liquidacion`, es del libro): lo que una **cuenta** debe por un período, con el capital desglosado en tres **componentes**: ordinaria, fondo de reserva y extraordinaria (R13, R15). Viene de una emisión o, si no hay emisión (un cargo particular, una corrección), de su propio `operacion_id`. Los cargos particulares van dentro de la ordinaria (R14) y los intereses se registran como débitos aparte, por su propio componente (R03).
 - **Componente** (columna de `movimiento`, `obligacion` e `imputacion`): a cuál de las tres partes de una obligación (más `interes`, que no desglosa ordinaria/extraordinaria/fondo) afecta un movimiento o una imputación. El orden de imputación (R04) es por componente dentro de cada período.
 - **Liquidación**: el cálculo de todo un período para un edificio. Se preliquida, se emite y se distribuye. **Expensa** (o boleta): lo que le toca a una unidad en una liquidación, con su PDF.
@@ -156,7 +154,8 @@ administradores, significa lo que dice acá. **Se reescribe** cuando un término
   de la transferencia, para identificar el pago sin tocar el modelo de datos (R19).
 - **Reimputación**: dos movimientos enlazados que corrigen un pago confirmado en la unidad
   equivocada: restan en la unidad donde se cargó por error y suman como crédito en la correcta (R25).
-- **Número de operación**: el identificador de la transferencia en el comprobante. No se repite dentro de un complejo (R11).
+- **Número de operación**: el identificador de la transferencia en el comprobante. No se repite, para un mismo banco, dentro de un complejo (R11, D-163).
+- **Lectura del comprobante**: lo que propone la IA al subirlo, con su resultado: `ok`, `fallida` o `sin_ia` (falta la clave o el modelo). La persona siempre revisa los datos antes de informar (R11, D-164).
 - **Extracto**: el listado de movimientos de la cuenta bancaria del consorcio, que el administrador sube para validar los pagos informados.
 - **Acreditación**: el momento en que la plata llega a la cuenta del complejo.
 - **Imputación** (tabla `imputacion`, construida en el 4b): asignar un movimiento de crédito, total o parcialmente, a una o varias obligaciones (por componente). Un crédito puede tener varias imputaciones; cada una lleva su `orden`, una secuencia monótona global que decide, cuando hay que corregir, de cuál imputación vuelve el exceso primero (la más reciente, E7, D-122).
@@ -229,9 +228,10 @@ administradores, significa lo que dice acá. **Se reescribe** cuando un término
 - **Cierre del período**: el último día del mes; hasta esa fecha corre el interés de cada emisión, igual para todos los edificios (R03, D-113).
 - **Ajuste de interés**: el crédito que se registra al confirmar un pago cuando una emisión ya había cobrado interés por días posteriores a la transferencia. Queda enlazado al pago y a esa emisión (R11).
 - **Bonificación por pronto pago**: el descuento sobre la ordinaria prorrateada para quien paga todo lo del período hasta el día límite. Se registra al confirmar el pago (R37, propuesta).
-- **Control bloqueante**: un control antes de emitir que impide emitir; si es **duro**, no se puede aceptar (saldos iniciales sin validar, factura duplicada, ingresos mayores que los gastos). Una **advertencia** sólo avisa (R34).
-- **Gasto mensual obligatorio**: un gasto que tiene que aparecer todos los meses (el abono del ascensor, el seguro); si falta, hay una advertencia antes de emitir (R34, propuesta; dónde se marca: P37).
-- **Doble vencimiento**: el esquema de primer y segundo vencimiento con recargo escalonado, alternativa a R03 que todavía no se decidió (R26, P19).
+- **Control bloqueante**: un control antes de emitir que impide emitir; si es **duro**, no se puede aceptar (saldos iniciales sin validar, coeficientes fuera de tolerancia, bloque negativo, doble vencimiento sin regla). Una **advertencia** sólo avisa (R34).
+- **Doble vencimiento**: el esquema de primer y segundo vencimiento con recargo escalonado, alternativa a R03. Cada edificio lo puede elegir (D-100), pero falta la regla que calcula el recargo (R26, P59) y mientras tanto no se puede emitir con él.
+- **Cargo cobrado de menos**: la corrección de una expensa ya distribuida que cobró menos de lo debido: una obligación nueva, sin emisión, en el período de la original (R08, H-014).
+- **Interés por reversión**: el interés que se registra al revertir o reimputar un pago, por los días en que la deuda figuró paga (D-163).
 
 ## Términos técnicos
 

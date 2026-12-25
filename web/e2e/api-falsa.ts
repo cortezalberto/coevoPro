@@ -16,6 +16,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { escenarioPorId } from "./escenarios";
 import { ESCRITURAS_UNIDADES } from "./escenarios-escritura";
+import { ACCIONES_DEL_CONSEJO_EN_GASTOS, responderGastos } from "./escenarios-gastos";
 import {
   esEdificioConfirmado,
   esEdificioDeAjuste,
@@ -118,7 +119,7 @@ const _ACCIONES_DE_LA_VECINA = {
 const _ACCIONES_DEL_CONSEJO = {
   administracion: [],
   todos_los_edificios: [],
-  por_edificio: ACCIONES_DEL_CONSEJO,
+  por_edificio: { ...ACCIONES_DEL_CONSEJO, ...ACCIONES_DEL_CONSEJO_EN_GASTOS },
 };
 
 const _PNG_DE_UN_PIXEL = Buffer.from(
@@ -701,6 +702,14 @@ export function crearServidor(
       });
       return;
     }
+    // 6c: gastos, notas de crédito, cargos particulares y proveedores, en el edificio 2801.
+    if (
+      responderGastos(pedido, respuesta, url.pathname, (escritura) => {
+        _ultimaEscritura = escritura;
+      })
+    ) {
+      return;
+    }
     if (url.pathname === "/api/sesion/ingreso") {
       respuesta
         .writeHead(pedido.method === "POST" ? 200 : 405, { "content-type": "application/json" })
@@ -1006,6 +1015,18 @@ export function crearServidor(
       respuesta
         .writeHead(200, { "content-type": "application/json" })
         .end(JSON.stringify(leerFixture("lista")));
+      return;
+    }
+
+    // D-169: los resúmenes de "Mis edificios", todos juntos.
+    if (partes[2] === "resumenes" && partes.length === 3) {
+      const resumenes = leerFixture("lista").map((edificio: Json) => ({
+        ...leerFixture("resumen"),
+        id: edificio.id,
+      }));
+      respuesta
+        .writeHead(200, { "content-type": "application/json" })
+        .end(JSON.stringify(resumenes));
       return;
     }
 

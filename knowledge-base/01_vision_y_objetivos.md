@@ -1,6 +1,6 @@
 # Visión y Objetivos
 
-> Alcance acordado entre el 08/10/2026 y hoy (decisiones D-003 a D-107). **El MVP arranca por
+> Alcance acordado entre el 08/10/2026 y hoy (decisiones D-003 a D-167). **El MVP arranca por
 > edificios** (D-027); los barrios privados vienen después. Las reglas que citan las historias
 > (R01 a R41) están en `05_reglas_de_negocio.md`; los términos, en `11_glosario.md`. Las reglas propias
 > de cada edificio (bonificaciones, cargos recurrentes, controles propios) entran por el motor de
@@ -51,6 +51,7 @@ el cierre da igual al centavo.
   prueban en el MVP.
 - **Desarrollo**: Juani empezó como único desarrollador (D-022); desde la adopción de Active Stack v1
   (D-093), Alberto también construye cambios propios sobre este mismo repositorio con el ciclo OPSX.
+  Quién lleva cada cambio está en `CHANGES.md`.
 - **Piloto**: un edificio con contacto directo de Alberto (D-033). Mientras no estén sus datos se
   diseña con un edificio de ejemplo; M1 no se cumple sin datos reales.
 - **Usuarios** (D-106): super admin, administrador, contador, auxiliar, consejo y vecino con vínculo
@@ -94,6 +95,10 @@ posteriores está en `16_proyecto_final.md`.
 | **M1** | 1a `infraestructura-base` · 1b `arranque-del-sistema` · 1c `cola-logs-y-respaldos` · 1d `respaldos-y-restauracion` · 2a `aislamiento-por-administracion` ⓔ · 2.2a `roles-de-la-empresa` · 2b `login` y gestión de usuarios · 2c `endurecimiento-de-infraestructura` · 3 `configuracion-del-edificio` · 4 `motor-de-cuenta-corriente` ⓔ · 5 `importacion-desde-excel` · 6 `gastos-y-cargos` · 7 `liquidacion-y-emision` ⓔ |
 | **M2** | 8 `pagos-informados` · 6b `motor-de-reglas` ⓔ · 9 `extracto-bancario` · 10a `morosidad` · 10b `condonacion-judicial-y-libre-deuda` · 11 `portal-del-vecino` · 12 `vista-del-consejo` · 13 `avisos-por-email` |
 | **M3** | 14 `lectura-de-facturas` · 15 `piloto-en-paralelo` |
+
+La tabla muestra el plan por hito con los nombres originales. Varios cambios se partieron al construirlos (el
+3 en 3a a 3d y 3f; el 4 en 4a a 4d; del 6 salió el 6c, las pantallas de gastos) y se sumaron otros de deuda
+(2d, 2e, `respaldos-2` y los que siguen). **La lista vigente, con el estado de cada uno, es `CHANGES.md`.**
 
 ⓔ = lleva su propio explore antes del propose. En paralelo al cambio 1: conseguir los datos del edificio piloto (P1).
 

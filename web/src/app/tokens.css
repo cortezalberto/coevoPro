@@ -2031,3 +2031,29 @@ a.boton-secundario:hover {
 .morosidad__fila > p:last-child {
   margin-top: 0.75rem;
 }
+
+/* Gastos, cargos particulares y proveedores (6c). */
+.selector-de-periodo {
+  max-width: 18rem;
+  margin-bottom: 1.5rem;
+}
+
+/* La región viva tiene que existir antes del aviso; vacía, no ocupa lugar. */
+.aviso-de-estado:empty {
+  position: absolute;
+}
+
+.panel-lateral .numero-tabular {
+  white-space: nowrap;
+}
+
+.paneles-apilados {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.formulario__grupo {
+  display: grid;
+  gap: 1rem;
+}

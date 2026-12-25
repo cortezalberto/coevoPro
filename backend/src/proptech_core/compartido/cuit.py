@@ -1,5 +1,5 @@
 """Validación de CUIT (R12, D-019): la llave con la que se identifica al
-proveedor emisor de una factura.
+proveedor emisor de una factura y al propio edificio.
 
 `fullmatch` y `re.ASCII` (L-008): un CUIT con dígitos de otro alfabeto, con
 espacios o con un salto de línea al borde no pasa, aunque `Decimal` o un

@@ -245,6 +245,7 @@ export async function descargarComprobante(token: string): Promise<DescargaDelCo
   try {
     respuesta = await fetch(`${base}/api/comprobantes/descarga?token=${token}`, {
       cache: "no-store",
+      signal: AbortSignal.timeout(30_000),
     });
   } catch {
     return { estado: "fallo" };

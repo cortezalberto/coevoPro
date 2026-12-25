@@ -19,7 +19,7 @@ from typing import Annotated, Any
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, ValidationError
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, ValidationError, field_validator
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -27,6 +27,7 @@ from proptech_core.acceso.aplicacion.auditoria import accion_sensible, registrar
 from proptech_core.acceso.dominio.eventos import EventoDelPadron
 from proptech_core.acceso.dominio.identidad import Identidad
 from proptech_core.acceso.dominio.permisos import Accion
+from proptech_core.compartido.cuit import FORMATO_CUIT, cuit_valido
 from proptech_core.compartido.georef import Georef
 from proptech_core.compartido.parametros import Parametros
 from proptech_core.compartido.pisos import vocabulario_de_pisos
@@ -387,6 +388,18 @@ class _EdicionEdificio(BaseModel):
     )
     pisos: Annotated[int, Field(ge=1, le=60)] | None
     subsuelos: Annotated[int, Field(ge=0, le=5)] | None
+    #: 6c: el CUIT del consorcio, contra el que se compara el receptor de una factura (R12).
+    cuit: str | None
+
+    @field_validator("cuit")
+    @classmethod
+    def cuit_valido_o_vacio(cls, valor: str | None) -> str | None:
+        """Vacío lo quita: la edición no admite `null`."""
+        if not valor:
+            return None
+        if not cuit_valido(valor):
+            raise ValueError(FORMATO_CUIT)
+        return valor
 
 
 @accion_sensible(EventoDelPadron.EDITAR_EDIFICIO)
@@ -410,7 +423,7 @@ def editar_edificio(
             sesion.execute(
                 text(
                     "SELECT nombre, provincia_id, departamento_id, localidad_id, "
-                    "calle_y_numero, pisos, subsuelos, localidad "
+                    "calle_y_numero, pisos, subsuelos, cuit, localidad "
                     "FROM complejo WHERE id=:id FOR UPDATE"
                 ),
                 {"id": complejo_id},
@@ -487,7 +500,7 @@ def editar_edificio(
                 "UPDATE complejo SET nombre=:nombre, provincia_id=:provincia_id, "
                 "departamento_id=:departamento_id, localidad_id=:localidad_id, "
                 "localidad=:localidad, calle_y_numero=:calle_y_numero, "
-                "pisos=:pisos, subsuelos=:subsuelos WHERE id=:id"
+                "pisos=:pisos, subsuelos=:subsuelos, cuit=:cuit WHERE id=:id"
             ),
             {**entrada.model_dump(), "localidad": localidad, "id": complejo_id},
         )

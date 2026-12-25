@@ -1016,7 +1016,7 @@ D-153).
 
 | Deuda | Qué falta | Cambio |
 |---|---|---|
-| Sin PATCH para `categoria_de_gasto.obligatorio_mensual` ni para `complejo.cuit` (tarea 3.10): las dos se fijan hoy por SQL directo | Agregar su edición por API cuando exista una pantalla que la necesite | **6c** `pantallas-de-gastos` (C-30, D-144) |
+| Sin PATCH para `categoria_de_gasto.obligatorio_mensual` ni para `complejo.cuit` (tarea 3.10) | **Resuelta** en el 6c (25/12/2026, D-170): las dos se editan por API y desde su pantalla | **6c** `pantallas-de-gastos` (C-30, D-144) |
 | El puerto `es_periodo_emitido` (D8) no tiene adaptador real: hoy ningún período puede estar "emitido" porque `liquidacion` no existe, así que `periodo_de_imputacion` nunca se mueve de `periodo` | Construir el adaptador real contra el estado de emisión del libro y pasarlo a `aprobar_gasto` | **7** (`liquidacion-y-emision`), primer módulo que sabe qué período está emitido |
 | `tests/unitarios/test_umbral_parametros.py::test_umbral_cero` falla en la suite completa de este cierre (no lo toca ningún archivo de este change): `yaml.safe_dump` sin `allow_unicode=True` corrompe un nombre con tilde de `estados_de_unidad` en Windows | Revisar el test o forzar `allow_unicode=True` al volver a escribir el YAML de prueba | **15** (piloto), mismo cajón que el resto de la deuda de portabilidad Windows (D-110) |
 | Varios `test_worker_*.py`/`test_zz_rompedor_worker_*.py` fallan en la suite completa bajo Windows: `arq.worker.Worker.close()` llama `signal.SIGUSR1`, que no existe en Windows (`AttributeError`). Ajeno a este change (ningún archivo afectado toca `gastos`) | Parchear o saltar el cierre de señales POSIX del worker bajo Windows, o documentarlo como "sólo corre en CI/Linux" | **15** (piloto), mismo cajón que D-110 |
@@ -1029,7 +1029,7 @@ D-153).
 
 | # | Deuda | Cambio |
 |---|---|---|
-| D1 | El importador de Excel no limita bytes ni filas y hace una consulta al padrón por fila | **5** `importacion-desde-excel` (C-08); a más tardar, las pantallas de gastos antes de exponer la ruta |
+| D1 | **CERRADA (D-168, 24/12/2026)**: El importador de Excel no limita bytes ni filas y hace una consulta al padrón por fila | **5** `importacion-desde-excel` (C-08); a más tardar, las pantallas de gastos antes de exponer la ruta |
 | D2 | El comentario de `excel.py` dice que las fórmulas se leen como texto crudo; con `data_only=True` entra el valor en caché (L-066) | **5** (C-08) |
 | D3 | El vecino no ve por id su propio cargo particular (coherente con el listado) | **11** `portal-del-vecino` (C-16) |
 | D4 | `complejos/aplicacion/errores.py` (del 3a) pierde la explicación del 422, como F3 | C-26 `pulido-web-3` |
@@ -1044,10 +1044,14 @@ D-153).
 | D12 | El change de pantallas de HU-A3/HU-A3b no tiene nombre ni lugar en el roadmap (D-140) | Resuelta en D-144: **6c** `pantallas-de-gastos` (C-30), Juan Cruz |
 | D13 | Faltan el revisor del plan, el rompedor y el auditor de Emiliano, y su RED es de setup (B1) | Aceptada (D-142); la prevención va a C-28 (L-067) |
 
-### 6c · `pantallas-de-gastos` · MEDIUM · pendiente (D-144, 31/10/2026) · C-30
+### 6c · `pantallas-de-gastos` · MEDIUM · construido, sin revisar ni archivar (25/12/2026) · C-30
 
 > **Creada por D-144** (31/10/2026), no por `openspec new`: cierra D12 del 6 y el hueco de D-140. La
 > hace **Juan Cruz**.
+>
+> **Construido por Claude el 25/12/2026** a pedido de Alberto (D-170), con las maquetas aprobadas por él. Falta la
+> revisión independiente que pide esta ficha (auditor APROBADO), integrarlo y archivarlo. D1 (los topes de la
+> importación) quedó resuelta en D-168.
 
 - **Objetivo**: que el administrador cargue y apruebe gastos y cargos particulares desde la web, sin
   tocar la API a mano.
@@ -2158,6 +2162,21 @@ change que toque la pieza (L-012).
 | DE-10 | CRLF de `infra/respaldos/*.sh` en Windows, sin `.gitattributes` | C-24 `respaldos-2` |
 | DE-11 | El gemelo de parámetros de F1 se prueba con un doble que repite el formato de `leer_archivo`: si ese texto cambia, la ruta de `PROPTECH_PARAMETROS` saldría sin que un test lo note | Primer change que toque `cargador_yaml.py` o `ejemplo.py` |
 | DE-12 | El conteo `N passed` del run `41767075030` no se leyó (los logs piden login) | Giuliano o quien tenga login, si lo pega en `tasks.md` 8.1 del archivo; si no, queda declarado (no bloquea) |
+
+### Deuda encontrada al documentar (24/12/2026)
+
+Salió de comparar la documentación con el código. Está **leída, no ejecutada**: antes de corregir hay que
+reproducirla. Falta asignarle dueño.
+
+| Deuda | Dónde | A quién afecta |
+|---|---|---|
+| La lectura del comprobante con IA no saldría a internet: la hace la API, que en Compose sólo está en redes internas. Terminaría en `fallida` y los datos se cargan a mano | `infra/compose.yaml` | Quien informa un pago |
+| Contador y consejo ven la lista de liquidaciones, pero al abrir una reciben "sin permiso": la página pide primero la preliquidación, que exige `cargar_gastos_y_preparar_liquidacion` | `web/src/app/edificios/[id]/liquidaciones/[periodo]/page.tsx` | Contador y consejo |
+| El botón "Preparar la liquidación de…" aparece sin mirar el permiso | `web/src/app/edificios/[id]/liquidaciones/Lista.tsx` | Contador y consejo |
+| "Mis edificios" enlaza al resumen, que al vecino le responde "No podés ver este edificio" sin un enlace para seguir: a "Mis pagos" sólo llega escribiendo la dirección | `web/src/app/edificios/Pantalla.tsx` | Vecinos |
+| La excepción de versión de Next dice 16.4.3 y el proyecto usa 16.4.5 | `web/pnpm-workspace.yaml` | Desarrollo |
+| La ayuda y el texto de la lista vacía de "Mis edificios" hablan de "nombre y localidad", y la ubicación hoy se elige de listas | `web/src/app/edificios/` | Administradores |
+| El comentario de la red `salida_worker` la da para cambios posteriores, y ya se usa para Clerk | `infra/compose.yaml` | Desarrollo |
 
 ## Pendientes de arranque
 

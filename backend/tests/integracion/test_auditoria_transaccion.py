@@ -809,6 +809,7 @@ def test_todos_los_casos_marcados_dejan_exactamente_una_fila_de_auditoria(
                         "numero_de_comprobante": "1",
                     },
                     request_id=uuid.uuid4(),
+                    es_periodo_emitido=lambda *_: False,
                 )
             return gasto_id
         unidad_id = uuid.uuid4()
@@ -859,7 +860,11 @@ def test_todos_los_casos_marcados_dejan_exactamente_una_fila_de_auditoria(
             )
         elif evento == EventoDelGasto.APROBAR_CARGO_PARTICULAR:
             cargos_particulares.aprobar_cargo_particular(
-                sesion, identidad, cargo_id=cargo_id, request_id=uuid.uuid4()
+                sesion,
+                identidad,
+                cargo_id=cargo_id,
+                request_id=uuid.uuid4(),
+                es_periodo_emitido=lambda *_: False,
             )
         return cargo_id
 

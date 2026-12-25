@@ -53,6 +53,7 @@ def sesion_gasto(monkeypatch: pytest.MonkeyPatch, fila: dict[str, Any]) -> Magic
     sesion.execute.return_value = resultado
     # E5 (7, H-013): aprobar toma el candado del período; acá el edificio existe y se bloquea.
     monkeypatch.setattr(gastos, "cargar_complejo", lambda *_, **__: MagicMock())
+    monkeypatch.setattr(notas_de_credito, "cargar_complejo", lambda *_, **__: MagicMock())
     monkeypatch.setattr(gastos, "_validar_pertenencia", lambda *_: None)
     monkeypatch.setattr(gastos, "registrar", lambda *_, **__: None)
     return sesion
@@ -186,6 +187,7 @@ def test_nota_sin_factura_rechazada_antes_de_insertar(monkeypatch: pytest.Monkey
             Identidad(uuid4(), uuid4()),
             gasto_id=fila["id"],
             request_id=uuid4(),
+            es_periodo_emitido=lambda *_: False,
             datos={
                 "importe": Dinero("10.00"),
                 "periodo": date(2026, 10, 1),

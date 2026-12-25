@@ -132,7 +132,7 @@ class _DetalleFijarUnidades(_DetalleAsignarEdificio):
 
 
 class _DetalleEditarCategoria(_DetalleAsignarEdificio):
-    campos: list[Literal["nombre", "activa"]]
+    campos: list[Literal["nombre", "activa", "obligatorio_mensual"]]
 
 
 class _DetalleReordenarCategorias(_DetalleAsignarEdificio):
@@ -149,6 +149,7 @@ class _DetalleEditarEdificio(_DetalleAsignarEdificio):
             "calle_y_numero",
             "pisos",
             "subsuelos",
+            "cuit",
         ]
     ]
 
@@ -193,6 +194,8 @@ class _DetalleAprobarGasto(_DetalleAsignarEdificio):
 
 class _DetalleCargarNotaDeCredito(_DetalleAsignarEdificio):
     gasto_id: UUID
+    #: Sólo si el período pedido ya estaba emitido y la nota pasó al primero sin emitir.
+    periodo_pedido: date | None = None
 
 
 class _DetalleCrearCargoParticular(_DetalleAsignarEdificio):
@@ -205,6 +208,8 @@ class _DetalleEditarCargoParticular(_DetalleAsignarEdificio):
 
 class _DetalleAprobarCargoParticular(_DetalleAsignarEdificio):
     unidad_id: UUID
+    #: Sólo si el período del cargo ya estaba emitido y el cargo pasó al primero sin emitir.
+    periodo_pedido: date | None = None
 
 
 class _DetalleImportarCargosParticulares(_DetalleAsignarEdificio):

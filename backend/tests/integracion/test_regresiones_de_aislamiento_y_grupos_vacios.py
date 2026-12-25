@@ -159,7 +159,8 @@ def test_super_admin_de_otra_administracion_no_alcanza_nada_de_a(api_edificio: A
     api.app.dependency_overrides[identidad_actual] = lambda: Identidad(api.admin_ajena, persona_b)
     fallas = []
     for ruta, metodo in sorted(_RUTAS_CUBIERTAS):
-        if ruta == "/api/complejos":
+        if ruta in {"/api/complejos", "/api/complejos/resumenes"}:
+            # Sin ids en la ruta: abajo se comprueba que no traigan los edificios de A.
             continue
         if (ruta, metodo) in _RUTAS_SIN_ALCANCE:
             # D1: datos del país, no del edificio — cualquier identidad
@@ -237,6 +238,9 @@ def test_super_admin_de_otra_administracion_no_alcanza_nada_de_a(api_edificio: A
     assert personas_de_a.isdisjoint({p["persona_id"] for p in personal.json()})
     assert api.filas("SELECT count(*) FROM unidad")[0][0] == antes
     assert not fallas, fallas
+    resumenes = api.cliente.get("/api/complejos/resumenes")
+    assert resumenes.status_code == 200
+    assert str(api.edificio) not in resumenes.text
 
 
 def test_grupo_propios_sin_miembros_no_rompe_la_lista(api_edificio: ApiEdificio) -> None:
