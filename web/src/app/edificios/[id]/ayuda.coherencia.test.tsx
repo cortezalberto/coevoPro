@@ -29,6 +29,7 @@ const RECIEN_CREADO_SEGUN_LA_API: Resumen = {
   calle_y_numero: null,
   pisos: 4,
   subsuelos: 1,
+  cuit: null,
   cantidad_unidades: 0,
   unidades_sin_piso_completo: 0,
   estado_migracion: "pendiente",

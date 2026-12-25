@@ -22,8 +22,11 @@ import {
   Layers,
   type LucideIcon,
   Receipt,
+  ShoppingCart,
   Tags,
+  Truck,
   Building2 as Unidades,
+  UserCheck,
   Users,
 } from "lucide-react";
 import { useId, useRef, useState } from "react";
@@ -35,6 +38,9 @@ export type IconoDeSeccion =
   | "resumen"
   | "unidades"
   | "grupos"
+  | "gastos"
+  | "cargos_particulares"
+  | "proveedores"
   | "categorias"
   | "configuracion"
   | "liquidaciones"
@@ -59,6 +65,9 @@ const _ICONOS: Record<IconoDeSeccion, LucideIcon> = {
   resumen: House,
   unidades: Unidades,
   grupos: Layers,
+  gastos: ShoppingCart,
+  cargos_particulares: UserCheck,
+  proveedores: Truck,
   categorias: Tags,
   configuracion: CalendarClock,
   liquidaciones: Receipt,

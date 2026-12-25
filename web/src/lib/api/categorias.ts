@@ -29,7 +29,11 @@ export async function crearCategoria(
   });
 }
 
-export type CambiosCategoria = { nombre?: string; activa?: boolean };
+export type CambiosCategoria = {
+  nombre?: string;
+  activa?: boolean;
+  obligatorio_mensual?: boolean;
+};
 
 /** R3C-2: `categoriaId` viene de un campo oculto (`categorias/acciones.ts`). */
 export async function editarCategoria(

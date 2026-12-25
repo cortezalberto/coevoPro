@@ -1,12 +1,15 @@
+"use client";
+
 /**
  * Lista de liquidaciones del edificio (change 7, H-017): cada una con su período en palabras, su
  * estado en texto (nunca sólo color) y su total, con un link al período salvo las anuladas; y el
- * link para preparar el mes que sigue. Sólo formatea lo que llega de la API (R07, D-046).
+ * link para preparar el mes que sigue, sólo con el permiso para prepararla. Sólo formatea lo que llega de la API (R07, D-046).
  */
 
 import { Ayuda } from "../../../../componentes/Ayuda";
 import { EncabezadoDePantalla } from "../../../../componentes/EncabezadoDePantalla";
 import { Panel } from "../../../../componentes/Panel";
+import { permite, useSesionDePantalla } from "../../../../componentes/SesionDePantalla";
 import type {
   EstadoDeLaLiquidacion,
   LiquidacionDeLaLista,
@@ -35,6 +38,7 @@ export function PantallaListaDeLiquidaciones({
   liquidaciones,
   periodoParaPreparar,
 }: Props) {
+  const puedePreparar = permite(useSesionDePantalla(), "cargar_gastos_y_preparar_liquidacion", id);
   const paraPreparar = periodoEnPalabras(periodoParaPreparar) ?? periodoParaPreparar;
   return (
     <ArmazonDelEdificio id={id} nombreEdificio={nombreEdificio} seccionActual="liquidaciones">
@@ -42,12 +46,14 @@ export function PantallaListaDeLiquidaciones({
         titulo="Liquidaciones"
         ayuda={<Ayuda {...AYUDA_LISTA_DE_LIQUIDACIONES} />}
         accionPrincipal={
-          <a
-            className="boton-principal"
-            href={`/edificios/${id}/liquidaciones/${periodoParaPreparar}`}
-          >
-            Preparar la liquidación de {paraPreparar}
-          </a>
+          puedePreparar ? (
+            <a
+              className="boton-principal"
+              href={`/edificios/${id}/liquidaciones/${periodoParaPreparar}`}
+            >
+              Preparar la liquidación de {paraPreparar}
+            </a>
+          ) : undefined
         }
       />
       <Panel

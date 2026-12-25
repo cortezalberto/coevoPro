@@ -220,3 +220,99 @@ def test_editar_un_campo_de_un_aprobado_tarde_da_422_y_no_lo_mueve(
         "SELECT periodo_de_imputacion::text FROM gasto WHERE id=%s", (gasto_id,)
     )
     assert filas == [("2026-11-01",)]
+
+
+# --- Lo mismo para cargos particulares (R14) y notas de crédito (R22), por la API ---
+
+
+@pytest.fixture
+def octubre_y_noviembre_emitidos(monkeypatch: pytest.MonkeyPatch) -> None:
+    emitidos = {datetime.date(2026, 10, 1), datetime.date(2026, 11, 1)}
+    monkeypatch.setattr(
+        "proptech_api.gastos.es_periodo_emitido", lambda _s, _c, periodo: periodo in emitidos
+    )
+
+
+def _crear_cargo(api_edificio: ApiEdificio, periodo: str) -> str:
+    api_edificio.como("super_admin")
+    unidad = api_edificio.filas(
+        "SELECT id FROM unidad WHERE complejo_id=%s AND identificador='1A'",
+        (api_edificio.edificio,),
+    )[0][0]
+    respuesta = api_edificio.cliente.post(
+        api_edificio.ruta("/cargos-particulares"),
+        json={
+            "unidad_id": str(unidad),
+            "concepto": "Multa",
+            "importe": "4321.00",
+            "periodo": periodo,
+            "motivo": "Ficticio",
+        },
+    )
+    assert respuesta.status_code == 201, respuesta.text
+    return str(respuesta.json()["id"])
+
+
+def _detalle(api_edificio: ApiEdificio, entidad_id: str, accion: str) -> dict[str, str]:
+    filas = api_edificio.filas(
+        "SELECT detalle FROM auditoria WHERE entidad_id=%s AND accion=%s", (entidad_id, accion)
+    )
+    assert len(filas) == 1
+    detalle: dict[str, str] = filas[0][0]
+    return detalle
+
+
+def test_cargo_aprobado_tarde_pasa_al_primer_periodo_sin_emitir(
+    api_edificio: ApiEdificio, octubre_y_noviembre_emitidos: None
+) -> None:
+    cargo_id = _crear_cargo(api_edificio, "2026-10-01")
+    for _ in range(2):  # aprobar dos veces no lo vuelve a mover
+        r = api_edificio.cliente.post(f"/api/cargos-particulares/{cargo_id}/aprobar")
+        assert r.status_code == 200, r.text
+    cargo = api_edificio.cliente.get(f"/api/cargos-particulares/{cargo_id}").json()
+    assert (cargo["estado"], cargo["periodo"]) == ("aprobado", "2026-12-01")
+    detalle = _detalle(api_edificio, cargo_id, "aprobar_cargo_particular")
+    assert detalle["periodo_pedido"] == "2026-10-01", "el período original queda en la auditoría"
+
+
+def test_cargo_aprobado_a_tiempo_conserva_su_periodo(
+    api_edificio: ApiEdificio, octubre_y_noviembre_emitidos: None
+) -> None:
+    cargo_id = _crear_cargo(api_edificio, "2026-12-01")
+    api_edificio.cliente.post(f"/api/cargos-particulares/{cargo_id}/aprobar")
+    cargo = api_edificio.cliente.get(f"/api/cargos-particulares/{cargo_id}").json()
+    assert cargo["periodo"] == "2026-12-01"
+    assert "periodo_pedido" not in _detalle(api_edificio, cargo_id, "aprobar_cargo_particular")
+
+
+@pytest.mark.parametrize(
+    ("pedido", "esperado"), [("2026-10-01", "2026-12-01"), ("2027-01-01", "2027-01-01")]
+)
+def test_nota_de_credito_se_descuenta_en_un_periodo_sin_emitir(
+    api_edificio: ApiEdificio, octubre_y_noviembre_emitidos: None, pedido: str, esperado: str
+) -> None:
+    categoria, grupo = _categoria_y_grupo(api_edificio)
+    gasto_id = _crear_gasto(api_edificio, categoria, grupo, "2026-09-01")
+    api_edificio.filas(
+        "UPDATE gasto SET cuit_emisor='20123456786', punto_de_venta='0001', "
+        "tipo_de_comprobante='FA', numero_de_comprobante=%s WHERE id=%s RETURNING id",
+        (uuid4().hex[:8], gasto_id),
+    )
+    r = api_edificio.cliente.post(
+        "/api/notas-de-credito",
+        json={
+            "gasto_id": gasto_id,
+            "importe": "10.00",
+            "periodo": pedido,
+            "cuit_emisor": "20123456786",
+            "punto_de_venta": "0001",
+            "tipo_de_comprobante": "NC",
+            "numero_de_comprobante": uuid4().hex[:8],
+        },
+    )
+    assert r.status_code == 201, r.text
+    nota_id = r.json()["id"]
+    nota = api_edificio.cliente.get(f"/api/notas-de-credito/{nota_id}").json()
+    assert nota["periodo"] == esperado
+    detalle = _detalle(api_edificio, nota_id, "cargar_nota_de_credito")
+    assert detalle.get("periodo_pedido") == (pedido if pedido != esperado else None)

@@ -251,7 +251,10 @@ describe("descargarComprobante", () => {
     expect(f.mock.calls[0]?.[0]).toBe(
       `http://api-interna:8000/api/comprobantes/descarga?token=${TOKEN}`,
     );
-    expect(f.mock.calls[0]?.[1]).toEqual({ cache: "no-store" });
+    expect(f.mock.calls[0]?.[1]).toEqual({
+      cache: "no-store",
+      signal: expect.any(AbortSignal),
+    });
   });
 
   it.each([

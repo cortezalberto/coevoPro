@@ -9,7 +9,7 @@ Ninguna acción nueva se agrega a la matriz de D-106.
 """
 
 from datetime import date
-from typing import Annotated, Any
+from typing import Annotated, Any, ClassVar
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
@@ -39,6 +39,7 @@ from proptech_core.gastos.aplicacion.errores import (
     ImportacionInvalida,
     NoEncontrado,
 )
+from proptech_core.gastos.dominio.gasto import CAMPOS_DE_FACTURA
 from proptech_core.liquidacion.aplicacion.periodos import es_periodo_emitido
 
 router = APIRouter(prefix="/api", route_class=RutaConIdentidad)
@@ -231,6 +232,11 @@ class CuerpoGasto(CuerpoDeAlta):
 
 
 class CuerpoEdicionGasto(CuerpoDeEdicion):
+    #: 6c: lo opcional de un gasto se puede quitar mandando `null`.
+    anulables: ClassVar[frozenset[str]] = frozenset(
+        {"proveedor_id", "documento_receptor", *CAMPOS_DE_FACTURA}
+    )
+
     concepto: Annotated[str, Field(min_length=1, max_length=200)] | None = None
     categoria_id: _UUIDDeCuerpo | None = None
     grupo_id: _UUIDDeCuerpo | None = None
@@ -382,9 +388,20 @@ def alta_nota_de_credito(
         gasto_id=cuerpo.gasto_id,
         datos=cuerpo.model_dump(exclude={"gasto_id"}),
         request_id=UUID(request_id_actual.get() or ""),
+        es_periodo_emitido=es_periodo_emitido,
     )
     sesion.commit()
     return {"id": str(id_)}
+
+
+@router.get("/complejos/{complejo_id}/notas-de-credito")
+def notas_del_edificio(
+    complejo_id: UUID,
+    identidad: Identidad = Depends(identidad_actual),
+    sesion: Session = Depends(sesion_con_tenant),
+) -> list[dict[str, Any]]:
+    _edificio_autorizado(sesion, identidad, complejo_id, Accion.VER_CONFIGURACION_DEL_EDIFICIO)
+    return notas_de_credito.listar_notas_de_credito(sesion, complejo_id)
 
 
 @router.get("/notas-de-credito/{nota_id}")
@@ -509,7 +526,11 @@ def aprobar_cargo_particular(
 ) -> dict[str, str]:
     _autorizar_cargo(sesion, identidad, cargo_id)
     cargos_particulares.aprobar_cargo_particular(
-        sesion, identidad, cargo_id=cargo_id, request_id=UUID(request_id_actual.get() or "")
+        sesion,
+        identidad,
+        cargo_id=cargo_id,
+        request_id=UUID(request_id_actual.get() or ""),
+        es_periodo_emitido=es_periodo_emitido,
     )
     sesion.commit()
     return {"id": str(cargo_id)}
@@ -527,7 +548,7 @@ def cargos_aprobados_del_periodo(
 
 
 @router.post("/complejos/{complejo_id}/cargos-particulares/importar")
-async def importar_cargos_particulares(
+def importar_cargos_particulares(
     complejo_id: UUID,
     periodo: date,
     archivo: UploadFile = File(...),
@@ -537,7 +558,9 @@ async def importar_cargos_particulares(
     _edificio_autorizado(
         sesion, identidad, complejo_id, Accion.CARGAR_GASTOS_Y_PREPARAR_LIQUIDACION
     )
-    contenido = await archivo.read()
+    # `def`, no `async def`: FastAPI la corre en otro hilo y la API sigue atendiendo. Nunca más de
+    # un byte por encima del tope; el caso de uso lo rechaza con su motivo.
+    contenido = archivo.file.read(cargos_particulares.LIMITE_DE_BYTES + 1)
     cantidad = cargos_particulares.importar_cargos_particulares(
         sesion,
         identidad,

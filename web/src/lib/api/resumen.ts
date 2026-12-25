@@ -6,7 +6,7 @@
  * la pantalla no podría mostrar.
  */
 
-import { esIdValido, pedirApi, type ResultadoApi } from "./cliente";
+import { esIdValido, esTextoDecimalAscii, pedirApi, type ResultadoApi } from "./cliente";
 import type { Resumen } from "./tipos";
 
 export async function resumenDelEdificio(id: string): Promise<ResultadoApi<Resumen>> {
@@ -16,4 +16,23 @@ export async function resumenDelEdificio(id: string): Promise<ResultadoApi<Resum
   return pedirApi<Resumen>(`/api/complejos/${encodeURIComponent(id)}/resumen`, {
     camposDePlata: ["informe.suma", "informe.diferencia"],
   });
+}
+
+/**
+ * Los resúmenes de "Mis edificios" en un solo pedido (D-169), por id de edificio. Uno con la plata
+ * mal formada se descarta solo: los demás se muestran igual, como cuando se pedían de a uno.
+ */
+export async function resumenesDeMisEdificios(): Promise<Map<string, Resumen>> {
+  const respuesta = await pedirApi<(Resumen & { id: string })[]>("/api/complejos/resumenes");
+  if (respuesta.estado !== "ok" || !Array.isArray(respuesta.datos)) {
+    return new Map();
+  }
+  return new Map(
+    respuesta.datos
+      .filter(
+        ({ informe }) =>
+          esTextoDecimalAscii(informe?.suma) && esTextoDecimalAscii(informe?.diferencia),
+      )
+      .map((resumen) => [resumen.id, resumen]),
+  );
 }

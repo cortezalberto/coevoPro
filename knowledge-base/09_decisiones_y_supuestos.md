@@ -3477,3 +3477,52 @@ registrado como tal en su momento.)*
   día (la lista es de quien debe); (4) dar el Excel al consejo y al auxiliar (exporta quien administra la
   cobranza).
 - **Quién**: Juani, 24/11/2026.
+
+## D-168 · Correcciones de la auditoría del 24/12/2026
+
+- **Contexto**: una auditoría de todo el proyecto encontró fallas de plata, de infraestructura y de permisos, varias
+  reproducidas. Alberto pidió corregirlas.
+- **Decisión**:
+  1. **Lo que llega con el mes ya emitido entra en el primero sin emitir**: la regla de los gastos (P36, D-141) vale
+     también para el cargo particular al aprobarlo (R14) y para la nota de crédito al cargarla (R22). Antes quedaban
+     afuera de todas las liquidaciones, sin aviso. Se toma el mismo candado del edificio que toma emitir. A diferencia
+     del gasto, no hay columna aparte: cambia `periodo` y el pedido queda en la auditoría (`periodo_pedido`).
+  2. **La API sale a Internet por `salida_api`**, una red propia y sin otros servicios: lee los comprobantes con
+     OpenRouter mientras el vecino espera. Suelta la conexión a la base antes de esperar.
+  3. **Ninguna ruta de la API es `async def`**: la base se usa de forma sincrónica y una importación frenaba a todos
+     los demás pedidos. Lo vigila `test_rutas_no_frenan_la_api.py`.
+  4. **Importar cargos**: hasta 2 MB y 2.000 filas (los topes del padrón), y una fila igual a un cargo ya importado
+     para ese período se rechaza. Un cargo repetido a propósito se carga a mano.
+- **Descartado**: (1) rechazar con un 409 lo que llega tarde (obliga a corregir a mano algo que los gastos ya
+  resuelven solos); una columna `periodo_de_imputacion` nueva (una migración para guardar lo que ya guarda la
+  auditoría); (2) pasar la lectura al worker (cambia el contrato: la pantalla espera la propuesta en la misma
+  respuesta); usar `salida_worker` (compartiría una red con salida entre la API y el worker).
+- **Quién**: Alberto pidió las correcciones el 24/12/2026; el cómo lo eligió Claude y falta que lo revise.
+
+## D-169 · "Mis edificios" pide todos los resúmenes juntos
+
+- **Contexto**: la auditoría del 24/12/2026 señaló que la pantalla hacía un pedido de resumen por edificio y se ponía
+  más lenta con cada edificio de la cartera. Alberto pidió hacer las mejoras pendientes de la auditoría (25/12/2026).
+- **Decisión**: `GET /api/complejos/resumenes` devuelve el resumen de todos los edificios donde la persona tiene
+  `ver_configuracion_del_edificio`, con una cantidad fija de consultas. El resumen de un edificio usa el mismo cálculo,
+  para que la lista y la pantalla no puedan diferir. De paso se borró `.gitleaksignore`: su única línea apuntaba a un
+  commit que no existe en este repositorio y la excepción vive en `.gitleaks.toml`.
+- **Descartado**: agregar esos campos a `GET /api/complejos`, porque esa lista también la recibe el vecino (D-076).
+- **Quién**: Alberto pidió la mejora; la forma la eligió Claude y falta que la revise.
+
+## D-170 · El 6c lo construye Claude y suma a la API lo que sus pantallas necesitan
+
+- **Contexto**: D-144 le había asignado las pantallas de gastos a Juan Cruz y no estaban empezadas. La auditoría del
+  24/12/2026 las señaló como lo que faltaba para usar el sistema sin tocar la API, y Alberto pidió construirlas. La
+  ficha no permitía más backend que dos `PATCH`.
+- **Decisión**:
+  1. **Alberto aprobó** (25/12/2026) las diez maquetas de `openspec/changes/pantallas-de-gastos/mockups/` y sumar
+     `GET /api/complejos/{id}/notas-de-credito`, de sólo lectura: sin ella una nota cargada no se podía volver a ver.
+  2. Los dos `PATCH` de la ficha: el CUIT del edificio y `obligatorio_mensual` de la categoría. Los dos quedan en la
+     auditoría, así que se amplió su lista de campos permitidos.
+  3. Tres ajustes chicos de la API que eligió Claude, porque el frontend no calcula montos ni inventa datos: el 422 de
+     una nota que supera la factura trae cuánto queda; los cargos aprobados del mes traen su `total`; y en un gasto en
+     borrador se pueden borrar el proveedor, los datos de la factura y el receptor.
+- **Descartado**: que la pantalla sume los cargos o reste las notas (la plata la calcula sólo la API).
+- **Quién**: el punto 1, Alberto; los puntos 2 y 3 los eligió Claude y falta que los revise. No hay permisos nuevos ni
+  escritura en el libro, así que sigue siendo MEDIUM.

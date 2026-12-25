@@ -10,20 +10,21 @@ misma respuesta, para no filtrar cuál de los dos pasó, L-017) → si no
 puede, 403 con `permiso_faltante` (tarea 5.3).
 """
 
+from collections.abc import Sequence
 from datetime import UTC, date, datetime
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, ClassVar, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
-from pydantic import AfterValidator, Field, field_validator
+from pydantic import AfterValidator, Field, ValidationInfo, field_validator
 from sqlalchemy.orm import Session
 
 from proptech_api.acceso import RutaConIdentidad, identidad_actual, sesion_con_tenant
 from proptech_api.cuerpos import CuerpoDeAlta
 from proptech_core.acceso.aplicacion.autorizacion import cargar_asignaciones, existe_persona
 from proptech_core.acceso.dominio.identidad import Identidad
-from proptech_core.acceso.dominio.permisos import Accion, alcanza, puede
+from proptech_core.acceso.dominio.permisos import Accion, Asignacion, alcanza, puede
 from proptech_core.compartido.coeficientes import Coeficiente
 from proptech_core.compartido.parametros import CategoriaDeGasto
 from proptech_core.compartido.seguimiento import request_id_actual
@@ -51,6 +52,9 @@ from proptech_core.complejos.aplicacion.lectura import (
 )
 from proptech_core.complejos.aplicacion.lectura import (
     resumen_edificio as leer_resumen_edificio,
+)
+from proptech_core.complejos.aplicacion.lectura import (
+    resumenes_de_edificios as leer_resumenes_de_edificios,
 )
 from proptech_core.complejos.dominio.configuracion import ConfiguracionEdificio
 
@@ -139,12 +143,15 @@ class CuerpoUnidad(unidades.DatosUnidad, CuerpoDeAlta):
 
 
 class CuerpoDeEdicion(CuerpoDeAlta):
-    """Un PATCH puede omitir campos, pero no anularlos."""
+    """Un PATCH puede omitir campos, pero no anularlos, salvo los que el cuerpo declare
+    opcionales de verdad en `anulables`."""
+
+    anulables: ClassVar[frozenset[str]] = frozenset()
 
     @field_validator("*", mode="before", check_fields=False)
     @classmethod
-    def no_nulo(cls, valor: Any) -> Any:
-        if valor is None:
+    def no_nulo(cls, valor: Any, info: ValidationInfo) -> Any:
+        if valor is None and info.field_name not in cls.anulables:
             raise ValueError("el campo no admite null")
         return valor
 
@@ -166,6 +173,8 @@ class CuerpoEdicionEdificio(CuerpoDeEdicion):
     ) = None
     pisos: Annotated[int, Field(ge=1, le=60)] | None = None
     subsuelos: Annotated[int, Field(ge=0, le=5)] | None = None
+    #: 6c: vacío lo quita; la forma la valida `editar_edificio`.
+    cuit: str | None = None
 
 
 class CuerpoEdicionUnidad(CuerpoDeEdicion):
@@ -250,6 +259,7 @@ class CuerpoEdicionCategoria(CuerpoDeEdicion):
         | None
     ) = None
     activa: bool | None = None
+    obligatorio_mensual: bool | None = None
 
 
 class CuerpoOrdenCategorias(CuerpoDeAlta):
@@ -260,11 +270,7 @@ class CuerpoVersion(ConfiguracionEdificio, CuerpoDeAlta):
     vigente_desde: Annotated[date, Field(strict=False)]
 
 
-@router.get("/complejos")
-def mis_edificios(
-    identidad: Identidad = Depends(identidad_actual),
-    sesion: Session = Depends(sesion_con_tenant),
-) -> list[dict[str, str | None]]:
+def _asignaciones_o_403(sesion: Session, identidad: Identidad) -> Sequence[Asignacion]:
     asignaciones = cargar_asignaciones(sesion, identidad.persona_id)
     if not asignaciones:
         raise HTTPException(
@@ -275,11 +281,40 @@ def mis_edificios(
                 "permiso_faltante": "ver_configuracion_del_edificio",
             },
         )
+    return asignaciones
+
+
+@router.get("/complejos")
+def mis_edificios(
+    identidad: Identidad = Depends(identidad_actual),
+    sesion: Session = Depends(sesion_con_tenant),
+) -> list[dict[str, str | None]]:
+    asignaciones = _asignaciones_o_403(sesion, identidad)
     return [
         {"id": str(e.id), "nombre": e.nombre, "localidad": e.localidad}
         for e in listar_complejos(sesion)
         if alcanza(asignaciones, e.id)
     ]
+
+
+# Va antes de `/complejos/{complejo_id}`: si no, "resumenes" se leería como un id.
+@router.get("/complejos/resumenes")
+def resumenes_de_mis_edificios(
+    identidad: Identidad = Depends(identidad_actual),
+    sesion: Session = Depends(sesion_con_tenant),
+) -> list[dict[str, Any]]:
+    """Los resúmenes de "Mis edificios" en un solo pedido (D-169): sólo los edificios donde la
+    persona tiene `ver_configuracion_del_edificio`, el mismo permiso que el resumen de uno."""
+    asignaciones = _asignaciones_o_403(sesion, identidad)
+    visibles = [
+        e.id
+        for e in listar_complejos(sesion)
+        if puede(asignaciones, Accion.VER_CONFIGURACION_DEL_EDIFICIO, e.id)
+    ]
+    resumenes = leer_resumenes_de_edificios(
+        sesion, visibles, hoy_en_mendoza(lambda: datetime.now(UTC))
+    )
+    return [{"id": str(id_), **resumenes[id_]} for id_ in visibles]
 
 
 @router.post("/complejos", status_code=201)

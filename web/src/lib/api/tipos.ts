@@ -52,6 +52,8 @@ export type Resumen = {
   calle_y_numero: string | null;
   pisos: number | null;
   subsuelos: number | null;
+  /** 6c: once dígitos, o `null` si no se cargó. */
+  cuit: string | null;
   cantidad_unidades: number;
   unidades_sin_piso_completo: number;
   estado_migracion: string;
@@ -113,6 +115,8 @@ export type Categoria = {
   nombre: string;
   orden: number;
   activa: boolean;
+  /** 6c: tiene que haber un gasto aprobado de esta categoría todos los meses. */
+  obligatorio_mensual: boolean;
 };
 
 export type VersionDeConfiguracion = {

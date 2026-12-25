@@ -367,6 +367,7 @@ def test_mutantes_entre_modulos(copia_core: Path, sentencia: str, destino: str) 
 
 
 _PUROS = {
+    "cuit",
     "dinero",
     "coeficientes",
     "porcentaje",

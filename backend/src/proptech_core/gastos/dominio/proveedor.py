@@ -4,8 +4,8 @@ from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator
 
+from proptech_core.compartido.cuit import FORMATO_CUIT, cuit_valido
 from proptech_core.compartido.texto import recortado_sin_control
-from proptech_core.gastos.dominio.cuit import FORMATO_CUIT, cuit_valido
 
 
 class DatosProveedor(BaseModel):

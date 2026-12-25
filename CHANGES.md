@@ -46,11 +46,11 @@ gates están en el árbol de abajo.
    ✅ 4a cimientos: reparto al centavo, umbral de $500 (26/10/2026)
    ✅ 4b libro de movimientos (deudas y pagos) (27/10/2026)
    ✅ 4c intereses, saldo inicial y moroso (archivado 11/11/2026, D-152 a D-154, PR #20)
-   ⏳ 4d cambio de titular (va después del 7)
+   ⏳ 4d cambio de titular (ya puede ir: el 7 está archivado; esperan P51 y P52)
 
 5. CARGAR Y LIQUIDAR
    ✅ 5 importar desde Excel (archivado 12/11/2026, D-155/D-156, PR #21)       ✅ 6 gastos y cargos (Emiliano, PR #4, 30/10/2026)
-   ⏳ 6c pantallas de gastos (Juan Cruz, D-144)
+   🔨 6c pantallas de gastos (construido el 25/12/2026, falta revisar y archivar, D-170)
    ✅ 7 liquidación y emisión (archivado 16/11/2026, D-157 a D-162, PR #22; M1 espera los datos del piloto)
 
 6. COBRAR Y SEGUIR
@@ -106,7 +106,7 @@ C-01 infraestructura-base (1a)
                                 └── C-07a cimientos-del-libro (4a)        ← archivado 26/10/2026; el 4 partido en 4a a 4d (D-117)
                                       │
                                       ├── C-09 gastos-y-cargos (6)        ← tras el 4a si no escribe en el libro (S-04); si escribe, tras el 4b
-                                      │     └── C-30 pantallas-de-gastos (6c) ← D-144; Juan Cruz, en paralelo
+                                      │     └── C-30 pantallas-de-gastos (6c) ← D-144; construido el 25/12/2026 (D-170)
                                       │
                                       └── C-07b libro-de-movimientos (4b)  ← archivado 27/10/2026
                                             │
@@ -192,23 +192,25 @@ GATE 7: C-07a ✓ (26/10/2026)                             ← PRIMER FORK real 
 GATE 8: C-07b ✓ (27/10/2026)
   → C-07c intereses-saldo-inicial-y-moroso (4c, CRITICAL; **archivado 11/11/2026**, firma de Juani, D-153)
 
-GATE 9: C-07c ✓
-  → C-08 importacion-desde-excel (CRITICAL)
+GATE 9: C-07c ✓ (11/11/2026)
+  → C-08 importacion-desde-excel (CRITICAL; **archivado 12/11/2026**)
 
-GATE 10: C-07b + C-07c + C-08 + C-09 ✓
-  → C-10 liquidacion-y-emision (solo, CRITICAL: aprobación de un firmante de D-111; el más grande del MVP)
+GATE 10: C-07b + C-07c + C-08 + C-09 ✓ (12/11/2026)
+  → C-10 liquidacion-y-emision (solo, CRITICAL: aprobación de un firmante de D-111; el más grande del MVP;
+    **archivado 16/11/2026**)
 
-GATE 11: C-10 ✓                                          ← SEGUNDO FORK (3 paralelos)
-  → C-11 pagos-informados           [Agente A] (CRITICAL: aprobación de un firmante de D-111)
+GATE 11: C-10 ✓ (16/11/2026)                             ← SEGUNDO FORK (3 paralelos)
+  → C-11 pagos-informados           [Agente A] (CRITICAL: aprobación de un firmante de D-111;
+    **archivado 18/11/2026**)
   → C-07d cambio-de-titular         [Agente B] (4d, CRITICAL; fuera del camino a M1)
   → C-19 lectura-de-facturas        [Agente C] (necesita también C-09)
 
-GATE 12: C-11 ✓                                          ← TERCER FORK (3 paralelos)
+GATE 12: C-11 ✓ (18/11/2026)                             ← TERCER FORK (3 paralelos)
   → C-12 motor-de-reglas            [Agente A]
   → C-13 extracto-bancario          [Agente B]
-  → C-14 morosidad                  [Agente C]
+  → C-14 morosidad                  [Agente C] (**archivado 24/11/2026**)
 
-GATE 13: C-14 ✓                                          ← CUARTO FORK (2 paralelos)
+GATE 13: C-14 ✓ (24/11/2026)                             ← CUARTO FORK (2 paralelos)
   → C-15 condonacion-judicial-y-libre-deuda [Agente B] (CRITICAL: aprobación de un firmante de D-111)
   → C-16 portal-del-vecino                  [Agente C] (necesita también C-05b)
 
@@ -246,7 +248,7 @@ porque bloqueara la cadena de dependencias. `C-21` quedó **archivado el 28/10/2
 > esta tabla muestra el paralelismo que el árbol de dependencias permitiría si hubiera tres agentes
 > trabajando a la vez, no el reparto real. El reparto real del paso 7 fue en paralelo: el 4a quedó
 > archivado el 26/10/2026 y el 3c quedó construido y firmado por Emiliano el 27/10/2026 (D-128; pedido
-> de Juani, 26/10/2026), a la espera sólo del recorrido manual (7.1) para archivarse.
+> de Juani, 26/10/2026) y archivado el 28/10/2026 (D-129).
 
 ```
 Paso │ Agente A (Backend Core)        │ Agente B (Backend Aux)          │ Agente C (Frontend/IA)
@@ -600,7 +602,7 @@ Paso │ Agente A (Backend Core)        │ Agente B (Backend Aux)          │ 
 ---
 
 ### [C-07d] `cambio-de-titular` · 4d
-- **Estado**: `[ ]` pendiente (CRITICAL; puede ir después del 7, no bloquea M1)
+- **Estado**: `[ ]` pendiente (CRITICAL; ya puede ir, porque el 7 está archivado; esperan P51 y P52)
 - **Scope**: R32 y D-109.2: registro del cambio de titular, las dos opciones configurables, traspaso a
   la cuenta de persona y aviso sin bloqueo. `cuenta` ya nace polimórfica en el 4b, así que esperar no
   cuesta una migración
@@ -671,8 +673,8 @@ Paso │ Agente A (Backend Core)        │ Agente B (Backend Aux)          │ 
 - **Scope**: preliquidación sin efectos, emisión con efectos en una sola transacción, estados de la
   liquidación (borrador, emitida, distribuida, anulada), controles antes de emitir con alertas
   aceptadas, links de descarga firmados, plantilla del PDF (skill impeccable). **D8** (crédito de
-  corrección sobre una emisión anulada, D-123) sigue anotada como deuda que bloquea este change;
-  reconfirmada por la regresión del 27/10/2026 sin caller en producción hoy
+  corrección sobre una emisión anulada, D-123) bloqueaba este change y quedó resuelta en H-014 (D-157):
+  el crédito queda retenido
 - **Dependencias**: C-07b, C-07c, C-08, C-09
 - **Governance**: CRITICO
 - **Leer antes**:
@@ -905,7 +907,7 @@ Paso │ Agente A (Backend Core)        │ Agente B (Backend Aux)          │ 
 
 ### [C-27] `ejemplo-robusto` · 3f
 - **Estado**: `[x]` archivado (04/11/2026, D-145). LOW. Giuliano. Auditor APROBADO, CI verde del PR #7
-  sobre `1d090f6`; el PR queda para merge. Deuda DE-1 a DE-12 en la ficha 3f.
+  sobre `1d090f6`; integrado a `main` en H-001. Deuda DE-1 a DE-12 en la ficha 3f.
 - **Scope**: la deuda de `acceso-de-desarrollo` sobre `ejemplo.py`: mutantes M5 a M8 (QA-2), la
   concurrencia sin barrera (QA-7/DB-3), `LIMIT 1` sin `ORDER BY` (DB-4), errores como traceback (BE-3),
   Redis exigido sin usarse (QA-3), el test de guarda (QA-5).
@@ -932,7 +934,8 @@ Paso │ Agente A (Backend Core)        │ Agente B (Backend Aux)          │ 
 - **Leer antes**: `knowledge-base/12_fichas_de_changes.md` §2f y "Deuda del cierre del 2a".
 
 ### [C-30] `pantallas-de-gastos` · 6c
-- **Estado**: `[ ]` pendiente, no propuesto. MEDIUM. Juan Cruz (D-144).
+- **Estado**: `[ ]` construido el 25/12/2026 a pedido de Alberto (D-170), sin revisión independiente ni archivar.
+  MEDIUM. Lo tenía asignado Juan Cruz (D-144).
 - **Scope**: las pantallas de HU-A3 y HU-A3b sobre la API del 6 (proveedores, gastos con sus cuatro
   estados, notas de crédito, cargos particulares); los PATCH de `obligatorio_mensual` y `cuit` si una
   pantalla los necesita; la importación de cargos por Excel sólo si antes resuelve D1. Cierra D12 del 6.

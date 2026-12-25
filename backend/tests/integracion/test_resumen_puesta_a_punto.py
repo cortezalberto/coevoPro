@@ -9,7 +9,7 @@ para liquidar. "El vecino pide el resumen" ya está cubierto, sin cambios, por
 from uuid import UUID, uuid4
 
 import pytest
-from sqlalchemy import text
+from sqlalchemy import event, text
 from sqlalchemy.orm import Session
 
 from proptech_core.acceso.dominio.identidad import Identidad
@@ -200,3 +200,69 @@ def test_explain_de_unidades_sin_piso_completo(
     ).all()
     plan = "\n".join(f[0] for f in filas)
     assert "uq_unidad_identificador" in plan, plan
+
+
+def test_varios_edificios_dan_lo_mismo_que_uno_por_uno_sin_sumar_consultas(
+    sesion_edificio: Session, identidad_edificio: Identidad
+) -> None:
+    """D-169: cada edificio con su propio estado, sin mezclarse con los otros."""
+    vacio = crear(sesion_edificio, identidad_edificio)
+    con_unidad = crear(sesion_edificio, identidad_edificio)
+    unidad = alta_unidad(sesion_edificio, identidad_edificio, con_unidad)
+    con_grupo_vacio = crear(sesion_edificio, identidad_edificio)
+    alta_unidad(sesion_edificio, identidad_edificio, con_grupo_vacio, coeficiente="0.999800")
+    for edificio, miembros in (
+        (con_unidad, [{"unidad_id": unidad, "coeficiente": "1.000000"}]),
+        (con_grupo_vacio, []),
+    ):
+        grupos.crear_grupo(
+            sesion_edificio,
+            identidad_edificio,
+            complejo_id=edificio,
+            datos={"clave": "ascensor", "nombre": "Ascensor", "metodo": "coeficiente"},
+            miembros=miembros,
+            modo="propios",
+            request_id=uuid4(),
+        )
+    sesion_edificio.execute(
+        text("UPDATE categoria_de_gasto SET activa=false WHERE complejo_id=:id"), {"id": vacio}
+    )
+    todos = [vacio, con_unidad, con_grupo_vacio]
+    sentencias: list[str] = []
+
+    def anotar(_c: object, _cur: object, sentencia: str, *_: object) -> None:
+        sentencias.append(sentencia)
+
+    conexion = sesion_edificio.connection()
+    event.listen(conexion, "before_cursor_execute", anotar)
+    try:
+        uno = lectura.resumenes_de_edificios(sesion_edificio, [vacio], _HOY)
+        consultas_de_uno = len(sentencias)
+        juntos = lectura.resumenes_de_edificios(sesion_edificio, todos, _HOY)
+        consultas_de_tres = len(sentencias) - consultas_de_uno
+    finally:
+        event.remove(conexion, "before_cursor_execute", anotar)
+
+    assert consultas_de_uno == consultas_de_tres > 0
+    assert uno == {vacio: juntos[vacio]}
+    assert juntos == {e: lectura.resumen_edificio(sesion_edificio, e, _HOY) for e in todos}
+    assert {e: juntos[e]["cantidad_unidades"] for e in todos} == {
+        vacio: 0,
+        con_unidad: 1,
+        con_grupo_vacio: 1,
+    }
+    assert {e: juntos[e]["pasos"]["grupos"] for e in todos} == {
+        vacio: "hecho",
+        con_unidad: "hecho",
+        con_grupo_vacio: "falta",
+    }
+    assert {e: juntos[e]["pasos"]["categorias"] for e in todos} == {
+        vacio: "falta",
+        con_unidad: "hecho",
+        con_grupo_vacio: "hecho",
+    }
+
+
+def test_sin_edificios_o_con_uno_inexistente_no_hay_resumen(sesion_edificio: Session) -> None:
+    assert lectura.resumenes_de_edificios(sesion_edificio, [], _HOY) == {}
+    assert lectura.resumenes_de_edificios(sesion_edificio, [uuid4()], _HOY) == {}

@@ -153,6 +153,9 @@ def subir_comprobante(
     tope para saber que se pasó sin cargar un archivo enorme en memoria."""
     _edificio_autorizado(sesion, identidad, complejo_id)
     contenido = archivo.file.read(TAMANO_MAXIMO + 1)
+    # Devuelve la conexión a la base antes de esperar a la IA (hasta `tope` segundos): el INSERT
+    # abre otra transacción, con el mismo tenant (viaja en `session.info`).
+    sesion.commit()
     guardado = comprobantes.guardar_comprobante(
         sesion,
         identidad,

@@ -1,8 +1,13 @@
-"""D5: la API compone alcance de complejos y permiso de acceso, antes del cuerpo."""
+"""D5: la API compone alcance de complejos y permiso de acceso, antes del cuerpo.
+
+Las rutas son `def`: hablan con la base de forma sincrónica y FastAPI las corre en otro hilo; con
+`async def` frenarían a todos los demás pedidos. Sólo encolar vuelve al hilo principal.
+"""
 
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
+import anyio.from_thread
 from fastapi import APIRouter, Body, Depends, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -78,7 +83,7 @@ async def manejar_conflicto(_request: Request, error: Exception) -> JSONResponse
 
 
 @router.post("/personal/invitaciones", status_code=201)
-async def invitar(
+def invitar(
     request: Request,
     cuerpo: Annotated[Any, Body()] = None,
     identidad: Identidad = Depends(identidad_actual),
@@ -116,7 +121,7 @@ async def invitar(
         request_id=request_id,
     )
     sesion.commit()
-    await encolar_alta(request.app.state.cola, identidad, alta, request_id)
+    anyio.from_thread.run(encolar_alta, request.app.state.cola, identidad, alta, request_id)
     return {
         "persona_id": str(alta.persona_id),
         "asignacion_id": str(alta.asignacion_id),
@@ -131,7 +136,7 @@ class CuerpoVecino(CuerpoDeAlta):
 
 
 @router.post("/unidades/{unidad_id}/vecinos", status_code=201)
-async def alta_vecino(
+def alta_vecino(
     unidad_id: UUID,
     request: Request,
     cuerpo: Annotated[Any, Body()] = None,
@@ -163,7 +168,7 @@ async def alta_vecino(
         request_id=request_id,
     )
     sesion.commit()
-    await encolar_alta(request.app.state.cola, identidad, alta, request_id)
+    anyio.from_thread.run(encolar_alta, request.app.state.cola, identidad, alta, request_id)
     return {
         "persona_id": str(alta.persona_id),
         "asignacion_id": str(alta.asignacion_id),
@@ -172,7 +177,7 @@ async def alta_vecino(
 
 
 @router.get("/personal")
-async def listar(
+def listar(
     identidad: Identidad = Depends(identidad_actual),
     sesion: Session = Depends(sesion_con_tenant),
 ) -> list[dict[str, Any]]:
@@ -185,7 +190,7 @@ async def listar(
 
 
 @router.post("/invitaciones/{invitacion_id}/revocar")
-async def revocar(
+def revocar(
     invitacion_id: UUID,
     request: Request,
     identidad: Identidad = Depends(identidad_actual),
@@ -197,12 +202,14 @@ async def revocar(
         revocar_invitacion(sesion, identidad, invitacion_id, request_id)
     except InvitacionNoRevocable:
         raise HTTPException(404, detail="no encontrado") from None
-    await encolar_revocacion(request.app.state.cola, identidad, invitacion_id, request_id)
+    anyio.from_thread.run(
+        encolar_revocacion, request.app.state.cola, identidad, invitacion_id, request_id
+    )
     return {"revocada": True}
 
 
 @router.delete("/asignaciones/{asignacion_id}")
-async def quitar(
+def quitar(
     asignacion_id: UUID,
     identidad: Identidad = Depends(identidad_actual),
     sesion: Session = Depends(sesion_con_tenant),

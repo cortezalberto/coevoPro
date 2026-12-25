@@ -69,6 +69,13 @@ def test_edicion_legitima(monkeypatch: pytest.MonkeyPatch, acreditado: str) -> N
 
 
 @pytest.mark.parametrize("campo", CAMPOS_DE_FACTURA)
+def test_http_null_quita_un_dato_de_la_factura(campo: str) -> None:
+    """D-170: el borrador puede quedar sin factura. Con notas o a medias lo frena el caso de uso."""
+    cuerpo = CuerpoEdicionGasto.model_validate({campo: None})
+    assert cuerpo.model_dump(exclude_unset=True) == {campo: None}
+
+
+@pytest.mark.parametrize("campo", ["concepto", "importe", "periodo", "categoria_id", "grupo_id"])
 def test_http_null(campo: str) -> None:
     with pytest.raises(ValidationError) as exc:
         CuerpoEdicionGasto.model_validate({campo: None})

@@ -4,7 +4,6 @@ Capa CRUD + reglas propias del gasto; permisos (403) y alcance (404, D7)
 viven en el router de `proptech_api`, igual que en `proveedores.py`.
 """
 
-from collections.abc import Callable
 from datetime import date
 from typing import Any
 from uuid import UUID
@@ -29,35 +28,13 @@ from proptech_core.gastos.aplicacion.errores import (
     error_de_validacion,
     transaccion,
 )
+from proptech_core.gastos.aplicacion.periodos import (
+    PeriodoEmitidoFn,
+    nada_esta_emitido_todavia,
+    primer_periodo_no_emitido,
+)
 from proptech_core.gastos.aplicacion.proveedores import cargar_proveedor
 from proptech_core.gastos.dominio.gasto import CAMPOS_DE_FACTURA, DatosGasto
-
-#: D8: hasta que exista `liquidacion` (change 7), ningún período puede estar
-#: emitido — no hay módulo que lo declare todavía. El puerto real llega con
-#: ese change; hasta entonces este default no reabre nada porque nada se
-#: cierra nunca (mismo patrón D6 que el lector de planillas: el caso de uso
-#: no conoce a quien implementa el puerto).
-PeriodoEmitidoFn = Callable[[Session, UUID, date], bool]
-
-
-def _nada_esta_emitido_todavia(_sesion: Session, _complejo_id: UUID, _periodo: date) -> bool:
-    return False
-
-
-def _primer_dia_del_mes_siguiente(periodo: date) -> date:
-    if periodo.month == 12:
-        return date(periodo.year + 1, 1, 1)
-    return date(periodo.year, periodo.month + 1, 1)
-
-
-def _primer_periodo_no_emitido(
-    sesion: Session, complejo_id: UUID, periodo: date, es_periodo_emitido: PeriodoEmitidoFn
-) -> date:
-    candidato = periodo
-    while es_periodo_emitido(sesion, complejo_id, candidato):
-        candidato = _primer_dia_del_mes_siguiente(candidato)
-    return candidato
-
 
 _CONFLICTOS = {"uq_gasto_factura": "factura"}
 _ESTADOS_EDITABLES = ("borrador", "sin_ia", "en_revision")
@@ -347,7 +324,7 @@ def aprobar_gasto(
     *,
     gasto_id: UUID,
     request_id: UUID,
-    es_periodo_emitido: PeriodoEmitidoFn = _nada_esta_emitido_todavia,
+    es_periodo_emitido: PeriodoEmitidoFn = nada_esta_emitido_todavia,
 ) -> None:
     with transaccion(sesion, {}):
         # E5 (7, H-013): el mismo candado del período que toma emitir, `FOR UPDATE` sobre la fila de
@@ -374,7 +351,7 @@ def aprobar_gasto(
             #: sola vez, al aprobar).
             return
         #: D8: se fija acá, la única vez — nunca se recalcula después.
-        periodo_de_imputacion = _primer_periodo_no_emitido(
+        periodo_de_imputacion = primer_periodo_no_emitido(
             sesion, fila["complejo_id"], fila["periodo"], es_periodo_emitido
         )
         sesion.execute(

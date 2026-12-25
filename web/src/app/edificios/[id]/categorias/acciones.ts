@@ -22,7 +22,7 @@ import {
 } from "../../../../lib/api/mensajes";
 import type { EstadoAccionDeLista, EstadoFormularioCategoria } from "./Pantalla";
 
-const _CAMPOS_CONOCIDOS = ["clave", "nombre"];
+const _CAMPOS_CONOCIDOS = ["clave", "nombre", "obligatorio_mensual"];
 
 const _MENSAJE_CONFLICTO: Record<string, string> = {
   clave: "Ya existe una categoría con esta clave.",
@@ -107,6 +107,8 @@ export async function editarCategoriaAction(
   const categoriaId = String(formData.get("categoria_id") ?? "");
   const resultado = await editarCategoria(categoriaId, {
     nombre: String(formData.get("nombre") ?? ""),
+    // Una casilla sin tildar no viaja en el formulario.
+    obligatorio_mensual: formData.has("obligatorio_mensual"),
   });
   return _mapearPanel(resultado, complejoId);
 }

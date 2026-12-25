@@ -181,8 +181,7 @@ describe("PantallaLiquidacionEmitida · lo que paga cada unidad y el cargo (H-01
     await usuario.type(within(dialogo).getByLabelText("Importe"), "0");
     await usuario.type(within(dialogo).getByLabelText("Motivo"), "m");
     await usuario.click(within(dialogo).getByRole("button", { name: "Confirmar" }));
-    expect(
-      within(screen.getByRole("dialog")).getByText("Poné un importe mayor que cero."),
-    ).toBeTruthy();
+    expect(await within(dialogo).findByText("Poné un importe mayor que cero.")).toBeTruthy();
+    expect(screen.getByRole("dialog")).toBe(dialogo);
   });
 });

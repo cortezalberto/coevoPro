@@ -6,45 +6,59 @@ vecino. Proyecto de Alberto Cortez (también conocido como **koris**) y Juan Ign
 
 ## Estado
 
-Base de conocimiento cerrada y congelada para el primer hito (octubre de 2026), con preguntas abiertas
-que se responden antes de cada cambio. El MVP arranca por **edificios**. Construidos y
-archivados: **1a `infraestructura-base`** (el sistema completo arranca con un comando y el CI corre en
-cada push), **1b `arranque-del-sistema`** (configuración, tipo `Dinero` exacto, parámetros y
-edificio de ejemplo validados), **1c `cola-logs-y-respaldos`** (Redis, worker con reintentos e
-idempotencia, logs en JSON y número de seguimiento de punta a punta; cerrado con OK con deuda
-anotada), **1d `respaldos-y-restauracion`** (`pg_dump` automático y a diario, restauración probada
-contra una base aparte), **2a `aislamiento-por-administracion`** (roles de PostgreSQL separados,
-Row-Level Security por administración y auditoría de acciones sensibles; el candado, D-097), **2c
-`endurecimiento-de-infraestructura`** (cabeceras, contenedores y CI más duros), **3a
-`configuracion-del-edificio`** (el modelo del edificio completo: unidades, grupos de reparto,
-categorías de gasto y la configuración de intereses y vencimiento, versionada y de sólo agregar) y
-**3b `pantallas-del-edificio`** (20/10/2026: las siete pantallas del administrador, a todo el ancho).
-También quedó archivado el **2.2a `roles-de-la-empresa`** (20/10/2026): perfil × alcance, matriz
-nueva de permisos y vínculo propietario/inquilino por unidad (D-106), con las 17 tareas hechas y
-cierre 7.2 en `4c24333`.
+El MVP arranca por **edificios**. La base de conocimiento está cerrada y congelada para el primer hito
+(octubre de 2026), con preguntas abiertas que se responden antes de cada cambio. El estado de cada
+cambio vive **sólo** en [`CHANGES.md`](CHANGES.md); el detalle de cada uno, en
+[`knowledge-base/12_fichas_de_changes.md`](knowledge-base/12_fichas_de_changes.md). El último archivado
+es el **10a `morosidad`** (24/11/2026) y el próximo del camino crítico, el **10b
+`condonacion-judicial-y-libre-deuda`**.
 
-También quedaron archivados el **2b `login-y-usuarios`** (22/10/2026, D-107, D-108): Clerk sólo para
-autenticación, autorización en la base, personal invitado por el super admin con perfil y alcance y
-vecinos desde el padrón; y **`acceso-de-desarrollo`** (24/10/2026, D-110, firma ratificada por D-111):
-la carga del edificio de ejemplo como `proptech_app`, sin `GRANT` nuevo ni acceso sin login, que sólo
-corre con `PROPTECH_ENTORNO=desarrollo`.
+**Qué hace hoy el sistema:**
 
-**Próximo: cambio 4 `motor-de-cuenta-corriente`** (CRITICAL, requiere su propuesta firmada, D-094,
-D-111).
-Todavía no hay liquidación ni cuenta corriente: llegan en los cambios 4 a 7 del roadmap
-([`CHANGES.md`](CHANGES.md), con el detalle de cada cambio en
-[`knowledge-base/12_fichas_de_changes.md`](knowledge-base/12_fichas_de_changes.md)).
+- **Base técnica** (1a, 1b, 1c, 1d, 1e, 2c y 2e, archivados): arranca con un comando, con cola de trabajos, logs en JSON con número
+  de seguimiento, respaldos diarios, restauración probada y conmutación a una base restaurada, y CI.
+- **Acceso** (2a, 2.2a, 2b, 2d): cada administración ve sólo lo suyo (Row-Level Security), perfiles con
+  alcance, login con Clerk, invitaciones por email y auditoría de las acciones sensibles.
+- **Configuración del edificio** (3a a 3d): ubicación, pisos, unidades, grupos de reparto, categorías de
+  gasto, intereses y vencimiento por versión. El edificio de ejemplo se carga con un comando (3f).
+- **Cuenta corriente** (4a a 4c): libro de movimientos de sólo agregar, imputación, interés por mora, saldo
+  inicial y situación de cobranza.
+- **Importación desde Excel** (5): padrón y saldos previos, con comparación unidad por unidad.
+- **Gastos, notas de crédito, proveedores y cargos particulares** (6), con sus pantallas
+  (6c).
+- **Liquidación** (7): preliquidación, controles antes de emitir, emisión, distribución, anulación y el PDF
+  de cada expensa con enlace firmado.
+- **Pagos** (8): el vecino informa con su comprobante, y el administrador confirma, rechaza, revierte o
+  reimputa. La lectura del comprobante con IA es opcional y **nunca se probó contra el servicio real**.
+- **Morosidad** (10a): la lista por unidad y su Excel.
+
+**Qué falta todavía**, entre otros: el cambio de titular (4d), el motor de
+reglas (6b), el extracto bancario (9), la condonación y el libre deuda (10b), el portal del vecino (11), la
+vista del consejo (12), los avisos por email (13), la lectura de facturas (14) y el piloto (15). El hito M1
+sigue pendiente de los datos del edificio piloto (P1): sin ellos no se puede correr su test de aceptación.
 
 ## Estructura
 
 | Carpeta | Qué tiene |
 |---|---|
+| [`CHANGES.md`](CHANGES.md) | Todos los cambios en orden, con su estado y sus dependencias |
+| [`HISTORIAS.md`](HISTORIAS.md) | Las historias construidas con Rein (H-001 en adelante), con su aceptación y su evidencia |
+| [`PRODUCT.md`](PRODUCT.md) y [`DESIGN.md`](DESIGN.md) | El producto en una página y el sistema de diseño de la web |
 | [`knowledge-base/`](knowledge-base/) | **La base de conocimiento del MVP**: visión, actores, reglas de negocio, decisiones, glosario y fases. Es la fuente de verdad: empezá por su [README](knowledge-base/README.md) |
-| `config/` | `parametros.yaml` (valores con que arranca cada edificio) y `semilla/` (edificio de ejemplo) |
-| `openspec/` | Cambios del ciclo OPSX |
+| `config/` | `parametros.yaml` (valores con que arranca cada edificio), `semilla/` (edificio de ejemplo), `georef/` (provincias, departamentos y localidades) y `contratos/` (forma del `request_id`) |
+| `openspec/` | Las specs vigentes (`specs/`), los cambios archivados (`changes/archive/`) y las exploraciones |
+| `aceptacion/` | La aceptación ejecutable y congelada de cada historia de `HISTORIAS.md` |
+| `.rein/` | El método con el que se construyen las historias |
 | `web/` | Frontend en Next.js |
 | `backend/` | API en FastAPI, worker y dominio compartido (`proptech_core`, `proptech_api`, `proptech_worker`) |
-| `infra/` | Docker Compose, Caddy y los scripts de CI |
+| `infra/` | Docker Compose, Caddy y los scripts de arranque, respaldo y CI |
+
+Referencia de lo construido, tomada del código:
+[API](knowledge-base/17_referencia_de_la_api.md) (rutas, permisos y errores),
+[pantallas de la web](knowledge-base/18_pantallas_de_la_web.md),
+[operación](knowledge-base/19_operacion.md) (servicios, tareas del worker, comandos y CI),
+[modelo de datos](knowledge-base/04_modelo_de_datos.md) y
+[mapa del código](knowledge-base/20_mapa_del_codigo.md) (en qué archivo está cada cosa).
 
 La estructura completa y su porqué están en la decisión D-040 de
 [`knowledge-base/09_decisiones_y_supuestos.md`](knowledge-base/09_decisiones_y_supuestos.md).
@@ -79,15 +93,16 @@ defecto en `.env.example`.
 
 Después de que los servicios queden sanos:
 
-- `http://localhost`: la web (marcador técnico, todavía sin pantallas reales).
+- `http://localhost`: la web. Con sesión lleva a **Mis edificios**; sin sesión, a `/ingresar`. Para entrar
+  hace falta configurar Clerk (ver "Entrar con el edificio de ejemplo", más abajo).
 - `http://localhost/api/salud`: `{"estado":"ok","base":"ok","cola":"ok"}` si la base y la cola
-  responden.
+  responden. Es la única ruta de la API que Caddy publica: el resto se usa a través de la web.
 
-Sólo Caddy publica puertos (80 y 443); la base, Redis, la API, la web y el servicio de respaldos
-viven en redes internas sin salida a Internet (la web nunca alcanza la base ni Redis, D-051). El
-worker es la única excepción: además de esas redes, tiene salida a Internet por la red
-`salida_worker` (sin `internal`, sin uso todavía) para los proveedores de email e IA de cambios
-posteriores (M18).
+Sólo Caddy publica puertos (80 y 443); la base, Redis, la web y el servicio de respaldos viven en
+redes internas sin salida a Internet (la web nunca alcanza la base ni Redis, D-051). Hay dos
+excepciones, cada una con su propia red sin `internal`: la API sale por `salida_api`, para leer los
+comprobantes con OpenRouter (D-168), y el worker sale por `salida_worker`, con la que crea y revoca en Clerk las invitaciones; los proveedores de
+email e IA de facturas de cambios posteriores van a usar la misma (M18).
 
 **En Windows**: los scripts de `infra/` (incluidos `respaldar.sh`, `restaurar.sh` y los de
 `infra/ci/`) son de Bash. Corren en **WSL2** o en **Git Bash**, nunca en PowerShell ni en `cmd`.
@@ -219,8 +234,9 @@ pnpm install --frozen-lockfile
 pnpm test
 ```
 
-Los mismos comandos de test que usa el CI están en `infra/ci/test-backend.sh` y
-`infra/ci/test-web.sh`.
+Los mismos comandos de test que usa el CI están en `infra/ci/test-backend.sh`, `infra/ci/test-web.sh` y
+`infra/ci/test-web-navegador.sh` (Playwright). Los seis trabajos del CI están descriptos en
+[`knowledge-base/19_operacion.md`](knowledge-base/19_operacion.md#ci).
 
 ### Cómo correr la prueba de humo
 
@@ -306,7 +322,7 @@ espacios, una coma de miles o una parte decimal exacta se rechaza en vez de trun
 ## Trabajar con Active Stack
 
 Este repositorio ya tiene su base de conocimiento, su roadmap y sus reglas escritos a mano. Si vas a
-trabajar acá con Active Stack v1 (Alberto) o con el método propio del proyecto (Juani), empezá por
+trabajar acá con Active Stack v1 (Alberto) o con Rein (Juani, D-146), empezá por
 [`AGENTS.md`](AGENTS.md): tiene el stack, qué leer antes de codear, las reglas duras (incluido qué
 herramientas de fundación **no correr nunca** en este repo) y el flujo de trabajo de los dos ciclos.
 
@@ -316,4 +332,6 @@ skills de `.claude/skills/` se generaron con ella): después de instalar, fijala
 
 ## Stack
 
-Next.js · FastAPI · PostgreSQL con Row-Level Security · Redis con worker · Caddy · Docker en un VPS.
+Next.js · FastAPI · PostgreSQL con Row-Level Security · Redis con worker · Caddy · Docker en un VPS. Las
+versiones exactas están en
+[`knowledge-base/02_descripcion_general.md`](knowledge-base/02_descripcion_general.md).

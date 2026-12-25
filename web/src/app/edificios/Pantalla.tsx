@@ -28,6 +28,7 @@ import { SelectorDeUbicacion } from "../../componentes/SelectorDeUbicacion";
 import { permite, useSesionDePantalla } from "../../componentes/SesionDePantalla";
 import { textoEstadoDeMigracion } from "../../lib/textoDeEstados";
 import { seccionesDeLaAdministracion } from "../personal/secciones";
+import { rutaDeEntrada } from "./[id]/secciones";
 import { AYUDA_MIS_EDIFICIOS } from "./ayuda";
 
 export type EdificioConEstado = {
@@ -125,7 +126,10 @@ export function PantallaMisEdificios({ edificios, accionCrear }: Props) {
                   <Building2 size={20} strokeWidth={1.75} />
                 </span>
                 <div className="lista-de-edificios__identidad">
-                  <a href={`/edificios/${edificio.id}`} className="lista-de-edificios__nombre">
+                  <a
+                    href={rutaDeEntrada(sesion, edificio.id)}
+                    className="lista-de-edificios__nombre"
+                  >
                     {edificio.nombre}
                   </a>
                   <span className="lista-de-edificios__localidad">

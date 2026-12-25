@@ -21,7 +21,8 @@ el detalle de cada uno está en `12_fichas_de_changes.md` y las preguntas abiert
 |---|---|---|
 | `R` (R01 a R41) | Reglas de negocio | `05_reglas_de_negocio.md` |
 | `D-NNN` (D-001 en adelante) | Decisiones de este proyecto | `09_decisiones_y_supuestos.md` |
-| `P` (P1 a P48) | Preguntas abiertas | `10_preguntas_abiertas.md` |
+| `P` (P1 a P71) | Preguntas, abiertas y resueltas | `10_preguntas_abiertas.md` |
+| `H-NNN` (H-001 en adelante) | Historias construidas con Rein (D-146), con su aceptación y su evidencia | `HISTORIAS.md` |
 | `HU-X#` | Historias de usuario (A de administrador, V de vecino, C de consejo) | `06_funcionalidades.md` |
 | `L-NNN` | Lecciones aprendidas de un cambio ya cerrado | `15_lecciones.md` |
 | `SU-NN` | Supuestos | `09_decisiones_y_supuestos.md` |
@@ -48,13 +49,17 @@ el detalle de cada uno está en `12_fichas_de_changes.md` y las preguntas abiert
 | [07_flujos_principales.md](07_flujos_principales.md) | Flujos extremo a extremo con sus casos de error | Se reescribe |
 | [08_arquitectura_propuesta.md](08_arquitectura_propuesta.md) | Patrones aplicados, estructura de directorios, seguridad, variables de entorno | Se reescribe |
 | [09_decisiones_y_supuestos.md](09_decisiones_y_supuestos.md) | Las decisiones (D-001 en adelante) con su fecha, lo descartado, el porqué y quién decidió; supuestos (SU) | **Sólo se agrega** |
-| [10_preguntas_abiertas.md](10_preguntas_abiertas.md) | Inconsistencias (IN) y preguntas abiertas (P1 a P48) priorizadas, con la sección "Para Alberto" | Se reescribe: cada respuesta sale de acá y entra como decisión |
+| [10_preguntas_abiertas.md](10_preguntas_abiertas.md) | Inconsistencias (IN) y preguntas (P1 a P71) priorizadas, con la sección "Para Alberto" | Se reescribe: cada respuesta sale de acá y entra como decisión |
 | [11_glosario.md](11_glosario.md) | El idioma común. El código usa estos mismos nombres, en español | Se reescribe |
 | [12_fichas_de_changes.md](12_fichas_de_changes.md) | El detalle de cada cambio del roadmap (objetivo, reglas, dependencias, qué prueba el rompedor); el estado vive sólo en `CHANGES.md` | Se reescribe |
 | [13_motor_de_reglas.md](13_motor_de_reglas.md) | Cómo entra el reglamento propio de cada edificio: el puerto de políticas, GoRules ZEN con su editor visual y el validador propio | Se reescribe |
-| [14_forma_de_trabajo.md](14_forma_de_trabajo.md) | Cómo construye Juani cada cambio: constructor, rompedor y auditor en secuencia | Se reescribe |
-| [15_lecciones.md](15_lecciones.md) | Lo que cada cambio enseñó sobre cómo se rompe el sistema; lo leen el constructor y el rompedor antes de empezar | **Sólo se agrega** |
+| [14_forma_de_trabajo.md](14_forma_de_trabajo.md) | Cómo se construye cada cambio: Rein para Juani (D-146, sin rompedor desde D-152) y OPSX para Alberto y el equipo | Se reescribe |
+| [15_lecciones.md](15_lecciones.md) | Lo que cada cambio enseñó sobre cómo se rompe el sistema; se lee antes de empezar un cambio | **Sólo se agrega** |
 | [16_proyecto_final.md](16_proyecto_final.md) | Las fases posteriores al MVP, cada una con su condición para arrancar | Se reescribe |
+| [17_referencia_de_la_api.md](17_referencia_de_la_api.md) | Todas las rutas de la API de hoy, con su permiso y sus errores | Se reescribe |
+| [18_pantallas_de_la_web.md](18_pantallas_de_la_web.md) | Las pantallas de hoy, quién las ve y desde dónde se llega | Se reescribe |
+| [19_operacion.md](19_operacion.md) | Servicios, redes, tareas del worker, comandos, respaldos, logs y CI | Se reescribe |
+| [20_mapa_del_codigo.md](20_mapa_del_codigo.md) | En qué archivo está cada cosa: backend, web, tests, configuración y migraciones | Se reescribe |
 
 **Por qué dos formas de actualizar**: lo que describe cómo es el sistema hoy se reescribe para que
 nunca convivan dos versiones; lo que cuenta cómo llegamos acá sólo se agrega, para no perder el
@@ -67,16 +72,18 @@ porqué de cada decisión. Si una decisión cambia, se escribe una nueva que la 
 3. Entender las reglas → [05](05_reglas_de_negocio.md)
 4. Entender la arquitectura → [02](02_descripcion_general.md), [08](08_arquitectura_propuesta.md)
 5. Implementar → [07](07_flujos_principales.md), [06](06_funcionalidades.md)
-6. Antes de codificar → [10](10_preguntas_abiertas.md), [12](12_fichas_de_changes.md) y `CHANGES.md`
+6. Ver qué está construido → [17](17_referencia_de_la_api.md), [18](18_pantallas_de_la_web.md), [19](19_operacion.md), [20](20_mapa_del_codigo.md)
+7. Antes de codificar → [10](10_preguntas_abiertas.md), [12](12_fichas_de_changes.md) y `CHANGES.md`
 
 ## Cómo se trabaja
 
 El desarrollo sigue el ciclo OPSX (explorar, proponer, construir, verificar, archivar) sobre esta
 base. Ningún cambio se programa sin estar escrito antes, y el núcleo financiero se construye con
 TDD: cada regla de `05_reglas_de_negocio.md` tiene sus tests escritos antes que el código. Juani
-sigue su propio método (constructor, rompedor, auditor en secuencia, `14_forma_de_trabajo.md`);
-Alberto trabaja con el ciclo OPSX de Active Stack v1. Los dos terminan en `openspec archive` y una
-actualización de esta base.
+construye con **Rein** (D-146): historias con su aceptación congelada en `HISTORIAS.md` y `aceptacion/`,
+sin rompedor (D-152); el detalle está en `14_forma_de_trabajo.md`. Alberto y el equipo trabajan con el
+ciclo OPSX de Active Stack v1. Los dos terminan en `openspec archive` y una actualización de esta base,
+incluidas las referencias 17 a 20 si cambió una ruta, una pantalla, la operación o la ubicación del código.
 
 ## Material de origen (no incluido en este repositorio)
 

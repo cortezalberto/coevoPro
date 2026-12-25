@@ -568,9 +568,19 @@ def test_caddy_tiene_ip_fija_en_aplicacion_y_coincide_con_forwarded_allow_ips() 
     assert datos["networks"]["aplicacion"].get("internal") is True
 
 
-def test_api_esta_en_datos_y_en_aplicacion() -> None:
+def test_api_esta_en_datos_en_aplicacion_y_en_su_red_de_salida() -> None:
     redes = set(_compose()["services"]["api"].get("networks", []))
-    assert redes == {"datos", "aplicacion"}, redes
+    assert redes == {"datos", "aplicacion", "salida_api"}, redes
+
+
+def test_la_api_tiene_salida_a_internet_y_nadie_mas_usa_su_red() -> None:
+    """La API lee los comprobantes con OpenRouter (8, D-164): con todas sus redes `internal`, cada
+    lectura terminaba `fallida`. La base y Redis no pueden estar en una red con salida."""
+    datos = _compose()
+    assert "salida_api" in datos["networks"], "falta declarar la red salida_api"
+    assert (datos["networks"]["salida_api"] or {}).get("internal") is not True
+    en_la_red = {n for n, s in datos["services"].items() if "salida_api" in s.get("networks", [])}
+    assert en_la_red == {"api"}, en_la_red
 
 
 # --- 2.3: nunca --enable-row-security en infra/ (L-013, L-016) ---

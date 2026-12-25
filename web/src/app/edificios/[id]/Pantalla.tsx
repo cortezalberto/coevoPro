@@ -35,6 +35,7 @@ import { Panel } from "../../../componentes/Panel";
 import { PanelLateral } from "../../../componentes/PanelLateral";
 import { SelectorDeUbicacion } from "../../../componentes/SelectorDeUbicacion";
 import type { ConfiguracionVigente, Resumen } from "../../../lib/api/tipos";
+import { cuitConGuiones } from "../../../lib/cuit";
 import { textoEstadoDeMigracion } from "../../../lib/textoDeEstados";
 import { ArmazonDelEdificio } from "./Armazon";
 import { AYUDA_RESUMEN } from "./ayuda";
@@ -264,6 +265,12 @@ export function PantallaResumen({ id, resumen, vigente, accionEditar }: Props) {
                 <dd>{resumen.calle_y_numero ?? "Sin completar"}</dd>
               </div>
               <div className="renglones__fila">
+                <dt>CUIT</dt>
+                <dd className="numero-tabular">
+                  {resumen.cuit ? cuitConGuiones(resumen.cuit) : "Sin completar"}
+                </dd>
+              </div>
+              <div className="renglones__fila">
                 <dt>Pisos</dt>
                 <dd>
                   <span className="numero-tabular">{resumen.pisos ?? "Sin completar"}</span>
@@ -350,6 +357,16 @@ export function PantallaResumen({ id, resumen, vigente, accionEditar }: Props) {
             max={5}
             defaultValue={resumen.subsuelos ?? undefined}
           />
+          <Campo
+            nombre="cuit"
+            etiqueta="CUIT del edificio (opcional)"
+            name="cuit"
+            autoComplete="off"
+            defaultValue={cuitConGuiones(resumen.cuit ?? "")}
+          />
+          <p className="texto-secundario">
+            Con el CUIT cargado, te avisamos si una factura está a nombre de otro.
+          </p>
           <button type="submit" className="boton-principal">
             Guardar
           </button>

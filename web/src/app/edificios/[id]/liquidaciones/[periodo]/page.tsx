@@ -18,9 +18,9 @@ import {
 } from "../../../../../lib/api/liquidaciones";
 import { periodoEnPalabras } from "../../../../../lib/formato";
 import { emitirLiquidacionAction } from "./acciones";
+import { descargarDocumentoAction, reprocesarDocumentosAction } from "./accionesDeDocumentos";
 import { cargoCobradoDeMenosAction } from "./cargos";
 import { anularLiquidacionAction, distribuirLiquidacionAction } from "./ciclo";
-import { descargarDocumentoAction, reprocesarDocumentosAction } from "./documentos";
 import {
   PantallaLiquidacionEmitida,
   PantallaPreliquidacion,
@@ -57,22 +57,16 @@ export default async function PaginaPreliquidacion({ params }: Props) {
       />
     );
   }
-  if (preliquidacion.estado === "sin_permiso") {
-    return (
-      <Estados
-        tipo="sinPermiso"
-        queNoPuede="ver la preliquidación de este edificio"
-        permisoFaltante={preliquidacion.permiso}
-      />
-    );
-  }
-
   const nombreEdificio = edificio.estado === "ok" ? edificio.datos.nombre : "Edificio";
 
   if (preliquidacion.estado === "no_existe") {
     return <Estados tipo="noExiste" />;
   }
-  if (preliquidacion.estado === "conflicto" && preliquidacion.motivo === "periodo_emitido") {
+  if (
+    preliquidacion.estado === "sin_permiso" ||
+    (preliquidacion.estado === "conflicto" && preliquidacion.motivo === "periodo_emitido")
+  ) {
+    // El contador y el consejo no pueden preparar una liquidación (403), pero sí ver la emitida.
     // H-014: el período ya está emitido; en vez de la preliquidación, la liquidación emitida con su
     // estado. La lista viene de la más nueva a la más vieja; una anulada no cuenta (el período
     // vuelve a preliquidarse, así que acá siempre hay una sin anular).
@@ -111,6 +105,15 @@ export default async function PaginaPreliquidacion({ params }: Props) {
         />
       );
     }
+  }
+  if (preliquidacion.estado === "sin_permiso") {
+    return (
+      <Estados
+        tipo="sinPermiso"
+        queNoPuede="ver la preliquidación de este edificio"
+        permisoFaltante={preliquidacion.permiso}
+      />
+    );
   }
   if (preliquidacion.estado === "conflicto") {
     return (

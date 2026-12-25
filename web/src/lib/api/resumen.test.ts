@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { resumenDelEdificio } from "./resumen";
+import { resumenDelEdificio, resumenesDeMisEdificios } from "./resumen";
 
 const EDIFICIO = "11111111-1111-1111-1111-111111111111";
 
@@ -48,5 +48,52 @@ describe("resumenDelEdificio", () => {
     vi.stubGlobal("fetch", fetchFalso);
     expect(await resumenDelEdificio("..%2F..%2Fsalud")).toEqual({ estado: "no_existe" });
     expect(fetchFalso).not.toHaveBeenCalled();
+  });
+});
+
+describe("resumenesDeMisEdificios (D-169)", () => {
+  const OTRO = "22222222-2222-2222-2222-222222222222";
+  const informe = { suma: "1.000000", diferencia: "0.000000", estado: "ok" };
+
+  beforeEach(() => {
+    process.env.PROPTECH_URL_API_INTERNA = "http://api-interna:8000";
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete process.env.PROPTECH_URL_API_INTERNA;
+  });
+
+  it("trae todos con un solo pedido", async () => {
+    const fetchFalso = mockFetch({
+      status: 200,
+      cuerpo: [
+        { id: EDIFICIO, informe },
+        { id: OTRO, informe },
+      ],
+    });
+    vi.stubGlobal("fetch", fetchFalso);
+    expect([...(await resumenesDeMisEdificios()).keys()]).toEqual([EDIFICIO, OTRO]);
+    expect(fetchFalso).toHaveBeenCalledTimes(1);
+    expect(fetchFalso.mock.calls[0]?.[0]).toBe("http://api-interna:8000/api/complejos/resumenes");
+  });
+
+  it("uno con la suma rota no arrastra a los demás", async () => {
+    vi.stubGlobal(
+      "fetch",
+      mockFetch({
+        status: 200,
+        cuerpo: [
+          { id: EDIFICIO, informe: { ...informe, suma: "no-es-decimal" } },
+          { id: OTRO, informe },
+        ],
+      }),
+    );
+    expect([...(await resumenesDeMisEdificios()).keys()]).toEqual([OTRO]);
+  });
+
+  it("si la API falla, la lista se muestra igual, sin resúmenes", async () => {
+    vi.stubGlobal("fetch", mockFetch({ status: 500 }));
+    expect((await resumenesDeMisEdificios()).size).toBe(0);
   });
 });

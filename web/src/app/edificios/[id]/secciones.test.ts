@@ -1,17 +1,44 @@
 import { describe, expect, it } from "vitest";
-import { seccionesDelEdificio } from "./secciones";
+import type { SesionVisible } from "../../../componentes/SesionDePantalla";
+import { rutaDeEntrada, seccionesDelEdificio } from "./secciones";
+
+const sesionCon = (...acciones: string[]): SesionVisible => ({
+  datos: {
+    persona: { nombre: "Alguien" },
+    administraciones: [
+      {
+        id: "a",
+        nombre: "A",
+        acciones: { administracion: [], todos_los_edificios: [], por_edificio: { abc: acciones } },
+      },
+    ],
+  },
+  administracionId: "a",
+});
+
+describe("rutaDeEntrada", () => {
+  it("el personal entra por el resumen y la vecina, que no lo puede ver, por Mis pagos", () => {
+    const personal = sesionCon("ver_configuracion_del_edificio", "informar_pago");
+    expect(rutaDeEntrada(personal, "abc")).toBe("/edificios/abc");
+    expect(rutaDeEntrada(sesionCon("informar_pago"), "abc")).toBe("/edificios/abc/mis-pagos");
+    expect(rutaDeEntrada(null, "abc")).toBe("/edificios/abc");
+  });
+});
 
 describe("seccionesDelEdificio", () => {
-  it("arma las nueve secciones del menú con el id del edificio en cada href", () => {
+  it("arma las doce secciones del menú con el id del edificio en cada href", () => {
     const secciones = seccionesDelEdificio("abc");
     expect(secciones.map((s) => s.clave)).toEqual([
       "resumen",
       "unidades",
       "grupos",
+      "gastos",
+      "cargos-particulares",
       "liquidaciones",
       "pagos",
       "mis-pagos",
       "morosidad",
+      "proveedores",
       "categorias",
       "configuracion",
     ]);
@@ -25,14 +52,17 @@ describe("seccionesDelEdificio", () => {
       ["resumen", "El edificio"],
       ["unidades", "El edificio"],
       ["grupos", "El edificio"],
+      ["gastos", "Liquidación"],
+      ["cargos-particulares", "Liquidación"],
       ["liquidaciones", "Liquidación"],
       ["pagos", "Liquidación"],
       ["mis-pagos", "Liquidación"],
       ["morosidad", "Liquidación"],
+      ["proveedores", "Configuración"],
       ["categorias", "Configuración"],
       ["configuracion", "Configuración"],
     ]);
-    expect(new Set(secciones.map((s) => s.icono)).size).toBe(9);
+    expect(new Set(secciones.map((s) => s.icono)).size).toBe(12);
   });
 
   it("Liquidaciones lleva a la lista y sólo se pide con ver_liquidaciones, en ese edificio (H-017)", () => {
@@ -75,9 +105,18 @@ describe("seccionesDelEdificio, Morosidad (H-029)", () => {
 });
 
 describe("seccionesDelEdificio, quién ve qué (H-026)", () => {
-  it("Resumen, Unidades, Grupos, Categorías e Intereses piden ver_configuracion_del_edificio, en ese edificio", () => {
+  it("las secciones que leen la configuración (con las tres del 6c) piden ver_configuracion_del_edificio, en ese edificio", () => {
     const secciones = seccionesDelEdificio("abc");
-    for (const clave of ["resumen", "unidades", "grupos", "categorias", "configuracion"]) {
+    for (const clave of [
+      "resumen",
+      "unidades",
+      "grupos",
+      "gastos",
+      "cargos-particulares",
+      "proveedores",
+      "categorias",
+      "configuracion",
+    ]) {
       expect(secciones.find((s) => s.clave === clave)).toMatchObject({
         accion: "ver_configuracion_del_edificio",
         complejoId: "abc",

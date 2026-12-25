@@ -35,6 +35,11 @@ export type ErrorDeArchivo = {
 
 const _TEXTO_DECIMAL_ASCII = /^-?[0-9]+\.[0-9]+$/;
 
+/** Cuánto se espera a la API. Más que lo que tarda la operación legítima más larga: subir un
+ * comprobante espera hasta 20 segundos a la IA, e importar un Excel escribe miles de filas. */
+const TOPE_MS = 30_000;
+const TOPE_CON_ARCHIVO_MS = 90_000;
+
 const _UUID = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 
 /** R3C-2 (rompedor 3b): todo id que compone una ruta de la API (de un
@@ -139,6 +144,7 @@ export async function pedirApi<T>(
       method: opciones.metodo ?? "GET",
       cache: "no-store",
       headers: cabeceras,
+      signal: AbortSignal.timeout(opciones.cuerpoMultipart ? TOPE_CON_ARCHIVO_MS : TOPE_MS),
       body:
         opciones.cuerpoMultipart ??
         (opciones.cuerpo === undefined ? undefined : JSON.stringify(opciones.cuerpo)),
@@ -182,7 +188,12 @@ export async function pedirApi<T>(
     if (!Array.isArray(detalle)) {
       return { estado: "fallo" };
     }
-    if (detalle.length > 0 && detalle.every((item) => "hoja" in comoRegistro(item))) {
+    // Las filas de una planilla: con `hoja` (el padrón) o sólo `fila` y motivo (los cargos, 6c).
+    const esDeArchivo = (item: unknown) => {
+      const registro = comoRegistro(item);
+      return "hoja" in registro || "fila" in registro;
+    };
+    if (detalle.length > 0 && detalle.every(esDeArchivo)) {
       return {
         estado: "rechazado",
         errores: detalle.map((item: unknown) => {

@@ -7,6 +7,7 @@ otra administración (RLS ya lo filtró). El resto del dominio de complejos
 `acceso` (D-021, frontera verificada en `test_fronteras_de_modulos.py`).
 """
 
+from collections import Counter, defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
@@ -140,33 +141,15 @@ def listar_unidades_para_informar(
     return [{"unidad_id": str(i), "identificador": nombre} for i, nombre in elegidas]
 
 
-def cargar_unidad_por_identificador(
-    sesion: Session, complejo_id: UUID, identificador: str
-) -> UnidadLeida | None:
-    """Para `gastos` (importación de cargos particulares, tarea 5.7): la
-    planilla trae el identificador de la unidad, no su UUID. Mismo patrón
-    que `cargar_unidad`, sin SQL directo sobre `unidad` desde otro módulo
-    (frontera vigilada por `test_fronteras_de_modulos.py`)."""
-    fila = sesion.execute(
-        text(
-            "SELECT id, administracion_id, complejo_id, identificador, tipo, piso, "
-            "coeficiente::text, superficie_m2::text FROM unidad "
-            "WHERE complejo_id = :complejo AND identificador = :identificador"
-        ),
-        {"complejo": str(complejo_id), "identificador": identificador},
-    ).first()
-    if fila is None:
-        return None
-    return UnidadLeida(
-        id=fila.id,
-        administracion_id=fila.administracion_id,
-        complejo_id=fila.complejo_id,
-        identificador=fila.identificador,
-        tipo=fila.tipo,
-        piso=fila.piso,
-        coeficiente=fila.coeficiente,
-        superficie_m2=fila.superficie_m2,
+def unidades_por_identificador(sesion: Session, complejo_id: UUID) -> dict[str, UUID]:
+    """El id de cada unidad del edificio por su identificador, en una sola consulta. Para `gastos`
+    (importación de cargos particulares): la planilla trae el identificador, no el UUID, y `gastos`
+    no escribe SQL sobre `unidad` (frontera vigilada por `test_fronteras_de_modulos.py`)."""
+    filas = sesion.execute(
+        text("SELECT id, identificador FROM unidad WHERE complejo_id = :complejo"),
+        {"complejo": str(complejo_id)},
     )
+    return {str(fila.identificador): UUID(str(fila.id)) for fila in filas}
 
 
 def cargar_grupo(sesion: Session, grupo_id: UUID) -> dict[str, Any] | None:
@@ -266,7 +249,22 @@ def configuracion_vigente(sesion: Session, complejo_id: UUID, fecha: date) -> di
 
 
 def resumen_edificio(sesion: Session, complejo_id: UUID, hoy: date) -> dict[str, Any]:
-    """D5 (tarea 2.1), `ubicacion` agregado en D3 (tarea 3.8). Nunca llama a
+    """D5 (tarea 2.1): la puesta a punto de un edificio. El cálculo es el de
+    `resumenes_de_edificios`, para que la lista y la pantalla nunca difieran."""
+    resumen = resumenes_de_edificios(sesion, [complejo_id], hoy).get(complejo_id)
+    if resumen is None:
+        raise NoEncontrado()
+    return resumen
+
+
+def resumenes_de_edificios(
+    sesion: Session, complejo_ids: Sequence[UUID], hoy: date
+) -> dict[UUID, dict[str, Any]]:
+    """El resumen de cada edificio pedido, con la misma cantidad de consultas
+    para uno que para toda la cartera ("Mis edificios", D-169). Un edificio que
+    no existe o es de otra administración no aparece (RLS).
+
+    `ubicacion` agregado en D3 (tarea 3.8). Nunca llama a
     `unidades`/`grupos`/`categorias` (evitaría el ciclo: esos módulos ya
     importan de acá) — consulta directo, como el resto de este archivo.
 
@@ -274,64 +272,97 @@ def resumen_edificio(sesion: Session, complejo_id: UUID, hoy: date) -> dict[str,
     a punto del edificio"): `ubicacion`, `unidades`, `coeficientes`,
     `grupos`, `categorias`, `intereses_y_vencimiento` y `saldos_previos`.
     """
-    complejo = cargar_complejo(sesion, complejo_id)
-    if complejo is None:
-        raise NoEncontrado()
+    if not complejo_ids:
+        return {}
+    ids = {"ids": [str(c) for c in complejo_ids]}
+    complejos = [
+        ComplejoLeido(**dict(fila))
+        for fila in sesion.execute(
+            text(
+                f"SELECT {_COLUMNAS_COMPLEJO} FROM complejo "  # noqa: S608
+                "WHERE id = ANY(CAST(:ids AS uuid[]))"
+            ),
+            ids,
+        ).mappings()
+    ]
 
-    coeficientes_unidades = (
-        sesion.execute(
-            text("SELECT coeficiente::text FROM unidad WHERE complejo_id=:id"), {"id": complejo_id}
-        )
-        .scalars()
-        .all()
-    )
-    cantidad_unidades = len(coeficientes_unidades)
-    informe = informar_coeficientes(Coeficiente(c) for c in coeficientes_unidades)
+    coeficientes: defaultdict[UUID, list[Coeficiente]] = defaultdict(list)
+    #: D3 (tarea 3.8): cuántas unidades de cada edificio no tienen piso.
+    sin_piso: Counter[UUID] = Counter()
+    for unidad in sesion.execute(
+        text(
+            "SELECT complejo_id, coeficiente::text AS coeficiente, piso IS NULL AS sin_piso "
+            "FROM unidad WHERE complejo_id = ANY(CAST(:ids AS uuid[]))"
+        ),
+        ids,
+    ):
+        coeficientes[unidad.complejo_id].append(Coeficiente(unidad.coeficiente))
+        sin_piso[unidad.complejo_id] += int(unidad.sin_piso)
 
     #: D7 (tarea 4.5): un grupo parcial DESACTIVADO no exige miembros — el
     #: paso "grupos" sólo mira los activos (escenario "Un grupo desactivado
     #: no reclama unidades").
-    grupos_parciales = (
+    grupos_incompletos: set[UUID] = set()
+    for grupo in sesion.execute(
+        text(
+            "SELECT g.complejo_id, g.modo_de_coeficientes, count(gu.unidad_id) AS miembros, "
+            "array_agg(gu.coeficiente::text) AS coeficientes "
+            "FROM grupo_de_reparto g LEFT JOIN grupo_unidad gu ON gu.grupo_id = g.id "
+            "WHERE g.complejo_id = ANY(CAST(:ids AS uuid[])) AND NOT g.es_generales AND g.activo "
+            "GROUP BY g.id, g.complejo_id, g.modo_de_coeficientes"
+        ),
+        ids,
+    ):
+        if grupo.miembros == 0 or (
+            grupo.modo_de_coeficientes == "propios"
+            and informar_coeficientes(Coeficiente(c) for c in grupo.coeficientes)["estado"]
+            == "fuera_de_tolerancia"
+        ):
+            grupos_incompletos.add(grupo.complejo_id)
+
+    con_categorias = set(
         sesion.execute(
             text(
-                "SELECT id, modo_de_coeficientes FROM grupo_de_reparto "
-                "WHERE complejo_id=:id AND NOT es_generales AND activo"
+                "SELECT DISTINCT complejo_id FROM categoria_de_gasto "
+                "WHERE complejo_id = ANY(CAST(:ids AS uuid[])) AND activa"
             ),
-            {"id": complejo_id},
-        )
-        .mappings()
-        .all()
+            ids,
+        ).scalars()
     )
-    paso_grupos = "hecho"
-    for grupo in grupos_parciales:
-        miembros = (
-            sesion.execute(
-                text("SELECT coeficiente::text FROM grupo_unidad WHERE grupo_id=:id"),
-                {"id": grupo["id"]},
-            )
-            .scalars()
-            .all()
+    con_configuracion = set(
+        sesion.execute(
+            text(
+                "SELECT DISTINCT complejo_id FROM configuracion_versionada "
+                "WHERE complejo_id = ANY(CAST(:ids AS uuid[])) AND vigente_desde <= :hoy"
+            ),
+            {**ids, "hoy": hoy},
+        ).scalars()
+    )
+
+    return {
+        complejo.id: _armar_resumen(
+            complejo,
+            coeficientes=coeficientes[complejo.id],
+            unidades_sin_piso_completo=sin_piso[complejo.id],
+            grupos_completos=complejo.id not in grupos_incompletos,
+            tiene_categorias=complejo.id in con_categorias,
+            tiene_configuracion=complejo.id in con_configuracion,
         )
-        if not miembros:
-            paso_grupos = "falta"
-            break
-        if grupo["modo_de_coeficientes"] == "propios":
-            informe_grupo = informar_coeficientes(Coeficiente(c) for c in miembros)
-            if informe_grupo["estado"] == "fuera_de_tolerancia":
-                paso_grupos = "falta"
-                break
+        for complejo in complejos
+    }
 
-    categorias_activas = sesion.execute(
-        text("SELECT count(*) FROM categoria_de_gasto WHERE complejo_id=:id AND activa"),
-        {"id": complejo_id},
-    ).scalar_one()
 
-    #: D3 (tarea 3.8): mismo prefijo de índice que 3.5 (`administracion_id`,
-    #: `complejo_id` de `uq_unidad_identificador`, vía RLS + este filtro).
-    unidades_sin_piso_completo = sesion.execute(
-        text("SELECT count(*) FROM unidad WHERE complejo_id=:id AND piso IS NULL"),
-        {"id": complejo_id},
-    ).scalar_one()
+def _armar_resumen(
+    complejo: ComplejoLeido,
+    *,
+    coeficientes: Sequence[Coeficiente],
+    unidades_sin_piso_completo: int,
+    grupos_completos: bool,
+    tiene_categorias: bool,
+    tiene_configuracion: bool,
+) -> dict[str, Any]:
+    cantidad_unidades = len(coeficientes)
+    informe = informar_coeficientes(coeficientes)
     ubicacion_completa = (
         complejo.provincia_id is not None
         and complejo.departamento_id is not None
@@ -350,11 +381,9 @@ def resumen_edificio(sesion: Session, complejo_id: UUID, hoy: date) -> dict[str,
             if cantidad_unidades > 0 and informe["estado"] in ("ok", "advertencia")
             else "falta"
         ),
-        "grupos": paso_grupos,
-        "categorias": "hecho" if categorias_activas > 0 else "falta",
-        "intereses_y_vencimiento": (
-            "hecho" if configuracion_vigente(sesion, complejo_id, hoy) is not None else "falta"
-        ),
+        "grupos": "hecho" if grupos_completos else "falta",
+        "categorias": "hecho" if tiene_categorias else "falta",
+        "intereses_y_vencimiento": "hecho" if tiene_configuracion else "falta",
         "saldos_previos": "hecho" if complejo.estado_migracion != "pendiente" else "falta",
     }
 
@@ -367,6 +396,7 @@ def resumen_edificio(sesion: Session, complejo_id: UUID, hoy: date) -> dict[str,
         "calle_y_numero": complejo.calle_y_numero,
         "pisos": complejo.pisos,
         "subsuelos": complejo.subsuelos,
+        "cuit": complejo.cuit,
         "cantidad_unidades": cantidad_unidades,
         "unidades_sin_piso_completo": unidades_sin_piso_completo,
         "estado_migracion": complejo.estado_migracion,

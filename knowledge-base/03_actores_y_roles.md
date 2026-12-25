@@ -55,7 +55,8 @@ por edificio.
 
 SA: super admin; AP: administrador principal; AE: administrador por edificio; CP/CE: contador principal
 o por edificio; AX: auxiliar; CO: consejo; VP/VI: vecino propietario o inquilino. Cada permiso se
-comprueba dentro del alcance de la asignación. Las 16 acciones conservan su nombre en el dominio.
+comprueba dentro del alcance de la asignación. Son 25 acciones y conservan su nombre en el
+dominio (`backend/src/proptech_core/acceso/dominio/permisos.py`).
 
 | Acción | SA | AP | AE | CP | CE | AX | CO | VP | VI |
 |---|---|---|---|---|---|---|---|---|---|
@@ -77,6 +78,16 @@ comprueba dentro del alcance de la asignación. Las 16 acciones conservan su nom
 | Ver configuración del edificio | Sí | Sí | Sí | Sí | Sí | Sí | Sí | No | No |
 | Corregir un movimiento | Sí | Sí | No | No | No | No | No | No | No |
 | Ver personal (jerárquico) | Sí | Sí | No | No | No | No | No | No | No |
+| Importar padrón y saldos | Sí | Sí | Sí | No | No | No | No | No | No |
+| Aceptar diferencias de saldos | Sí | Sí | No | No | No | No | No | No | No |
+| Confirmar saldos iniciales | Sí | Sí | No | No | No | No | No | No | No |
+| Ajustar un saldo inicial | Sí | Sí | No | No | No | No | No | No | No |
+| Ver liquidaciones | Sí | Sí | Sí | Sí | Sí | No | Sí | No | No |
+| Ver morosidad | Sí | Sí | Sí | Sí | Sí | Sí | Sí | No | No |
+| Exportar morosidad | Sí | Sí | Sí | Sí | Sí | No | No | No | No |
+
+**Con permiso pero sin operación todavía**: condonar intereses y dar de baja deuda (10b), y aceptar alertas no
+bloqueantes (las advertencias de R34 se informan, no se aceptan). La matriz ya dice quién podrá.
 
 **Ver personal** (2d `sesion-sin-persona`, D-135): sólo super admin y administrador principal, evaluada
 sin complejo. Para el administrador principal, `GET /api/personal` filtra en la API a quienes tienen
@@ -116,9 +127,10 @@ admin y administrador principal; el administrador del edificio recibe 403); dist
 acción de emitir (`emitir_y_distribuir_liquidacion`); registrar un cargo cobrado de menos, `corregir_movimiento`
 (super admin y administrador principal).
 
-Contador, auxiliar y consejo no escriben. Las lecturas contables se construyen con sus módulos (6,
-7, 10a y 12). El inquilino sólo ve ordinarias, también al descargar comprobantes: el 2.2a construyó
-el vínculo y el dominio; los cambios 6, 7 y 11 deben aplicar ese filtro.
+Contador, auxiliar y consejo no escriben. Las lecturas contables de gastos (6 y 6c), liquidaciones (7)
+y morosidad (10a) ya existen; la vista propia del consejo es el 12. El inquilino sólo ve ordinarias: el 2.2a
+construyó el vínculo y el dominio, el 7 ya lo aplica al enlace del PDF de la expensa y el 11 tiene que
+aplicarlo en el portal.
 
 **P20 sigue abierta**: D-106 fija quién ejecuta una condonación (super admin o administrador principal),
 pero falta decidir si un monto exige además la aprobación del consejo. R41 sigue siendo propuesta;
@@ -145,6 +157,10 @@ de base antes de verificar la firma. Quien lo emite (`POST .../documentos/{id}/e
 identidad y decide del lado del servidor quién recibe qué: el propietario las dos variantes del PDF y el
 inquilino sólo la `sin_extraordinaria` (D-106).
 
+**Y una cuarta, desde H-024 del 8**: `GET /api/comprobantes/descarga?token=` (y su par en la web,
+`GET /comprobantes/descarga`) entrega el comprobante de un pago con la misma firma y el mismo vencimiento. El
+token lleva su tipo adentro: uno de expensa no sirve para un comprobante, ni al revés.
+
 **Desde el cierre del 2a (15/10/2026)** existen, entre otras, estas rutas de dominio
 (`backend/src/proptech_api/complejos.py`), y las tres **exigen identidad** (`Depends(identidad_actual)`)
 y sesión con tenant (`Depends(sesion_con_tenant)`): ninguna es pública.
@@ -157,7 +173,8 @@ y sesión con tenant (`Depends(sesion_con_tenant)`): ninguna es pública.
   o `consejo` por edificio. Rechaza `nivel`, `vinculo` y `unidad_id` con 422; duplicar el perfil da 409
   (RR-1). R5 del 2a se cerró en la tarea 4.2.
 
-El 3a sumó las demás rutas de configuración y el 3b sus siete pantallas. El 2.2a no agregó rutas.
+El 3a sumó las demás rutas de configuración y el 3b sus siete pantallas. El 2.2a no agregó rutas. La lista
+completa de hoy está en [17_referencia_de_la_api.md](17_referencia_de_la_api.md).
 
 **Desde el cierre del 2b (22/10/2026, D-107, D-108), el login está construido y `identidad_actual`
 resuelve la persona real por el token de Clerk** (ya no inyectada salvo en tests):

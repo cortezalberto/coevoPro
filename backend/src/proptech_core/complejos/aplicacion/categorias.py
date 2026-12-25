@@ -27,6 +27,7 @@ class _Edicion(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid", frozen=True)
     nombre: str
     activa: bool
+    obligatorio_mensual: bool
 
 
 def _bloquear_edificio(sesion: Session, complejo_id: UUID) -> None:
@@ -48,7 +49,8 @@ def listar_categorias(
         dict(f)
         for f in sesion.execute(
             text(
-                "SELECT id, complejo_id, clave, nombre, orden, activa FROM categoria_de_gasto "
+                "SELECT id, complejo_id, clave, nombre, orden, activa, obligatorio_mensual "
+                "FROM categoria_de_gasto "
                 "WHERE complejo_id=:id AND (NOT :solo OR activa) ORDER BY orden"
             ),
             {"id": complejo_id, "solo": solo_activas},
@@ -123,7 +125,8 @@ def editar_categoria(
         fila = (
             sesion.execute(
                 text(
-                    "SELECT complejo_id, clave, nombre, activa FROM categoria_de_gasto "
+                    "SELECT complejo_id, clave, nombre, activa, obligatorio_mensual "
+                    "FROM categoria_de_gasto "
                     "WHERE id=:id FOR UPDATE"
                 ),
                 {"id": categoria_id},
@@ -135,7 +138,12 @@ def editar_categoria(
             raise NoEncontrado()
         try:
             entrada = _Edicion.model_validate(
-                {"nombre": fila["nombre"], "activa": fila["activa"], **cambios}
+                {
+                    "nombre": fila["nombre"],
+                    "activa": fila["activa"],
+                    "obligatorio_mensual": fila["obligatorio_mensual"],
+                    **cambios,
+                }
             )
             CategoriaDeGasto(clave=fila["clave"], nombre=entrada.nombre)
         except ValidationError as error:
@@ -144,7 +152,10 @@ def editar_categoria(
         if not campos:
             return
         sesion.execute(
-            text("UPDATE categoria_de_gasto SET nombre=:nombre, activa=:activa WHERE id=:id"),
+            text(
+                "UPDATE categoria_de_gasto SET nombre=:nombre, activa=:activa, "
+                "obligatorio_mensual=:obligatorio_mensual WHERE id=:id"
+            ),
             {**entrada.model_dump(), "id": categoria_id},
         )
 

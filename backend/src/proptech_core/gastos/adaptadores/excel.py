@@ -19,6 +19,11 @@ class PlanillaInvalida(Exception):
     """El archivo no es una planilla legible (no es xlsx, está corrupta)."""
 
 
+#: Cuántas filas se leen como mucho: el tope del caso de uso y una más, para que vea que se pasó
+#: sin recorrer una planilla enorme.
+_FILAS_A_LEER = 2001
+
+
 class LectorDePlanillaExcel:
     def leer(self, contenido: bytes) -> list[FilaCargoImportada]:
         try:
@@ -30,7 +35,8 @@ class LectorDePlanillaExcel:
             if hoja is None:
                 return []
             filas: list[FilaCargoImportada] = []
-            for numero, fila in enumerate(hoja.iter_rows(min_row=2, max_col=3), start=2):
+            leidas = hoja.iter_rows(min_row=2, max_row=1 + _FILAS_A_LEER, max_col=3)
+            for numero, fila in enumerate(leidas, start=2):
                 valores = [c.value for c in fila]
                 while len(valores) < 3:
                     valores.append(None)

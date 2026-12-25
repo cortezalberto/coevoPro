@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { cleanup, render as renderOriginal, screen, within } from "@testing-library/react";
+import { cleanup, render as renderOriginal, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -189,7 +189,8 @@ describe("pantalla del ajuste de saldo inicial", () => {
     expect((await screen.findByRole("alert")).textContent).toContain(
       "No podés ajustar saldos en este edificio.",
     );
-    expect(screen.queryByRole("dialog")).toBeNull();
+    // La confirmación se cierra en un efecto, un render después del aviso.
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(screen.queryByRole("region", { name: "Ajuste registrado" })).toBeNull();
     // Lo cargado no se pierde.
     expect((ahi(screen.queryByLabelText("Importe")) as HTMLInputElement).value).toBe("5000,00");

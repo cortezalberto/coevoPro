@@ -16,8 +16,8 @@ mercado de arranque es **Mendoza**.
 ## Estado
 
 - **Cambio 1a `infraestructura-base` archivado** (09/10/2026): el proyecto levanta con
-  `cd infra && docker compose up --build` (ver README), con CI en GitHub Actions. Todavía no hay
-  dominio: sólo el esqueleto y `/api/salud`.
+  `infra/arrancar.sh up --build` (ver README), con CI en GitHub Actions. Era sólo el esqueleto y
+  `/api/salud`; el dominio llegó con los cambios de abajo.
 - **Cambio 1b `arranque-del-sistema` archivado** (11/10/2026): configuración, `Dinero`, parámetros y semilla validada.
 - **Cambio 1c `cola-logs-y-respaldos` archivado** (14/10/2026): Redis, worker ARQ con reintentos e
   idempotencia, logs estructurados en JSON, número de seguimiento (`request_id`) de punta a punta,
@@ -174,7 +174,8 @@ mercado de arranque es **Mendoza**.
   el flujo de cinco roles; auditor APROBADO con el CI verde del PR #7 (sin mergear al archivar). Deuda
   DE-1 a DE-12 en la ficha 3f de `knowledge-base/12_fichas_de_changes.md`.
 - **6c `pantallas-de-gastos`** (C-30, MEDIUM, D-144, 31/10/2026): las pantallas de HU-A3 y HU-A3b sobre
-  la API del 6, de Juan Cruz, por proponer; cierra D12 del 6. Juan Cruz hace C-28 después del 6c, y el
+  la API del 6, **construidas por Claude el 25/12/2026** a pedido de Alberto (D-170), sin revisión
+  independiente ni archivar; cierra D12 del 6. Juan Cruz hace C-28 después del 6c, y el
   bloque del libro de C-28 vuelve a C-28 (D-152).
 - **Cambio 4c `intereses-saldo-inicial-y-moroso` archivado** (11/11/2026, CRITICAL, D-152 a D-154): el
   primero construido entero con Rein, en tres historias de `HISTORIAS.md` y sin rompedor (D-152). H-004:
@@ -220,21 +221,17 @@ mercado de arranque es **Mendoza**.
 - **Próximo**: el **10b** `condonacion-judicial-y-libre-deuda` en el camino crítico; el 9 `extracto-bancario` y el 4d
   `cambio-de-titular` ya pueden ir; los de deuda adelantada en paralelo.
   Antes de cada cambio, orquestador y constructor leen `knowledge-base/15_lecciones.md`.
-- Preguntas abiertas (la lista P, completa en `knowledge-base/10_preguntas_abiertas.md`): el edificio piloto (P1), el precio (P8), los
-  extractos de Mendoza (P9), el modo de redondeo (P10), el cambio de titular (P11), la inscripción
-  ante la AAIP (P12), el acceso de soporte (P13), el plazo del libre deuda (P14), los ingresos mayores que los gastos
-  (P15), la parte de las unidades del consorcio (P16), el IVA (P17), el doble vencimiento (P19), quién
-  aprueba una condonación (P20), los umbrales de R23 y R30 (P21) quién usa el editor de reglas (P22),
-  los casos de borde para decidir antes de su cambio (P24 a P41), la validación de los valores de
-  plata (P42), el contenido derivado de ProTecc (P43), la licencia (P44), las entrevistas a
-  administradores (P45) y los nombres propios en el repo (P46), ramas o turnos con dos desarrolladores
-  (P47), doble factor para el personal (P49) y borrar el usuario de Clerk al quitar la última
-  asignación (P50); las del 4 partido (P51 a P56 para Juani, P57 a P60 para Alberto) y P70 (mapa
-  interactivo de ubicación, sin fecha). P48 resuelta en D-099 (selector); P61 a P69 (ubicación, pisos,
-  `/personal` jerárquica, cuentas de Mailinator, alcance de acceso y grupos) resueltas en D-128 y
-  D-127 al cerrar el 3c. P18 conserva D-096, acotado por D-108 a "única por administración"; la matriz
-  de P23 fue reemplazada por D-106. P12 quedó cerrada para autenticación en D-107; sigue abierta para
-  la base de negocio.
+- Preguntas **abiertas** (la lista completa, con las resueltas y su decisión, está en
+  `knowledge-base/10_preguntas_abiertas.md`): el edificio piloto (P1), el precio (P8), los extractos de
+  Mendoza (P9), la inscripción ante la AAIP (P12, frena el despliegue con datos reales, D-163), el acceso de
+  soporte (P13), el plazo del libre deuda (P14), los ingresos mayores que los gastos (P15), la parte de las
+  unidades del consorcio (P16), el IVA (P17), quién aprueba una condonación (P20), quién usa el editor de
+  reglas (P22), los casos de borde (P25, P27, P28, P30, P32 y P41), la validación de los valores de plata
+  (P42), el contenido derivado de ProTecc (P43), la licencia (P44), las entrevistas a administradores (P45),
+  los nombres propios en el repo (P46), ramas o turnos con dos desarrolladores (P47), doble factor para el
+  personal (P49), borrar el usuario de Clerk al quitar la última asignación (P50), el cambio de titular (P51
+  y P52), las del Excel de Alberto (P57 a P60), el mapa interactivo (P70) y gestionar el personal de abajo
+  (P71).
 
 ## Stack Tecnológico
 
@@ -243,9 +240,10 @@ mercado de arranque es **Mendoza**.
 - **Frontend**: Next.js (App Router) + TypeScript, áreas de super admin/administrador, contador, auxiliar, consejo y vecino,
   instalable como PWA. El servidor de Next guarda el token; el navegador nunca lo ve (D-036). Sin app nativa. Toda interfaz pasa por la skill **impeccable**.
 - **Monolito modular** (D-040): `backend/src/proptech_core` con los módulos `complejos`, `acceso`,
-  `gastos`, `liquidacion`, `cuenta_corriente`, `pagos`, `avisos`, `politicas` (el motor de reglas,
-  `knowledge-base/13_motor_de_reglas.md`) y `compartido`, cada uno con
-  `dominio/` (reglas puras) · `aplicacion/` (casos de uso) · `puertos.py` · `adaptadores/`. Lo usan
+  `importacion`, `gastos`, `liquidacion`, `cuenta_corriente`, `pagos` y `compartido`, y dos que todavía no
+  existen: `avisos` (13) y `politicas` (6b, el motor de reglas, `knowledge-base/13_motor_de_reglas.md`).
+  Cada uno tiene `dominio/` (reglas puras) y `aplicacion/` (casos de uso); `puertos.py` y `adaptadores/`
+  sólo donde hacen falta, por ejemplo ante un sistema externo (D-120). Lo usan
   `proptech_api` (routers FastAPI) y `proptech_worker` (tareas). Los módulos se hablan sólo por
   `aplicacion`. Frontend en `web/`, despliegue en `infra/`.
 - **Puerto de políticas** (D-064): las reglas propias de cada edificio entran por un puerto en
@@ -278,7 +276,7 @@ subir secretos, datos personales ni el material de Alberto (`especificacion/` es
 | `knowledge-base/07_flujos_principales.md` | Flujos extremo a extremo, con sus casos de error | Se reescribe |
 | `knowledge-base/08_arquitectura_propuesta.md` | Patrones, estructura de directorios, seguridad y variables de entorno | Se reescribe |
 | `knowledge-base/09_decisiones_y_supuestos.md` | D-001 en adelante, con lo descartado y el porqué; supuestos (SU) | **Sólo se agrega** |
-| `knowledge-base/10_preguntas_abiertas.md` | Inconsistencias (IN) y preguntas abiertas (P1 a P48), con la sección "Para Alberto" | Se reescribe |
+| `knowledge-base/10_preguntas_abiertas.md` | Inconsistencias (IN) y preguntas abiertas (P1 a P71), con la sección "Para Alberto" | Se reescribe |
 | `knowledge-base/11_glosario.md` | El idioma común. El código usa estos nombres, en español | Se reescribe |
 | `knowledge-base/12_fichas_de_changes.md` | El detalle de cada cambio del roadmap (objetivo, reglas, dependencias, qué prueba el rompedor) | Se reescribe |
 | `knowledge-base/13_motor_de_reglas.md` | El puerto de políticas (D-064) y GoRules ZEN con editor visual y validador propio (D-066, D-067): contrato, qué hace bien ZEN y su riesgo real, versiones, fallas y dónde entra en el roadmap | Se reescribe |
@@ -286,6 +284,11 @@ subir secretos, datos personales ni el material de Alberto (`especificacion/` es
 | `HISTORIAS.md` | El backlog de Juani con Rein: cada historia, sus criterios, el SHA de su aceptación y la evidencia | Se reescribe |
 | `knowledge-base/15_lecciones.md` | Lo que cada cambio enseñó sobre cómo se rompe el sistema; lo leen orquestador y constructor antes de empezar | **Sólo se agrega** |
 | `knowledge-base/16_proyecto_final.md` | Fases posteriores al MVP con su criterio de entrada | Se reescribe |
+| `knowledge-base/17_referencia_de_la_api.md` | Todas las rutas de la API de hoy, con su permiso y sus errores | Se reescribe |
+| `knowledge-base/18_pantallas_de_la_web.md` | Las pantallas de hoy, quién las ve y desde dónde se llega | Se reescribe |
+| `knowledge-base/19_operacion.md` | Levantar, configurar, respaldar, restaurar y revisar el sistema; worker y CI | Se reescribe |
+| `knowledge-base/20_mapa_del_codigo.md` | En qué archivo está cada cosa: backend, web, tests, configuración y migraciones | Se reescribe |
+| `PRODUCT.md` · `DESIGN.md` | Para quién y con qué tono es la interfaz, y su sistema visual (skill impeccable) | Se reescribe |
 | `CHANGES.md` | **Todos los cambios en orden, con su estado** (los del roadmap y los de deuda adelantada, D-138): arrancá cada propose desde ahí y desde la ficha de `12_fichas_de_changes.md` | Se reescribe |
 
 Si algo que vas a hacer contradice uno de estos archivos, **pará y preguntale a Juani (o a Alberto,
@@ -297,8 +300,8 @@ vieja.
 **insumo, no verdad**: cuando contradice a `knowledge-base/`, gana `knowledge-base/`. El código
 original de la especificación se descartó (D-002) y no se usa.
 
-> ⚠️ Resolver las preguntas de prioridad alta de `knowledge-base/10_preguntas_abiertas.md` (P1, P9 a
-> P11, P19, entre otras) antes de arrancar un cambio que dependa de ellas: cada ficha de
+> ⚠️ Resolver las preguntas de prioridad alta de `knowledge-base/10_preguntas_abiertas.md` (P1, P9
+> y P42, entre otras) antes de arrancar un cambio que dependa de ellas: cada ficha de
 > `12_fichas_de_changes.md` dice "Bloqueado por" con las que le tocan.
 
 ## Skills Disponibles
@@ -322,10 +325,10 @@ Cargá la skill correspondiente al contexto ANTES de escribir código.
 El plan de implementación completo está en [CHANGES.md](CHANGES.md), con el detalle de cada cambio
 en [knowledge-base/12_fichas_de_changes.md](knowledge-base/12_fichas_de_changes.md). Resumen:
 
-- **Total**: 30 cambios (D-088, más el 2 partido en 2a, 2b y 2c por D-097, el 3 en 3a y 3b, el
+- **Total**: 31 cambios (D-088, más el 2 partido en 2a, 2b y 2c por D-097, el 3 en 3a y 3b, el
   2.2a de roles agregado por Juani el 20/10/2026, el 4 partido en 4a a 4d por su exploración del
   22/10/2026, el 3c de pulido agregado por Juani el 26/10/2026, y `2d` `sesion-sin-persona` y `3d`
-  `pulido-2`, agregados por Juani al archivar el 3c, D-130), repartidos en M1 Liquida, M2 Cobra
+  `pulido-2`, agregados por Juani al archivar el 3c, D-130, y el 6c `pantallas-de-gastos`, D-144), repartidos en M1 Liquida, M2 Cobra
   y M3 Piloto. Más los siete changes de deuda adelantada, C-23 a C-29 (D-138).
 - **Camino crítico a M1** (reproducir al centavo la última liquidación del piloto):
   `1a → 1b → 1c → 1d → 2a → 3a → 4a → 4b → 4c → 5 → 7` (6 en paralelo desde el 4a si no escribe en
@@ -337,7 +340,7 @@ en [knowledge-base/12_fichas_de_changes.md](knowledge-base/12_fichas_de_changes.
   (OK, D-103, D-104), 3b `pantallas-del-edificio` (OK, 20/10/2026), 2.2a `roles-de-la-empresa`
   (20/10/2026, D-106), 2b `login-y-usuarios` (22/10/2026, D-108), `acceso-de-desarrollo`
   (24/10/2026, D-110, D-111), 4a `cimientos-del-libro` (26/10/2026, D-119), 4b
-  `libro-de-movimientos` (27/10/2026, D-121 a D-126, OK salvo la deuda D8 que bloquea el 7) y 3c
+  `libro-de-movimientos` (27/10/2026, D-121 a D-126, OK salvo la deuda D8, resuelta después en el 7, D-157) y 3c
   `pulido-de-la-configuracion` (28/10/2026, D-128, D-129, tras el PR #2 y la Enmienda E11), 2d
   `sesion-sin-persona` (28/10/2026, D-131 a D-137, migración `0028`) y 3d `pulido-2` (30/10/2026,
   D-139, PR #3, sin migraciones) y 6 `gastos-y-cargos` (30/10/2026, D-140 a D-142, PR #4, migraciones
@@ -353,7 +356,8 @@ en [knowledge-base/12_fichas_de_changes.md](knowledge-base/12_fichas_de_changes.
   demás changes (precedente D-097).
 - **Deuda adelantada, pendientes de proponer** (D-138, 30/10/2026): C-23 a C-29 salvo C-23, C-24 y
   C-27 (archivados), uno por desarrollador; tabla en `CHANGES.md`.
-- **Sigue**: el 10b `condonacion-judicial-y-libre-deuda`.
+- **Sigue**: el 10b `condonacion-judicial-y-libre-deuda` en el camino crítico. También pueden ir el 4d, 6b, 6c,
+  9, 11 y 14.
 
 **Antes de cualquier `/opsx:propose`**: leé `CHANGES.md`, identificá las dependencias del cambio y los
 archivos de "Leer antes" de su ficha en `knowledge-base/12_fichas_de_changes.md`.
@@ -364,7 +368,7 @@ archivos de "Leer antes" de su ficha en `knowledge-base/12_fichas_de_changes.md`
 > el proyecto las **hereda**, no se repiten acá.
 
 **Qué no se corre nunca en este repositorio** (D-093): la base ya existe, está escrita a mano y
-tiene meses de decisiones y un roadmap de 22 cambios. Correr cualquiera de estas herramientas de
+tiene meses de decisiones y un roadmap en marcha. Correr cualquiera de estas herramientas de
 fundación la pisa o la regenera con contenido que no es el nuestro:
 
 - `active-orchestrator`: **tampoco elegir "Regenerar"** si en algún momento lo pregunta. Si la
