@@ -30,7 +30,7 @@ dev = [
   "testcontainers[postgres]==4.15.0",
   "types-pyyaml==6.0.12.20250915",
   "hypothesis==6.177.1",
-  "types-openpyxl==3.1.5.20261017",
+  "types-openpyxl==3.1.5.20261220",
   "pytest-xdist==3.9.0",
   "pypdf==7.4.2",
 ]
