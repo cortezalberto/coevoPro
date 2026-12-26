@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { cleanup, render as renderOriginal, screen, within } from "@testing-library/react";
+import { cleanup, render as renderOriginal, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
@@ -202,7 +202,8 @@ describe("PantallaConfiguracion", () => {
     await usuario.click(screen.getByRole("button", { name: "Guardar" }));
     await screen.findAllByText("Revisá la tasa");
     expect(envio?.get("recargo_segundo_vencimiento")).toBe("2,75");
-    expect(recargo).toHaveProperty("value", "2,75");
+    // La reposición corre en un efecto, después de pintar el error: con la máquina cargada llega tarde.
+    await waitFor(() => expect(recargo).toHaveProperty("value", "2,75"));
   });
 
   it("sin configuración vigente muestra el estado y permite crear la primera versión", () => {
