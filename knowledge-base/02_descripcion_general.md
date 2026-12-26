@@ -41,7 +41,7 @@ e `infra/compose.yaml` el 25/12/2026, con el cambio 10a archivado y el 6c en `ma
 | Frontend · gestor de paquetes | pnpm | 12.10.1 | `web/package.json` (`packageManager`) |
 | Frontend · lint y formato | Biome | 2.6.11 | `web/package.json` |
 | Frontend · tests | Vitest | 5.1.2 (con Vite fijado en 7.3.7, D-051) | `web/package.json` |
-| Frontend · tests de componentes | @testing-library/react + @testing-library/user-event + @testing-library/dom | 16.3.3 / 14.6.15 / 10.4.2, con `jsdom` 30.1.3 como entorno | `web/package.json` |
+| Frontend · tests de componentes | @testing-library/react + @testing-library/user-event + @testing-library/dom | 16.3.3 / 14.6.15 / 10.4.2, con `jsdom` 31.3.0 como entorno | `web/package.json` |
 | Frontend · accesibilidad automática | axe-core | 4.14.1 (jsdom para estructura y nombres; el navegador real para contraste) | `web/package.json` |
 | Frontend · navegador real (e2e) | Playwright (`@playwright/test`) | 1.66.1, sólo Chromium | `web/package.json` |
 | Frontend · tipografía | Source Sans 3 (`@fontsource/source-sans-3`) | 5.3.2, servida desde la propia web (D10 del design del 3b) | `web/package.json` |
@@ -49,7 +49,7 @@ e `infra/compose.yaml` el 25/12/2026, con el cambio 10a archivado y el 6c en `ma
 | Frontend · API falsa de los tests | tsx | 4.23.16 | `web/package.json` |
 | Infraestructura · orquestación | Docker Compose, proyecto `proptech` | sin versión (CLI del host) | `infra/compose.yaml` |
 | Backend · verificación de token | pyjwt[crypto] | 2.15.1 (exacta) | `backend/pyproject.toml` |
-| Backend · sobres de invitación | cryptography | 50.0.2 (exacta) | `backend/pyproject.toml` |
+| Backend · sobres de invitación | cryptography | 51.0.1 (exacta) | `backend/pyproject.toml` |
 | Frontend · autenticación | `@clerk/nextjs` | 7.15.3 | `web/package.json` |
 | Frontend · autenticación (i18n) | `@clerk/localizations` | 4.30.0 | `web/package.json` |
 
