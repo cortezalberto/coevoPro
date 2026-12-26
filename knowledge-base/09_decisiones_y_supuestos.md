@@ -3556,3 +3556,12 @@ registrado como tal en su momento.)*
 - **Sin probar**: el ingreso con una cuenta real de Clerk; las pruebas usan un token firmado en local.
 - **Descartado**: mergear cada pull request por separado; fijar Clerk y PostgreSQL en la versión anterior.
 - **Quién**: Alberto pidió la corrección; juntar las menores lo eligió Claude.
+
+## D-173 · `cryptography` 51 y `jsdom` 31 entran; Python 3.15, Node 26 y TypeScript 7 esperan
+
+- **Contexto**: D-172 dejó los saltos mayores a consultar.
+- **Decisión**: Alberto aprobó (25/12/2026) subir `cryptography` a la 51 y `jsdom` a la 31, y mergearlas con las pruebas
+  en verde. Los pull requests de Python 3.15, Node 26, `@types/node` 26 y TypeScript 7 quedan abiertos.
+- **Por qué**: `cryptography` cifra los sobres de invitación y verifica la clave de Clerk, y `jsdom` se usa sólo en las
+  pruebas. Los otros cambian la base del sistema, y TypeScript 7 está descartado por D-051.
+- **Quién**: Alberto, sobre la recomendación de Claude.
