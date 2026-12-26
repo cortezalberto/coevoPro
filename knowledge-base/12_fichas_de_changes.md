@@ -1044,14 +1044,15 @@ D-153).
 | D12 | El change de pantallas de HU-A3/HU-A3b no tiene nombre ni lugar en el roadmap (D-140) | Resuelta en D-144: **6c** `pantallas-de-gastos` (C-30), Juan Cruz |
 | D13 | Faltan el revisor del plan, el rompedor y el auditor de Emiliano, y su RED es de setup (B1) | Aceptada (D-142); la prevención va a C-28 (L-067) |
 
-### 6c · `pantallas-de-gastos` · MEDIUM · en `main`, sin archivar (25/12/2026) · C-30
+### 6c · `pantallas-de-gastos` · MEDIUM · archivado (26/12/2026) · C-30
 
 > **Creada por D-144** (31/10/2026), no por `openspec new`: cierra D12 del 6 y el hueco de D-140. La
 > tenía asignada **Juan Cruz**.
 >
 > **Construido por Claude el 25/12/2026** a pedido de Alberto (D-170), con las maquetas aprobadas por él, y
 > en `main` desde ese día (PR #16 de `cortezalberto/coevoPro`, CI verde). Alberto decidió no esperar la revisión de
-> otra persona (D-171), así que el "auditor da APROBADO" de esta ficha **no se cumplió**. Falta archivarlo. D1 (los topes de la
+> otra persona (D-171), así que el "auditor da APROBADO" de esta ficha **no se cumplió** y la revisión sigue
+> pendiente. D1 (los topes de la
 > importación) quedó resuelta en D-168.
 
 - **Objetivo**: que el administrador cargue y apruebe gastos y cargos particulares desde la web, sin
@@ -2172,8 +2173,8 @@ prueba de humo que daba falsos resultados (L-105), el "Total" cortado y la pági
 liquidación (`web/e2e/liquidacion-anchos.spec.ts`), el aviso de emisión que no decía que se puede anular, los textos de
 "Mis edificios" sobre la ubicación, el comentario de `salida_worker` y la excepción de versión de Next.
 
-Queda una: las capturas `emitir.png`, `emitida.png` y `preliquidacion.png` del manual funcional son de antes de esos
-cambios.
+Las capturas `preliquidacion.png`, `controles.png`, `emitir.png` y `emitida.png` del manual funcional se sacaron de
+nuevo el 26/12/2026, ya con esos cambios.
 
 ## Pendientes de arranque
 

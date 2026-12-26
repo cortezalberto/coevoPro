@@ -173,10 +173,10 @@ mercado de arranque es **Mendoza**.
   mensaje y un código propios por familia de error (0 a 9 y 130), sin traceback. Construyó Giuliano con
   el flujo de cinco roles; auditor APROBADO con el CI verde del PR #7 (sin mergear al archivar). Deuda
   DE-1 a DE-12 en la ficha 3f de `knowledge-base/12_fichas_de_changes.md`.
-- **6c `pantallas-de-gastos`** (C-30, MEDIUM, D-144, 31/10/2026): las pantallas de HU-A3 y HU-A3b sobre
+- **Cambio 6c `pantallas-de-gastos` archivado** (C-30, 26/12/2026, MEDIUM, D-144, D-170, D-171): las pantallas de HU-A3 y HU-A3b sobre
   la API del 6, **construidas por Claude el 25/12/2026** a pedido de Alberto (D-170) y **en `main` desde
   ese día** (PR #16 de `cortezalberto/coevoPro`, CI verde). Entraron sin la revisión de otra persona, por
-  decisión de Alberto (D-171); falta archivar el change. Cierra D12 del 6. Con el 6c en `main`, Juan Cruz ya
+  decisión de Alberto (D-171); se archivó con esa revisión pendiente. Cierra D12 del 6. Con el 6c en `main`, Juan Cruz ya
   puede tomar C-28, y el bloque del libro de C-28 vuelve a C-28 (D-152).
 - **Cambio 4c `intereses-saldo-inicial-y-moroso` archivado** (11/11/2026, CRITICAL, D-152 a D-154): el
   primero construido entero con Rein, en tres historias de `HISTORIAS.md` y sin rompedor (D-152). H-004:
@@ -366,14 +366,15 @@ en [knowledge-base/12_fichas_de_changes.md](knowledge-base/12_fichas_de_changes.
   migraciones `0034` y `0035`), 5 `importacion-desde-excel` (12/11/2026, D-155 y D-156, PR #21,
   migraciones `0036` a `0039`) y 7 `liquidacion-y-emision` (16/11/2026, D-157 a D-162, PR #22, migraciones
   `0040` a `0043`) y 8 `pagos-informados` (18/11/2026, D-163 a D-166, PR #27, migraciones `0044` a `0047`) y 10a `morosidad`
-  (24/11/2026, D-167, PR #28, migraciones `0048` y `0049`).
+  (24/11/2026, D-167, PR #28, migraciones `0048` y `0049`) y 6c `pantallas-de-gastos` (26/12/2026, D-170 y D-171,
+  PR #16 de `cortezalberto/coevoPro`, sin migraciones).
   Las migraciones del 3c son `0025` a `0027`: van después de las del 4a (`0021`, `0022`) y de las del 4b
   (`0023`, `0024`), renumeradas al integrarlo sobre `main`. La numeración 3c y 4a a 4d no renumera los
   demás changes (precedente D-097).
 - **Deuda adelantada, pendientes de proponer** (D-138, 30/10/2026): C-23 a C-29 salvo C-23, C-24 y
   C-27 (archivados), uno por desarrollador; tabla en `CHANGES.md`.
 - **Sigue**: el 10b `condonacion-judicial-y-libre-deuda` en el camino crítico. También pueden ir el 4d, 6b, 9,
-  11 y 14. Al 6c, ya en `main`, le falta archivarse.
+  11 y 14.
 
 **Antes de cualquier `/opsx:propose`**: leé `CHANGES.md`, identificá las dependencias del cambio y los
 archivos de "Leer antes" de su ficha en `knowledge-base/12_fichas_de_changes.md`.
