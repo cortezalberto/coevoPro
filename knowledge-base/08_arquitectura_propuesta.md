@@ -132,7 +132,7 @@ El **reparto por mayor resto** vive en `compartido/reparto.py` y no en `cuenta_c
     autorizados y `sub` con forma de usuario de Clerk; cualquier otra cosa da 401 sin tocar la base.
   - **El servidor de Next guarda el token de sesión** (D-036, el `__session` de Clerk es legible desde
     el navegador por 60 s; D-108 lo acota con Caddy sin `/api/*` público y CSP estricta con nonce) y
-    **también recibe `CLERK_SECRET_KEY`** (E16: `clerkMiddleware` de `@clerk/nextjs` 7.9.19 lo exige
+    **también recibe `CLERK_SECRET_KEY`** (E16: `clerkMiddleware` de `@clerk/nextjs` 7.15.3 lo exige
     aun verificando sin red). Hablan con Clerk el worker (invitaciones) y el servidor de Next (sesión);
     **la API nunca**.
   - **Caddy deja de publicar `/api/*`** salvo `/api/salud` (`infra/Caddyfile`): toda la API queda

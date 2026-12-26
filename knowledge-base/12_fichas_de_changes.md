@@ -1790,9 +1790,8 @@ sobre el rebase (WSL, 31/10/2026): unitarios 2631 pasan, integración 2192 pasan
     `:171-176`. Falta una decisión de UI antes de construir.
   - El recuadro de Clerk en `/ingresar` (2d): tarjeta dentro de tarjeta, encabezado cortado,
     placeholder truncado (`web/src/app/ingresar/Pantalla.tsx:22-30`).
-  - Sacar las excepciones de la cuarentena de pnpm cuando cumplan la antigüedad
-    (`acceso-de-desarrollo`, BE-6/AR-8): `web/pnpm-workspace.yaml:7-21` excluye `next@16.4.3`, nueve
-    `@next/*` y además cuatro `@clerk/*` que la fila original no nombraba.
+  - ~~Sacar las excepciones de la cuarentena de pnpm~~ (`acceso-de-desarrollo`, BE-6/AR-8): **hecho el 25/12/2026**
+    (D-172), `web/pnpm-workspace.yaml` ya no tiene ninguna.
   - Deuda del cierre del 3d (D-139, 30/10/2026; tabla "3d · deuda del cierre"): DA-1 (la ayuda del
     resumen sincronizada con el cálculo de `lectura.py`); DA-2 y DA-4 (la API falsa valida rangos en los
     `PATCH` nuevos y rechaza un `POST` a `/api/complejos/{no-uuid}/…`); DA-6 (test de navegador de la
@@ -2137,7 +2136,7 @@ ese dueño lo propuso el orquestador sin que Juani lo haya firmado todavía, que
 | `SELECT id FROM complejo … LIMIT 1` sin `ORDER BY`, y la comparación no mira la `persona` del ejemplo (DB-4) | La administración de ejemplo tiene un solo complejo; nada la crea con dos | **C-27 `ejemplo-robusto`** (D-138, 30/10/2026); antes: El próximo cambio que toque `ejemplo.py`. Dueño propuesto, no confirmado por Juani |
 | El ejemplo no se puede borrar: `auditoria` y "Generales" lo impiden por diseño (DB-5) | Es la protección correcta; para rehacer el ejemplo se recrea la base de desarrollo | — (se registra para que nadie lo intente borrar por SQL) |
 | `ejemplo.py` escribe con SQL directo en tablas de `acceso` (`persona`, `asignacion_rol`), contra D-021, con el precedente de `escritura.py:59`; y el texto de "Risks" del design no coincide con el código (no verifica que exista un `super_admin` y compara contra la semilla) (AR-6, BE-4, DB-7) | El test de fronteras sólo mira imports, no SQL; la RLS sigue aislando | Un caso de uso en `acceso/aplicacion` que `ejemplo.py` llame, en el próximo cambio que toque `acceso`. Dueño propuesto, no confirmado por Juani. **Cerrada** (verificación del 30/10/2026, D-138): cerrada en el 2d (D-133); `ejemplo.py:41-52` llama a `acceso.aplicacion` y no queda SQL sobre `persona` ni `asignacion_rol` |
-| La cuarentena de dependencias de pnpm (`minimumReleaseAgeExclude`) se salteó para `next@16.4.3` y 9 paquetes `@next/*`, sin el id del CVE ni una decisión que lo registre (BE-6, AR-8) | La subida resuelve un `next build` bloqueado; sacar las entradas cuando 16.4.3 cumpla la antigüedad es barato | **C-26 `pulido-web-3`** (D-138, 30/10/2026; hoy la exclusión también tiene cuatro `@clerk/*`, `web/pnpm-workspace.yaml:7-21`); antes: Quien toque `web/` primero. Dueño propuesto, no confirmado por Juani |
+| La cuarentena de dependencias de pnpm (`minimumReleaseAgeExclude`) se salteó para `next@16.4.3` y 9 paquetes `@next/*`, sin el id del CVE ni una decisión que lo registre (BE-6, AR-8) | La subida resuelve un `next build` bloqueado; sacar las entradas cuando 16.4.3 cumpla la antigüedad es barato | **Cerrada el 25/12/2026** (D-172): se sacaron todas las excepciones; antes: C-26 `pulido-web-3` (D-138) |
 | Falta un test de guarda de que no existen `backend/desarrollo/` ni `infra/compose.desarrollo.yaml` (QA-5) | Hoy no existen (inspección de QA); el spec lo prohíbe | **C-27 `ejemplo-robusto`** (D-138, 30/10/2026); antes: polish futuro. Dueño propuesto, no confirmado por Juani |
 
 > **Cerradas por el 3f** (04/11/2026, D-145): BE-3 y el código único, QA-3 (Redis), QA-2 (M5 a M8 y

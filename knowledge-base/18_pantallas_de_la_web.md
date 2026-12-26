@@ -92,7 +92,7 @@ puede ver.
 La misma dirección muestra dos cosas distintas:
 
 - **Si el período no está emitido**, la preliquidación: los importes, los controles antes de emitir y el botón
-  para emitir. Abrirla no escribe nada.
+  para emitir. Abrirla no escribe nada. El total de cada unidad queda a la vista aunque la tabla se desplace.
 - **Si ya está emitido**, lo guardado: lo que paga cada unidad, el estado de cada PDF, y las acciones de
   distribuir, anular, volver a generar documentos y registrar un cargo cobrado de menos, cada una según su
   permiso.

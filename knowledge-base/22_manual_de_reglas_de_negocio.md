@@ -781,6 +781,38 @@ Un aviso antes del vencimiento y otro si quedó debiendo, una sola vez cada uno,
 
 <sub>Referencia interna: R27, R28, P41</sub>
 
+### Punto 45 · Una factura con un monto raro
+
+**🔵 Propuesta: todavía no está construida**
+
+Cuando el sistema lea las facturas solo, va a comparar el monto con el promedio de los últimos 6 meses de ese proveedor en el edificio. Si es más del doble o menos de la mitad, pide que alguien lo revise antes de aprobarlo.
+
+**Ejemplo**: el ascensor viene costando $ 40.000 por mes. Una factura de $ 85.000 o de $ 15.000 pide revisión; una de $ 60.000 pasa sin aviso. Un proveedor nuevo no se marca, porque no hay con qué comparar.
+
+**Para verificar**: ¿El doble y la mitad les parecen buenos límites, con los aumentos de hoy? ¿Seis meses es mucho o poco?
+
+| ☐ Lo hacemos igual | ☐ Lo hacemos distinto | ☐ No nos pasa |
+|---|---|---|
+| Comentario: | | |
+
+<sub>Referencia interna: R23</sub>
+
+### Punto 46 · La deuda vieja en la expensa nueva
+
+**🟢 Funciona hoy**
+
+La deuda de meses anteriores se muestra aparte, como "saldo anterior". No se vuelve a cobrar: sigue siendo la deuda del mes en que nació. Si el vecino tiene saldo a favor, no se mezcla en ese mismo número.
+
+**Ejemplo**: una unidad debe $ 50.000 de marzo y la expensa de abril es de $ 60.000. Debe $ 110.000 en total: $ 50.000 de saldo anterior y $ 60.000 de abril, sin contar intereses.
+
+**Para verificar**: ¿Muestran la deuda vieja aparte, o la suman al total del mes?
+
+| ☐ Lo hacemos igual | ☐ Lo hacemos distinto | ☐ No nos pasa |
+|---|---|---|
+| Comentario: | | |
+
+<sub>Referencia interna: R06</sub>
+
 ---
 
 ## La lista corta: si sólo hay media hora

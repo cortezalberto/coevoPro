@@ -356,7 +356,8 @@ está mal, se corrige el gasto y se vuelve a abrir.
 2. Mirar el total y el vencimiento. Con **Correr el vencimiento** se cambia sólo ese mes, con su motivo.
 3. Tocar **Confirmar**.
 
-Desde ese momento cada unidad tiene su deuda. Si alguien cambió algo mientras tanto, el sistema no emite y pide
+Desde ese momento cada unidad tiene su deuda. Mientras no se distribuya ni se emita el mes siguiente, se puede anular
+con un motivo; la captura es anterior a ese aviso. Si alguien cambió algo mientras tanto, el sistema no emite y pide
 revisar otra vez.
 
 ### Controlar, distribuir o anular

@@ -226,6 +226,10 @@ mercado de arranque es **Mendoza**.
 - **Documentación para quien no programa** (25/12/2026, PR #17): los manuales 21 a 24 de `knowledge-base/`, con
   capturas y 16 procesos en BPMN. El 22 es para verificar las reglas con inmobiliarias (P42); la fuente sigue
   siendo el 05.
+- **Actualizaciones y arreglos del 25/12/2026** (PR #18 a #21, D-172, D-173): la fundación al día, la prueba de humo
+  sin falsos resultados (L-105), las actualizaciones menores juntas (PostgreSQL 18.7, Redis 8.12.1, Next 16.5.3, Clerk
+  7.15.3, FastAPI 0.168) más `cryptography` 51 y `jsdom` 31, y los anchos de la liquidación. Python 3.15, Node 26 y
+  TypeScript 7 esperan. El ingreso con la versión nueva de Clerk no se probó con una cuenta real.
 - **Próximo**: el **10b** `condonacion-judicial-y-libre-deuda` en el camino crítico; el 9 `extracto-bancario` y el 4d
   `cambio-de-titular` ya pueden ir; los de deuda adelantada en paralelo.
   Antes de cada cambio, orquestador y constructor leen `knowledge-base/15_lecciones.md`.
