@@ -1,7 +1,7 @@
 """D8 (respaldos-2, reemplaza el escenario con `FAKE_PG_DUMP_FALLA` de
 `tests/infra/test_respaldos.py:905-940`, L-019): el escenario "Volcado con
 el rol equivocado" se prueba con `pg_dump` REAL de la imagen
-(`postgres:18.6-trixie`, la misma que usa el servicio `respaldos`) contra la
+(`postgres:18.7-trixie`, la misma que usa el servicio `respaldos`) contra la
 base REAL del test, con las credenciales de `proptech_app`. Corre
 `respaldar.sh` dentro de un contenedor efímero de esa imagen (`docker run
 --rm`), conectando al contenedor de `testcontainers` por
@@ -23,7 +23,7 @@ from ._edificios import BaseDeEdificio
 
 RAIZ = Path(__file__).resolve().parents[3]
 SCRIPT = RAIZ / "infra" / "respaldos" / "respaldar.sh"
-IMAGEN = "postgres:18.6-trixie"
+IMAGEN = "postgres:18.7-trixie"
 
 # El mismo principio que `infra/arrancar.sh` y `compose.yaml` (D7, D3): el
 # contenedor corre con el UID/GID real de quien creó la carpeta del bind

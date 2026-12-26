@@ -158,7 +158,7 @@ async def test_connection_error_real_con_marcador_no_aparece_en_la_salida(
 
     configurar_logs("api")
 
-    contenedor_caido = DockerContainer("redis:8.10.2-trixie").with_exposed_ports(6379)
+    contenedor_caido = DockerContainer("redis:8.12.1-trixie").with_exposed_ports(6379)
     contenedor_caido.start()
     try:
         host = contenedor_caido.get_container_host_ip()

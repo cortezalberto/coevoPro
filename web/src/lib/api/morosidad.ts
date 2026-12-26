@@ -7,10 +7,7 @@
 import { esIdValido, pedirApi, type ResultadoApi } from "./cliente";
 
 export type EtiquetaDeMorosidad =
-  | "moroso_critico"
-  | "con_deuda_vencida"
-  | "deuda_de_intereses"
-  | "bajo_umbral";
+  "moroso_critico" | "con_deuda_vencida" | "deuda_de_intereses" | "bajo_umbral";
 
 export type FilaDeMorosidad = {
   unidad_id: string;

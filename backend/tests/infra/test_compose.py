@@ -146,10 +146,10 @@ def test_env_example_tiene_redis_password() -> None:
 # --- 4.1: servicio Redis (D1) ---
 
 
-def test_redis_imagen_8_10_2_trixie() -> None:
+def test_redis_imagen_8_12_1_trixie() -> None:
     servicios = _compose()["services"]
     assert "redis" in servicios, "falta el servicio redis"
-    assert servicios["redis"]["image"] == "redis:8.10.2-trixie"
+    assert servicios["redis"]["image"] == "redis:8.12.1-trixie"
 
 
 def test_redis_solo_en_red_datos_sin_ports() -> None:

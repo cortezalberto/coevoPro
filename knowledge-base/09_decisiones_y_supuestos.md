@@ -3538,3 +3538,21 @@ registrado como tal en su momento.)*
   para estos dos. El 6c sigue sin archivar. Lo que D-168 a D-170 marcan como "falta que lo revise" sigue pendiente.
 - **Descartado**: esperar a que otra persona del equipo los revisara.
 - **Quién**: Alberto.
+
+## D-172 · Las actualizaciones menores entran juntas, y las mayores se consultan
+
+- **Contexto**: Dependabot abrió quince pull requests en `cortezalberto/coevoPro` y ninguno pasaba el CI. Cambian los
+  mismos archivos, así que de a uno cada merge obliga a rehacer el siguiente.
+- **Decisión**: Alberto pidió corregirlos (25/12/2026). Las nueve actualizaciones menores y de parche entran en una sola
+  rama, con lo que hacía falta para que pasen. Entre ellas, PostgreSQL 18.7, Redis 8.12.1, Caddy 2.11.9, Next 16.5.3,
+  Clerk 7.15.3 y FastAPI 0.168. Python 3.15, Node 26 (con `@types/node` 26), TypeScript 7, `cryptography` 51 y `jsdom` 31
+  esperan su respuesta.
+- **Lo que hubo que cambiar**:
+  - FastAPI sigue fijado, ahora `<0.169`: `_ruta_de` todavía usa un atributo interno (D-091), y su test lo cubre.
+  - Clerk ya no acepta como sesión un token sin la marca `cat` en el encabezado. El token falso de las pruebas no la
+    traía y ahora la lleva. La aplicación no cambió.
+  - PostgreSQL 18.7 guarda en cada columna un sello interno, `pg_attver`, que cambia al recrearla. La prueba que compara
+    el catálogo al bajar y subir migraciones lo saca; todo lo demás se compara igual.
+- **Sin probar**: el ingreso con una cuenta real de Clerk; las pruebas usan un token firmado en local.
+- **Descartado**: mergear cada pull request por separado; fijar Clerk y PostgreSQL en la versión anterior.
+- **Quién**: Alberto pidió la corrección; juntar las menores lo eligió Claude.

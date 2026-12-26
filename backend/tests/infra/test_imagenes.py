@@ -9,7 +9,7 @@ RAIZ = Path(__file__).resolve().parents[3]
 COMPOSE = RAIZ / "infra" / "compose.yaml"
 
 # Exige explícitamente los tres números (mayor.menor.parche). Excepción documentada:
-# PostgreSQL versiona con sólo dos números (`18.6`, no `18.6.0`); ver EXCEPCIONES_DOS_NUMEROS.
+# PostgreSQL versiona con sólo dos números (`18.7`, no `18.7.0`); ver EXCEPCIONES_DOS_NUMEROS.
 PATRON_VERSION_DE_PARCHE = re.compile(r":[0-9]+\.[0-9]+\.[0-9]+[\w.-]*$")
 PATRON_VERSION_DOS_NUMEROS = re.compile(r":[0-9]+\.[0-9]+[\w.-]*$")
 EXCEPCIONES_DOS_NUMEROS = {"postgres"}
@@ -34,7 +34,7 @@ def _imagenes_de_compose() -> dict[str, str]:
 
 def _repo_base(imagen: str) -> str:
     """Nombre del repositorio sin tag ni host/organización (p.ej. `postgres` de
-    `docker.io/library/postgres:18.6-trixie`)."""
+    `docker.io/library/postgres:18.7-trixie`)."""
     repo, _, _tag = imagen.rpartition(":")
     return repo.rsplit("/", 1)[-1]
 
@@ -128,8 +128,8 @@ def test_patron_version_de_parche_rechaza_tags_de_dos_numeros_sin_excepcion() ->
 
 
 def test_patron_version_de_parche_acepta_la_excepcion_de_postgres() -> None:
-    """postgres versiona con dos números (`18.6`, no `18.6.0`); es la única excepción."""
-    assert _version_de_parche_valida("postgres:18.6-trixie")
+    """postgres versiona con dos números (`18.7`, no `18.7.0`); es la única excepción."""
+    assert _version_de_parche_valida("postgres:18.7-trixie")
     assert not _version_de_parche_valida("postgres:18-trixie")
 
 

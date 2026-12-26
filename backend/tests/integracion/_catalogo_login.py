@@ -18,10 +18,14 @@ def catalogo(base: BaseDeEdificio) -> dict[str, Any]:
             foto[tabla] = relacion
             if relacion is None:
                 continue
+            # PostgreSQL 18.7 sella cada columna con `pg_attver`, un número interno que cambia al
+            # recrearla: no es parte del esquema, así que se saca. Las demás opciones se comparan.
             columnas = c.execute(
                 "SELECT a.attname,format_type(a.atttypid,a.atttypmod),a.attnotnull,a.attidentity,"
                 "a.attgenerated,co.collname,pg_get_expr(d.adbin,d.adrelid),a.attstorage,"
-                "a.attcompression,a.attstattarget,a.attoptions,a.attacl::text "
+                "a.attcompression,a.attstattarget,"
+                "ARRAY(SELECT o FROM unnest(a.attoptions) o WHERE o NOT LIKE 'pg_attver=%%'),"
+                "a.attacl::text "
                 "FROM pg_attribute a LEFT JOIN pg_attrdef d "
                 "ON d.adrelid=a.attrelid AND d.adnum=a.attnum "
                 "LEFT JOIN pg_collation co ON co.oid=a.attcollation "

@@ -20,8 +20,8 @@ networks:
     ipam:
       config:
         - subnet: 172.28.0.0/24
-  # Salida a Internet sólo para el worker (M18): los proveedores de email e
-  # IA de cambios posteriores la necesitan. Sin `internal`, y ningún otro
+  # Salida a Internet sólo para el worker (M18): la usa para mandar y
+  # revocar las invitaciones en Clerk (2b). Sin `internal`, y ningún otro
   # servicio está en ella: la base y Redis siguen alcanzables sólo desde
   # `datos`.
   salida_worker:
@@ -42,7 +42,7 @@ volumes:
 services:
   db:
     <<: *logs
-    image: postgres:18.6-trixie
+    image: postgres:18.7-trixie
     command: ["postgres", "-c", "log_line_prefix=%m [%p] %q%a "]
     restart: unless-stopped
     security_opt:
@@ -119,7 +119,7 @@ services:
 
   redis:
     <<: *logs
-    image: redis:8.10.2-trixie
+    image: redis:8.12.1-trixie
     # Primer argumento "redis-server" (no "sh -c ..."): así el entrypoint de
     # la imagen baja a usuario redis (uid 999) con `setpriv`, no `gosu`
     # (hallazgo real, tarea 3.2: `docker-entrypoint.sh` de esta imagen usa
@@ -283,7 +283,7 @@ services:
 
   respaldos:
     <<: *logs
-    image: postgres:18.6-trixie
+    image: postgres:18.7-trixie
     # La misma imagen que `db` (el pg_dump de la misma versión que el
     # servidor, D9). El usuario del HOST, no el uid 999 de la imagen: los
     # archivos del bind mount quedan del dueño real (PROPTECH_UID/GID).
@@ -365,7 +365,7 @@ services:
 
   caddy:
     <<: *logs
-    image: caddy:2.11.7-alpine
+    image: caddy:2.11.9-alpine
     restart: unless-stopped
     # D3: `caddy` se queda root (uid 0, declarado) — con `no-new-privileges`
     # las capacidades de archivo del binario no se aplican (J5 de la

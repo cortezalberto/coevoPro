@@ -10,48 +10,48 @@ e `infra/compose.yaml` el 25/12/2026, con el cambio 10a archivado y el 6c en `ma
 | Backend · lenguaje | Python | 3.14 (`>=3.14,<3.15`) | `backend/pyproject.toml` |
 | Backend · imagen de runtime | `python:3.14.8-slim-trixie` | 3.14.8 | `backend/Dockerfile` |
 | Backend · gestor de paquetes | uv | 0.12.24 | `backend/Dockerfile` (`ghcr.io/astral-sh/uv:0.12.24`) |
-| Backend · framework web | FastAPI | 0.143 (`>=0.143.0,<0.144.0`, fijado `<0.144`: `_ruta_de` usa un atributo interno de esta versión, D-091) | `backend/pyproject.toml` |
-| Backend · servidor ASGI | uvicorn | 0.54 (`>=0.54.0,<0.55.0`) | `backend/pyproject.toml` |
-| Backend · ORM | SQLAlchemy | 2.1 (`>=2.1.4,<2.2.0`) | `backend/pyproject.toml` |
-| Backend · migraciones | Alembic | 1.20 (`>=1.20.0,<1.21.0`) | `backend/pyproject.toml` |
-| Backend · driver de PostgreSQL | psycopg[binary] | 3.3.6 (`>=3.3.6,<3.4.0`) | `backend/pyproject.toml` |
-| Backend · validación | pydantic | 2.14 (`>=2.14,<2.15`) | `backend/pyproject.toml` |
-| Backend · configuración | pydantic-settings | 2.15 (`>=2.15.0,<2.16.0`) | `backend/pyproject.toml` |
-| Backend · lectura de YAML | pyyaml | 6.0.3 (`>=6.0.3,<7`; versión fijada por la deuda técnica del 1c, D-090) | `backend/pyproject.toml` |
+| Backend · framework web | FastAPI | 0.168 (`>=0.168.4,<0.169.0`, fijado `<0.169`: `_ruta_de` usa un atributo interno de esta versión, D-091, D-172) | `backend/pyproject.toml` |
+| Backend · servidor ASGI | uvicorn | 0.58 (`>=0.58.0,<0.59.0`) | `backend/pyproject.toml` |
+| Backend · ORM | SQLAlchemy | 2.1 (`>=2.1.10,<2.2.0`) | `backend/pyproject.toml` |
+| Backend · migraciones | Alembic | 1.20 (`>=1.20.1,<1.21.0`) | `backend/pyproject.toml` |
+| Backend · driver de PostgreSQL | psycopg[binary] | 3.3.10 (`>=3.3.10,<3.4.0`) | `backend/pyproject.toml` |
+| Backend · validación | pydantic | 2.14 (`>=2.14.4,<2.15.0`) | `backend/pyproject.toml` |
+| Backend · configuración | pydantic-settings | 2.16 (`>=2.16.4,<2.17.0`) | `backend/pyproject.toml` |
+| Backend · lectura de YAML | pyyaml | 6.0.5 (`>=6.0.5,<7`; versión fijada por la deuda técnica del 1c, D-090) | `backend/pyproject.toml` |
 | Backend · cola del worker | arq | 0.28.0 (exacta) | `backend/pyproject.toml` |
 | Backend · cliente de Redis | redis[hiredis] | 5.3.1 (`>=5.3.1,<6`; `<6` porque lo exige arq) | `backend/pyproject.toml` |
-| Backend · cliente HTTP (Clerk, OpenRouter) | httpx | 0.28.1 (exacta) | `backend/pyproject.toml` |
+| Backend · cliente HTTP (Clerk, OpenRouter) | httpx | 0.29.0 (exacta) | `backend/pyproject.toml` |
 | Backend · lectura y escritura de Excel | openpyxl | 3.1.5 (exacta) | `backend/pyproject.toml` |
-| Backend · subida de archivos | python-multipart | 0.0.32 (exacta) | `backend/pyproject.toml` |
+| Backend · subida de archivos | python-multipart | 0.0.37 (exacta) | `backend/pyproject.toml` |
 | Backend · PDF de la expensa | WeasyPrint | 70.0 (exacta; la imagen suma Pango, HarfBuzz y la tipografía DejaVu) | `backend/pyproject.toml`, `backend/Dockerfile` |
-| Backend · lint y formato | Ruff | 0.16.10 | `backend/pyproject.toml` (`dependency-groups.dev`) |
-| Backend · tipado estático | mypy | 2.4.0 (modo `strict`, plugin de pydantic) | `backend/pyproject.toml` |
-| Backend · tests | pytest | 9.1.1 | `backend/pyproject.toml` |
+| Backend · lint y formato | Ruff | 0.17.8 | `backend/pyproject.toml` (`dependency-groups.dev`) |
+| Backend · tipado estático | mypy | 2.5.0 (modo `strict`, plugin de pydantic) | `backend/pyproject.toml` |
+| Backend · tests | pytest | 9.2.0 | `backend/pyproject.toml` |
 | Backend · tests de integración | testcontainers[postgres] | 4.15.0 (PostgreSQL real en Docker) | `backend/pyproject.toml` |
-| Backend · tests en paralelo | pytest-xdist | 3.8.0 (exacta) | `backend/pyproject.toml` (`dependency-groups.dev`) |
-| Backend · lectura de PDF en los tests | pypdf | 7.1.0 (exacta) | `backend/pyproject.toml` (`dependency-groups.dev`) |
-| Backend · pruebas de propiedades | hypothesis | 6.170.11 (exacta; perfil `ci` con `derandomize=True`, elegido por `HYPOTHESIS_PROFILE` en `infra/ci/test-backend.sh`; 4a) | `backend/pyproject.toml` (`dependency-groups.dev`) |
-| Base de datos (imagen) | PostgreSQL | `postgres:18.6-trixie` | `infra/compose.yaml` |
-| Cola/caché (imagen) | Redis | `redis:8.10.2-trixie` | `infra/compose.yaml` (D-091) |
-| Proxy (imagen) | Caddy | `caddy:2.11.7-alpine` | `infra/compose.yaml` |
-| Frontend · framework | Next.js (App Router) | 16.4.5 | `web/package.json` |
-| Frontend · librería de UI | React / react-dom | 19.3.0 | `web/package.json` |
+| Backend · tests en paralelo | pytest-xdist | 3.9.0 (exacta) | `backend/pyproject.toml` (`dependency-groups.dev`) |
+| Backend · lectura de PDF en los tests | pypdf | 7.4.2 (exacta) | `backend/pyproject.toml` (`dependency-groups.dev`) |
+| Backend · pruebas de propiedades | hypothesis | 6.177.1 (exacta; perfil `ci` con `derandomize=True`, elegido por `HYPOTHESIS_PROFILE` en `infra/ci/test-backend.sh`; 4a) | `backend/pyproject.toml` (`dependency-groups.dev`) |
+| Base de datos (imagen) | PostgreSQL | `postgres:18.7-trixie` | `infra/compose.yaml` |
+| Cola/caché (imagen) | Redis | `redis:8.12.1-trixie` | `infra/compose.yaml` (D-091) |
+| Proxy (imagen) | Caddy | `caddy:2.11.9-alpine` | `infra/compose.yaml` |
+| Frontend · framework | Next.js (App Router) | 16.5.3 | `web/package.json` |
+| Frontend · librería de UI | React / react-dom | 19.3.1 | `web/package.json` |
 | Frontend · lenguaje | TypeScript | 6.0.3 (no 7, por compatibilidad con Next, D-051) | `web/package.json` |
 | Frontend · imagen de runtime | `node:24.21.0-alpine` | 24.21.0 | `web/Dockerfile` |
 | Frontend · gestor de paquetes | pnpm | 12.10.1 | `web/package.json` (`packageManager`) |
-| Frontend · lint y formato | Biome | 2.5.15 | `web/package.json` |
-| Frontend · tests | Vitest | 5.0.3 (con Vite fijado en 7.3.7, D-051) | `web/package.json` |
-| Frontend · tests de componentes | @testing-library/react + @testing-library/user-event + @testing-library/dom | 16.3.3 / 14.6.8 / 10.4.2, con `jsdom` 30.1.3 como entorno | `web/package.json` |
-| Frontend · accesibilidad automática | axe-core | 4.14.0 (jsdom para estructura y nombres; el navegador real para contraste) | `web/package.json` |
-| Frontend · navegador real (e2e) | Playwright (`@playwright/test`) | 1.64.1, sólo Chromium | `web/package.json` |
-| Frontend · tipografía | Source Sans 3 (`@fontsource/source-sans-3`) | 5.3.1, servida desde la propia web (D10 del design del 3b) | `web/package.json` |
-| Frontend · íconos | lucide-react | 1.59.0 | `web/package.json` |
-| Frontend · API falsa de los tests | tsx | 4.23.15 | `web/package.json` |
+| Frontend · lint y formato | Biome | 2.6.11 | `web/package.json` |
+| Frontend · tests | Vitest | 5.1.2 (con Vite fijado en 7.3.7, D-051) | `web/package.json` |
+| Frontend · tests de componentes | @testing-library/react + @testing-library/user-event + @testing-library/dom | 16.3.3 / 14.6.15 / 10.4.2, con `jsdom` 30.1.3 como entorno | `web/package.json` |
+| Frontend · accesibilidad automática | axe-core | 4.14.1 (jsdom para estructura y nombres; el navegador real para contraste) | `web/package.json` |
+| Frontend · navegador real (e2e) | Playwright (`@playwright/test`) | 1.66.1, sólo Chromium | `web/package.json` |
+| Frontend · tipografía | Source Sans 3 (`@fontsource/source-sans-3`) | 5.3.2, servida desde la propia web (D10 del design del 3b) | `web/package.json` |
+| Frontend · íconos | lucide-react | 1.94.0 | `web/package.json` |
+| Frontend · API falsa de los tests | tsx | 4.23.16 | `web/package.json` |
 | Infraestructura · orquestación | Docker Compose, proyecto `proptech` | sin versión (CLI del host) | `infra/compose.yaml` |
 | Backend · verificación de token | pyjwt[crypto] | 2.15.1 (exacta) | `backend/pyproject.toml` |
 | Backend · sobres de invitación | cryptography | 50.0.2 (exacta) | `backend/pyproject.toml` |
-| Frontend · autenticación | `@clerk/nextjs` | 7.9.19 | `web/package.json` |
-| Frontend · autenticación (i18n) | `@clerk/localizations` | 4.24.0 | `web/package.json` |
+| Frontend · autenticación | `@clerk/nextjs` | 7.15.3 | `web/package.json` |
+| Frontend · autenticación (i18n) | `@clerk/localizations` | 4.30.0 | `web/package.json` |
 
 **Backend**: el worker ARQ (1c) ya envía y revoca invitaciones en Clerk (2b), genera el PDF de cada expensa y
 barre los que quedaron pendientes (7). Los avisos por email y la lectura de facturas con IA llegan con los
@@ -61,7 +61,7 @@ lateral agrupado con íconos, barra superior fija y ayuda "?" acoplada), incluid
 y morosidad. La lista completa está en `18_pantallas_de_la_web.md`. El vecino hoy tiene sólo "Mis pagos"; su
 portal y la vista propia del consejo todavía no existen (11, 12). **Infraestructura** Caddy como único proxy con HTTPS automático
 ya anda (D-043);
-el servicio de respaldos (`pg_dump` con la imagen `postgres:18.6-trixie`, D-087) está construido y
+el servicio de respaldos (`pg_dump` con la imagen `postgres:18.7-trixie`, D-087) está construido y
 archivado desde el cambio 1d (D-095; ver `08_arquitectura_propuesta.md` §Variables de entorno), y
 desde el C-24 `respaldos-2` (D-138, construido el 31/10/2026 y archivado el 11/11/2026, D-148 a D-150) tiene retención por tiempo de
 modificación con un piso por antigüedad (`RESPALDO_CONSERVAR_DIAS`), apagado ordenado por `SIGTERM`,

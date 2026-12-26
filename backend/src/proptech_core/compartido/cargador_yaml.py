@@ -30,7 +30,7 @@ def _construir_mapeo_sin_duplicados(
 ) -> dict[Any, Any]:
     mapeo: dict[Any, Any] = {}
     for clave_nodo, valor_nodo in node.value:
-        clave = loader.construct_object(clave_nodo, deep=True)  # type: ignore[no-untyped-call]
+        clave = loader.construct_object(clave_nodo, deep=True)
         if not isinstance(clave, str):
             # L-009 (constructor, cambio 1b vuelta 4): una clave que no es
             # texto (un entero, un booleano, `null`...) escapaba de maneras
@@ -51,9 +51,7 @@ def _construir_mapeo_sin_duplicados(
             raise ErrorDeCarga(
                 f"clave duplicada: {clave!r} (línea {clave_nodo.start_mark.line + 1})"
             )
-        mapeo[clave] = loader.construct_object(  # type: ignore[no-untyped-call]
-            valor_nodo, deep=deep
-        )
+        mapeo[clave] = loader.construct_object(valor_nodo, deep=deep)
     return mapeo
 
 

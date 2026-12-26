@@ -101,7 +101,7 @@ export function PantallaMisEdificios({ edificios, accionCrear }: Props) {
           <Estados
             tipo="vacio"
             mensaje="Todavía no tenés edificios"
-            detalle="Creá el primero con su nombre y su localidad. Las unidades y lo demás se cargan adentro."
+            detalle="Creá el primero con su nombre y su ubicación. Las unidades y lo demás se cargan adentro."
             accion={
               puedeCrear ? (
                 <button

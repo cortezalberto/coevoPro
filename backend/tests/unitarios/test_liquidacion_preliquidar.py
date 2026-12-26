@@ -76,7 +76,8 @@ class Torre:
 
 
 def _unidad(cuerpo: dict[str, Any], identificador: str) -> dict[str, Any]:
-    return next(u for u in cuerpo["unidades"] if u["identificador"] == identificador)
+    unidades: list[dict[str, Any]] = cuerpo["unidades"]
+    return next(u for u in unidades if u["identificador"] == identificador)
 
 
 def test_la_base_de_los_ejemplos_unidad_por_unidad() -> None:

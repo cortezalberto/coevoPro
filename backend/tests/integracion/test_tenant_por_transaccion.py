@@ -150,11 +150,13 @@ def dos_administraciones_con_complejo(
 
 @pytest.fixture
 def fabrica_pool_1(
-    contenedor: PostgresContainer, monkeypatch: pytest.MonkeyPatch
+    contenedor: PostgresContainer, esquema: None, monkeypatch: pytest.MonkeyPatch
 ) -> Iterator[sessionmaker[Session]]:
     """Engine con `pool_size=1` (la tarea lo pide explícito): la prueba más
     estricta de que `set_config(..., true)` no sobrevive al devolver la
-    conexión al pool es reusar la MISMA conexión física entre sesiones."""
+    conexión al pool es reusar la MISMA conexión física entre sesiones.
+    Pide `esquema` porque se conecta como `proptech_app`, que crea esa fixture: sin ella, un test
+    que corre solo en su worker de xdist no encuentra el rol."""
     monkeypatch.setenv("POSTGRES_HOST", contenedor.get_container_host_ip())
     monkeypatch.setenv("POSTGRES_PORT", str(contenedor.get_exposed_port(5432)))
     monkeypatch.setenv("POSTGRES_APP_USER", APP_USER)
