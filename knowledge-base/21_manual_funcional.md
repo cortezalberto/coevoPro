@@ -357,7 +357,7 @@ está mal, se corrige el gasto y se vuelve a abrir.
 3. Tocar **Confirmar**.
 
 Desde ese momento cada unidad tiene su deuda. Mientras no se distribuya ni se emita el mes siguiente, se puede anular
-con un motivo; la captura es anterior a ese aviso. Si alguien cambió algo mientras tanto, el sistema no emite y pide
+con un motivo. Si alguien cambió algo mientras tanto, el sistema no emite y pide
 revisar otra vez.
 
 ### Controlar, distribuir o anular
