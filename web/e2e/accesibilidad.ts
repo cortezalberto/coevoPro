@@ -37,11 +37,23 @@ async function inyectarAxeSiFalta(page: Page): Promise<void> {
   }
 }
 
+/** Espera a que terminen las transiciones en curso: el panel lateral aparece con un fundido, y a mitad
+ * de camino el texto secundario no llega al contraste mínimo. Las animaciones sin fin no se esperan. */
+async function esperarTransiciones(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const finitas = document
+      .getAnimations()
+      .filter((a) => Number.isFinite(Number(a.effect?.getComputedTiming().endTime)));
+    await Promise.allSettled(finitas.map((a) => a.finished));
+  });
+}
+
 /** Corre axe sobre toda la página y hace fallar el test, con el detalle
  * de cada violación, si encuentra alguna (misma forma que `sinViolaciones`
  * de `lib/test/accesibilidad.ts`, acá contra el navegador real). */
 export async function sinViolacionesEnElNavegador(page: Page): Promise<void> {
   await inyectarAxeSiFalta(page);
+  await esperarTransiciones(page);
   const resultado = (await page.evaluate(() =>
     (window as unknown as { axe: { run: () => Promise<ResultadoAxe> } }).axe.run(),
   )) as ResultadoAxe;
